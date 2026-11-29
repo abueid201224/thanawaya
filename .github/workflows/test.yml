@@ -35,6 +35,24 @@ jobs:
           $ver = node -p "require('./node_modules/typescript/package.json').version"
           npm install --no-save --no-audit --no-fund "@typescript/typescript-win32-x64@$ver"
           npx tsc --version
+
+      - name: Ensure native bindings for Windows (lockfile generated on Linux)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $pkgs = @()
+          foreach ($pair in @(
+            @('rolldown', '@rolldown/binding-win32-x64-msvc'),
+            @('lightningcss', 'lightningcss-win32-x64-msvc'),
+            @('@tailwindcss/oxide', '@tailwindcss/oxide-win32-x64-msvc')
+          )) {
+            $dir = "node_modules/$($pair[0])/package.json"
+            if (Test-Path $dir) {
+              $ver = node -p "require('./$dir').version"
+              $pkgs += "$($pair[1])@$ver"
+            }
+          }
+          if ($pkgs.Count -gt 0) { npm install --no-save --no-audit --no-fund @pkgs }
       - name: Typecheck renderer, Electron, and tests
         run: npm run lint
       - name: Unit tests
