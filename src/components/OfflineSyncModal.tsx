@@ -79,13 +79,29 @@ export const OfflineSyncModal: React.FC<OfflineSyncModalProps> = ({
   const reviewedUnits = getReviewedUnitsForStudent(initialCurriculumUnits);
   const reviewedExams = getReviewedExamsForStudent(initialMonthlyExams);
 
+  const cloudStatus = hybridSyncService.getCloudSyncStatus();
+
+  const handleToggleCloudSync = () => {
+    hybridSyncService.setCloudSyncEnabled(!cloudStatus.enabled);
+    setManualSyncMessage(
+      !cloudStatus.enabled
+        ? 'تمت إعادة تفعيل المزامنة السحابية.'
+        : 'تم تعليق المزامنة السحابية مؤقتاً — يستمر الحفظ المحلي في SQLite بأمان.'
+    );
+  };
+
   const handleManualSyncNow = async () => {
     setIsManualSyncing(true);
     setManualSyncMessage('');
     try {
       const report = await hybridSyncService.syncNow();
       setOutboxPendingCount(report.pendingCount);
-      if (report.offline) {
+      if (report.disabled) {
+        setManualSyncMessage(
+          report.disabledReason ||
+            `المزامنة السحابية معطّلة مؤقتاً (${report.pendingCount} محفوظة محلياً).`
+        );
+      } else if (report.offline) {
         setManualSyncMessage('لا يوجد اتصال بالإنترنت حالياً — محفوظة بأمان في صندوق الصادر المحلي.');
       } else if (report.unauthenticated) {
         setManualSyncMessage(
@@ -172,7 +188,12 @@ export const OfflineSyncModal: React.FC<OfflineSyncModalProps> = ({
             <div>
               <h3 className="text-base font-bold text-white">إدارة التخزين المحلي والعمل دون اتصال (SQLite & PWA)</h3>
               <div className="flex items-center gap-2 text-xs mt-0.5">
-                {isOnline ? (
+                {!cloudStatus.enabled ? (
+                  <span className="text-amber-300 flex items-center gap-1 font-semibold">
+                    <WifiOff className="w-3.5 h-3.5" />
+                    <span>المزامنة السحابية معلّقة مؤقتاً (العمل محلي)</span>
+                  </span>
+                ) : isOnline ? (
                   <span className="text-emerald-400 flex items-center gap-1 font-semibold">
                     <Wifi className="w-3.5 h-3.5" />
                     <span>متصل بالإنترنت والمزامنة التلقائية مفعّلة</span>
@@ -207,15 +228,24 @@ export const OfflineSyncModal: React.FC<OfflineSyncModalProps> = ({
           <div className="p-3.5 bg-slate-950 rounded-2xl border border-slate-800 space-y-1.5">
             <div className="flex items-center justify-between gap-2">
               <span className="text-slate-400">في صندوق الصادر (Outbox):</span>
-              <button
-                type="button"
-                onClick={handleManualSyncNow}
-                disabled={isManualSyncing}
-                className="px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold flex items-center gap-1 cursor-pointer disabled:opacity-50"
-              >
-                <CloudUpload className="w-3.5 h-3.5" />
-                <span>{isManualSyncing ? 'جاري...' : 'مزامنة الآن'}</span>
-              </button>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={handleToggleCloudSync}
+                  className="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-[10px] font-bold cursor-pointer"
+                >
+                  {cloudStatus.enabled ? 'تعليق مؤقت' : 'استئناف'}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleManualSyncNow}
+                  disabled={isManualSyncing}
+                  className="px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                >
+                  <CloudUpload className="w-3.5 h-3.5" />
+                  <span>{isManualSyncing ? 'جاري...' : 'مزامنة الآن'}</span>
+                </button>
+              </div>
             </div>
             <div className="text-xl font-black text-emerald-400 font-mono">
               {pendingSyncCount} مهام
@@ -224,9 +254,9 @@ export const OfflineSyncModal: React.FC<OfflineSyncModalProps> = ({
           </div>
         </div>
 
-        {manualSyncMessage && (
+        {(manualSyncMessage || (!cloudStatus.enabled && cloudStatus.reason)) && (
           <div className="p-3 rounded-xl bg-slate-950 border border-slate-700 text-xs text-cyan-200 font-medium">
-            {manualSyncMessage}
+            {manualSyncMessage || cloudStatus.reason}
           </div>
         )}
 

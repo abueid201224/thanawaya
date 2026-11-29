@@ -27,6 +27,8 @@ export interface SyncOutboxRecord {
 export interface SyncCycleReport {
   ok: boolean;
   offline?: boolean;
+  disabled?: boolean;
+  disabledReason?: string;
   unauthenticated?: boolean;
   syncedCount: number;
   failedCount: number;
@@ -153,6 +155,40 @@ class HybridSyncService {
   private syncInFlight: Promise<SyncCycleReport> | null = null;
   private workerTimer: ReturnType<typeof setInterval> | null = null;
   private onlineListener: (() => void) | null = null;
+  private cloudSyncEnabled: boolean =
+    typeof import.meta.env !== 'undefined' &&
+    import.meta.env.VITE_DISABLE_CLOUD_SYNC === 'true'
+      ? false
+      : true;
+  private cloudSyncDisabledReason: string | null =
+    typeof import.meta.env !== 'undefined' &&
+    import.meta.env.VITE_DISABLE_CLOUD_SYNC === 'true'
+      ? 'المزامنة السحابية معطّلة مؤقتاً عبر إعدادات البيئة — العمل مستمر محلياً.'
+      : null;
+  private consecutiveCloudFailures: number = 0;
+
+  public setCloudSyncEnabled(enabled: boolean, reason?: string): void {
+    this.cloudSyncEnabled = enabled;
+    if (enabled) {
+      this.cloudSyncDisabledReason = null;
+      this.consecutiveCloudFailures = 0;
+    } else {
+      this.cloudSyncDisabledReason =
+        reason || 'تم تعليق المزامنة السحابية مؤقتاً — الحفظ المحلي في SQLite يعمل بالكامل.';
+    }
+  }
+
+  public getCloudSyncStatus(): {
+    enabled: boolean;
+    reason: string | null;
+    consecutiveFailures: number;
+  } {
+    return {
+      enabled: this.cloudSyncEnabled,
+      reason: this.cloudSyncDisabledReason,
+      consecutiveFailures: this.consecutiveCloudFailures
+    };
+  }
 
   public async flushLocalBrowserQueueToSqlite(): Promise<number> {
     if (
@@ -218,6 +254,19 @@ class HybridSyncService {
     await this.flushLocalBrowserQueueToSqlite();
 
     const { entries, pendingCount } = await fetchOutboxFromStore();
+    if (!this.cloudSyncEnabled) {
+      return {
+        ok: true,
+        disabled: true,
+        disabledReason:
+          this.cloudSyncDisabledReason ||
+          'المزامنة السحابية معطّلة مؤقتاً — البيانات محفوظة محلياً.',
+        syncedCount: 0,
+        failedCount: 0,
+        pendingCount
+      };
+    }
+
     if (!isOnline) {
       return { ok: false, offline: true, syncedCount: 0, failedCount: 0, pendingCount };
     }
@@ -342,6 +391,18 @@ class HybridSyncService {
         failedCount += 1;
         await failOutboxEntry(entry.id, err?.message || 'Supabase sync error');
       }
+    }
+
+    if (failedCount > 0 && syncedCount === 0) {
+      this.consecutiveCloudFailures += 1;
+      if (this.consecutiveCloudFailures >= 3) {
+        this.setCloudSyncEnabled(
+          false,
+          'تم تعليق المزامنة السحابية مؤقتاً بعد تعثر الاتصال المتكرر بقاعدة البيانات مع استمرار الحفظ المحلي.'
+        );
+      }
+    } else if (syncedCount > 0) {
+      this.consecutiveCloudFailures = 0;
     }
 
     const after = await fetchOutboxFromStore();

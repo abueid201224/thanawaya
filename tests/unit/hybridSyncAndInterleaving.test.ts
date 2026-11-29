@@ -257,3 +257,26 @@ test('Offline browser queue flushes cleanly back to SQLite endpoint on reconnect
     globalThis.fetch = prevFetch;
   }
 });
+
+test('HybridSyncService supports temporary cloud sync pause and resumes cleanly', async () => {
+  const prevStatus = hybridSyncService.getCloudSyncStatus();
+  try {
+    hybridSyncService.setCloudSyncEnabled(false, 'تعليق مؤقت لاختبار البيئة المحلية');
+    const statusPaused = hybridSyncService.getCloudSyncStatus();
+    assert.equal(statusPaused.enabled, false);
+    assert.ok(statusPaused.reason?.includes('تعليق مؤقت'));
+
+    const report = await hybridSyncService.syncNow();
+    assert.equal(report.ok, true);
+    assert.equal(report.disabled, true);
+    assert.equal(report.syncedCount, 0);
+
+    hybridSyncService.setCloudSyncEnabled(true);
+    const statusResumed = hybridSyncService.getCloudSyncStatus();
+    assert.equal(statusResumed.enabled, true);
+    assert.equal(statusResumed.reason, null);
+    assert.equal(statusResumed.consecutiveFailures, 0);
+  } finally {
+    hybridSyncService.setCloudSyncEnabled(prevStatus.enabled, prevStatus.reason || undefined);
+  }
+});
