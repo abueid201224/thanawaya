@@ -39,8 +39,8 @@ function setupDb() {
 const mem = (): StorageBackend & { bytes(): number; keys(): string[] } => {
   const m = new Map<string, string>();
   return {
-    getItem: (k) => m.get(k) ?? null,
-    setItem: (k, v) => void m.set(k, v),
+    getItem: (k: string) => m.get(k) ?? null,
+    setItem: (k: string, v: string) => void m.set(k, v),
     bytes: () => [...m.values()].reduce((n, v) => n + v.length, 0),
     keys: () => [...m.keys()]
   } as any;
