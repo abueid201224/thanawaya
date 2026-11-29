@@ -111,7 +111,7 @@ export function verifyRealpathContainment(resolvedTarget: string, allowedBases: 
   for (let i = 0; i < 64; i++) {
     if (fs.existsSync(cursor)) {
       try {
-        realAncestor = fs.realpathSync(cursor);
+        realAncestor = fs.realpathSync.native(cursor);
       } catch {
         return false;
       }
@@ -132,7 +132,7 @@ export function verifyRealpathContainment(resolvedTarget: string, allowedBases: 
     let realBase = base;
     try {
       if (fs.existsSync(base)) {
-        realBase = fs.realpathSync(base);
+        realBase = fs.realpathSync.native(base);
       }
     } catch {
       realBase = base;
@@ -209,7 +209,7 @@ export async function safeWriteSandboxedFile(
   // Re-verify realpath after mkdir to eliminate TOCTOU symlink races
   const realParent = await fs.promises.realpath(parentDir);
   const parentSafe = allowedBases.some((base) => {
-    const resolvedBase = fs.existsSync(base) ? fs.realpathSync(base) : base;
+    const resolvedBase = fs.existsSync(base) ? fs.realpathSync.native(base) : base;
     return hasTrailingSepContainment(realParent, resolvedBase);
   });
 
