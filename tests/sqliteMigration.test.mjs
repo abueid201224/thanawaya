@@ -59,7 +59,7 @@ function createLegacyDb(dbPath) {
 
 test('legacy database is migrated in place without losing student data', (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'thanaweya-migrate-'));
-  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  t.after(() => { try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); } catch { /* Windows keeps SQLite files locked until process exit; temp dir is disposable */ } });
   const dbPath = path.join(dir, 'legacy.sqlite');
   createLegacyDb(dbPath);
 

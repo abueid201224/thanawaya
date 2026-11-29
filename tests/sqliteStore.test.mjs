@@ -48,7 +48,7 @@ test('MOE schema validation enforces trusted moe.gov.eg URLs and review metadata
 
 test('SqliteStudyStore seeds official MOE portals, filters unreviewed content, and persists across reopen', (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'thanaweya-sqlite-'));
-  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  t.after(() => { try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); } catch { /* Windows keeps SQLite files locked until process exit; temp dir is disposable */ } });
   const dbPath = path.join(dir, 'study.sqlite');
 
   const store1 = new SqliteStudyStore(dbPath);
@@ -190,7 +190,7 @@ test('SqliteStudyStore seeds official MOE portals, filters unreviewed content, a
 
 test('SqliteStudyStore enforces crash-safe pragmas and atomic transaction rollback for captureMistake & recordAttempt', (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'thanaweya-sqlite-tx-'));
-  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  t.after(() => { try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); } catch { /* Windows keeps SQLite files locked until process exit; temp dir is disposable */ } });
   const dbPath = path.join(dir, 'tx.sqlite');
 
   const store = new SqliteStudyStore(dbPath);
