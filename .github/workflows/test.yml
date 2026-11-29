@@ -42,6 +42,7 @@ jobs:
         run: |
           $pkgs = @()
           foreach ($pair in @(
+            @('typescript', '@typescript/typescript-win32-x64'),
             @('rolldown', '@rolldown/binding-win32-x64-msvc'),
             @('lightningcss', 'lightningcss-win32-x64-msvc'),
             @('@tailwindcss/oxide', '@tailwindcss/oxide-win32-x64-msvc')
@@ -52,7 +53,7 @@ jobs:
               $pkgs += "$($pair[1])@$ver"
             }
           }
-          if ($pkgs.Count -gt 0) { npm install --no-save --no-audit --no-fund @pkgs }
+          if ($pkgs.Count -gt 0) { npm install --no-save --no-audit --no-fund @pkgs; npx tsc --version }
       - name: Typecheck renderer, Electron, and tests
         run: npm run lint
       - name: Unit tests
