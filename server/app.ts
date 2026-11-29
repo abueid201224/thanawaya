@@ -804,6 +804,48 @@ export function createExpressApp(options: {
     return res.json({ ok: true, ...saved });
   });
 
+  // 6b. Safe Windows Installer Download Route (for non-loopback dev/preview server only)
+  if (!options.loopbackOnly) {
+    const SAFE_RELEASE_NAME = /^ThanaweyaAmmaMathCopilot-(?:Setup|Portable|Windows-x64)-[A-Za-z0-9._-]+\.(?:exe|zip)$/;
+    const getReleaseDir = () => path.resolve(process.cwd(), 'release');
+
+    app.get('/downloads', (_req: Request, res: Response) => {
+      const releaseDir = getReleaseDir();
+      if (!fs.existsSync(releaseDir)) {
+        return res.json({ ok: true, files: [] });
+      }
+      const files = fs
+        .readdirSync(releaseDir)
+        .filter((f) => SAFE_RELEASE_NAME.test(f))
+        .map((f) => {
+          const full = path.join(releaseDir, f);
+          const stat = fs.statSync(full);
+          return {
+            name: f,
+            sizeBytes: stat.size,
+            url: `/downloads/${encodeURIComponent(f)}`
+          };
+        });
+      return res.json({ ok: true, files });
+    });
+
+    app.get('/downloads/:filename', (req: Request, res: Response) => {
+      const filename = String(req.params.filename || '');
+      if (!SAFE_RELEASE_NAME.test(filename)) {
+        return res.status(404).json({ ok: false, error: 'Installer not found' });
+      }
+      const releaseDir = getReleaseDir();
+      const targetPath = path.resolve(releaseDir, filename);
+      if (!targetPath.startsWith(releaseDir + path.sep)) {
+        return res.status(403).json({ ok: false, error: 'Invalid path' });
+      }
+      if (!fs.existsSync(targetPath) || !fs.lstatSync(targetPath).isFile()) {
+        return res.status(404).json({ ok: false, error: 'Installer not found' });
+      }
+      return res.download(targetPath, filename);
+    });
+  }
+
   // 7. Static file serving (Production dist directory)
   if (options.staticDir && fs.existsSync(options.staticDir)) {
     app.use(express.static(options.staticDir));
