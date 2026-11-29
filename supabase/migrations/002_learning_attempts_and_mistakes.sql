@@ -46,29 +46,35 @@ ALTER TABLE public.study_attempts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.mistake_notebook ENABLE ROW LEVEL SECURITY;
 
 -- Strict Owner-Only Policies (No USING (true))
+DROP POLICY IF EXISTS "study_attempts_select_own" ON public.study_attempts;
 CREATE POLICY "study_attempts_select_own"
     ON public.study_attempts FOR SELECT TO authenticated
     USING (auth.uid() = user_id OR public.is_app_admin());
 
+DROP POLICY IF EXISTS "study_attempts_insert_own" ON public.study_attempts;
 CREATE POLICY "study_attempts_insert_own"
     ON public.study_attempts FOR INSERT TO authenticated
     WITH CHECK (auth.uid() = user_id);
 
 DROP POLICY IF EXISTS "study_attempts_delete_own" ON public.study_attempts;
 
+DROP POLICY IF EXISTS "mistake_notebook_select_own" ON public.mistake_notebook;
 CREATE POLICY "mistake_notebook_select_own"
     ON public.mistake_notebook FOR SELECT TO authenticated
     USING (auth.uid() = user_id OR public.is_app_admin());
 
+DROP POLICY IF EXISTS "mistake_notebook_insert_own" ON public.mistake_notebook;
 CREATE POLICY "mistake_notebook_insert_own"
     ON public.mistake_notebook FOR INSERT TO authenticated
     WITH CHECK (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "mistake_notebook_update_own" ON public.mistake_notebook;
 CREATE POLICY "mistake_notebook_update_own"
     ON public.mistake_notebook FOR UPDATE TO authenticated
     USING (auth.uid() = user_id)
     WITH CHECK (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "mistake_notebook_delete_own" ON public.mistake_notebook;
 CREATE POLICY "mistake_notebook_delete_own"
     ON public.mistake_notebook FOR DELETE TO authenticated
     USING (auth.uid() = user_id);

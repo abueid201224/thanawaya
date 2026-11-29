@@ -606,7 +606,11 @@ export function createExpressApp(options: {
     if (!store) return;
     const rawLimit = Number(req.query.limit ?? 200);
     const limit = Number.isFinite(rawLimit) ? rawLimit : 200;
-    res.json({ attempts: store.getAttempts(limit) });
+    const rawSince = typeof req.query.since === 'string' ? req.query.since : undefined;
+    if (rawSince !== undefined && Number.isNaN(Date.parse(rawSince))) {
+      return res.status(400).json({ error: 'since must be an ISO-8601 timestamp' });
+    }
+    res.json({ attempts: store.getAttempts(limit, rawSince) });
   });
 
   app.post('/api/study/attempts', (req: Request, res: Response) => {
@@ -632,7 +636,8 @@ export function createExpressApp(options: {
         mode: body.mode,
         selectedKey: body.selectedKey,
         isCorrect: body.isCorrect,
-        hintTierUsed: body.hintTierUsed
+        hintTierUsed: body.hintTierUsed,
+        durationMs: typeof body.durationMs === 'number' ? body.durationMs : undefined
       });
       return res.status(201).json({ ok: true, attempt });
     } catch (err: any) {

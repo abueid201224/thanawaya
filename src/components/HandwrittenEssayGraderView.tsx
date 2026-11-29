@@ -1,13 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import {
   FileCheck,
-  CheckCircle2,
-  Circle,
   AlertTriangle,
   BookOpen
 } from 'lucide-react';
 import { MathRenderer } from './MathRenderer';
 import { studyPersistenceService } from '../services/studyPersistenceService';
+import { gradeEssay, suggestErrorType, type StepRating } from '../services/rubricGrader';
+import { MISTAKE_ERROR_LABELS } from '../shared/mistakeTaxonomy';
 
 interface RubricStep {
   stepName: string;
@@ -106,31 +106,27 @@ export const HandwrittenEssayGraderView: React.FC = () => {
   const [activeProblem, setActiveProblem] = useState<EssayRubricProblem>(
     ESSAY_RUBRIC_PROBLEMS[0]
   );
-  const [checkedSteps, setCheckedSteps] = useState<number[]>(() =>
-    studyPersistenceService.getEssaySelfChecks(ESSAY_RUBRIC_PROBLEMS[0].id)
+  const [ratings, setRatings] = useState<Record<number, StepRating>>(() =>
+    studyPersistenceService.getEssayRatings(ESSAY_RUBRIC_PROBLEMS[0].id)
   );
   const [studentScratchpad, setStudentScratchpad] = useState<string>('');
   const [saveMessage, setSaveMessage] = useState<string>('');
 
   useEffect(() => {
-    setCheckedSteps(studyPersistenceService.getEssaySelfChecks(activeProblem.id));
+    setRatings(studyPersistenceService.getEssayRatings(activeProblem.id));
     setSaveMessage('');
   }, [activeProblem.id]);
 
-  const toggleStep = (stepIndex: number) => {
-    const next = checkedSteps.includes(stepIndex)
-      ? checkedSteps.filter((i) => i !== stepIndex)
-      : [...checkedSteps, stepIndex].sort((a, b) => a - b);
-    setCheckedSteps(next);
-
-    const res = studyPersistenceService.saveEssaySelfChecks(activeProblem.id, next);
+  const rateStep = (stepIndex: number, rating: StepRating) => {
+    const next = { ...ratings, [stepIndex]: rating };
+    setRatings(next);
+    const res = studyPersistenceService.saveEssayRatings(activeProblem.id, next);
     setSaveMessage(res.ok ? 'تم الحفظ' : res.error || 'تعذر الحفظ المحلي');
   };
 
-  const selfAssessedMarks = activeProblem.rubricSteps.reduce(
-    (sum, step, idx) => (checkedSteps.includes(idx) ? sum + step.maxMark : sum),
-    0
-  );
+  const grade = gradeEssay(activeProblem.rubricSteps, ratings);
+  const selfAssessedMarks = grade.earned;
+  const suggested = suggestErrorType(grade);
 
   return (
     <div className="space-y-6">
@@ -221,9 +217,29 @@ export const HandwrittenEssayGraderView: React.FC = () => {
             </h3>
           </div>
 
+          <div className="p-4 rounded-2xl border border-blue-200 bg-blue-50/50 space-y-1.5 text-xs text-slate-900" aria-live="polite">
+            <div className="font-bold">
+              الدرجة الذاتية: {grade.earned} / {grade.total} ({grade.percent}%)
+            </div>
+            {grade.firstStumbleIndex !== null ? (
+              <div>
+                أول خطوة تعثّرت فيها: {activeProblem.rubricSteps[grade.firstStumbleIndex].stepName}
+                {suggested ? ` — النوع المرجّح للخطأ: ${MISTAKE_ERROR_LABELS[suggested]}` : ''}
+              </div>
+            ) : (
+              <div>أحسنت: كل الخطوات مكتملة.</div>
+            )}
+            {grade.hasInconsistentSteps && (
+              <div className="text-amber-900">
+                تنبيه: عدّدت خطوات لاحقة صحيحة رغم تعثر خطوة سابقة، راجع ترتيب حلّك.
+              </div>
+            )}
+          </div>
+
           <div className="space-y-4">
             {activeProblem.rubricSteps.map((step, idx) => {
-              const isChecked = checkedSteps.includes(idx);
+              const rating: StepRating = ratings[idx] ?? 'none';
+              const isChecked = rating === 'full';
               return (
                 <div
                   key={idx}
@@ -235,27 +251,31 @@ export const HandwrittenEssayGraderView: React.FC = () => {
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-xs font-bold text-slate-900">{step.stepName}</span>
-                    <button
-                      type="button"
-                      onClick={() => toggleStep(idx)}
-                      className={`min-h-[40px] px-3.5 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
-                        isChecked
-                          ? 'bg-emerald-700 text-white border-emerald-700'
-                          : 'bg-slate-50 text-slate-800 border-slate-300 hover:bg-slate-100'
-                      }`}
-                    >
-                      {isChecked ? (
-                        <>
-                          <CheckCircle2 className="w-4 h-4" />
-                          <span>متحقق في حلي (+{step.maxMark})</span>
-                        </>
-                      ) : (
-                        <>
-                          <Circle className="w-4 h-4" />
-                          <span>تأكيد تحقق الخطوة (+{step.maxMark})</span>
-                        </>
-                      )}
-                    </button>
+                    <div className="flex gap-1.5" role="group" aria-label={`تقييم ${step.stepName}`}>
+                      {([
+                        ['none', 'لم تتحقق'],
+                        ['partial', `جزئية (+${step.maxMark / 2})`],
+                        ['full', `كاملة (+${step.maxMark})`]
+                      ] as Array<[StepRating, string]>).map(([value, label]) => (
+                        <button
+                          key={value}
+                          type="button"
+                          aria-pressed={rating === value}
+                          onClick={() => rateStep(idx, value)}
+                          className={`min-h-[40px] px-3 py-1.5 rounded-xl border text-xs font-bold cursor-pointer whitespace-nowrap ${
+                            rating === value
+                              ? value === 'full'
+                                ? 'bg-emerald-700 text-white border-emerald-700'
+                                : value === 'partial'
+                                  ? 'bg-amber-600 text-white border-amber-600'
+                                  : 'bg-slate-700 text-white border-slate-700'
+                              : 'bg-slate-50 text-slate-800 border-slate-300 hover:bg-slate-100'
+                          }`}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
                   </div>
 
                   <p className="text-xs text-slate-700 leading-relaxed">

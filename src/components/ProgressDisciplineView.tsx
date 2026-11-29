@@ -6,18 +6,25 @@ import {
   CheckCircle2,
   Clock
 } from 'lucide-react';
-import { SubjectProgress, DisciplineMetrics } from '../types';
+import { SubjectProgress, DisciplineMetrics, CurriculumUnit } from '../types';
+import {
+  buildCoverageTopics,
+  computeExamReadiness,
+  READINESS_LEVEL_LABELS
+} from '../services/examReadiness';
 import { studyPersistenceService } from '../services/studyPersistenceService';
 
 interface ProgressDisciplineViewProps {
   progressList: SubjectProgress[];
   metrics: DisciplineMetrics;
   onUpdateSubjectProgress: (subjectCode: string, chaptersCompleted: number, score: number) => void;
+  curriculumUnits?: CurriculumUnit[];
 }
 
 export const ProgressDisciplineView: React.FC<ProgressDisciplineViewProps> = ({
   progressList,
-  onUpdateSubjectProgress
+  onUpdateSubjectProgress,
+  curriculumUnits = []
 }) => {
   const [selectedSubjectToUpdate, setSelectedSubjectToUpdate] = useState<SubjectProgress | null>(null);
   const [newChaptersCount, setNewChaptersCount] = useState<number>(0);
@@ -25,6 +32,11 @@ export const ProgressDisciplineView: React.FC<ProgressDisciplineViewProps> = ({
 
   const attempts = useMemo(() => studyPersistenceService.getAttempts(), []);
   const mistakes = useMemo(() => studyPersistenceService.getMistakes(), []);
+
+  const readiness = useMemo(
+    () => computeExamReadiness(attempts, buildCoverageTopics(curriculumUnits, attempts)),
+    [attempts, curriculumUnits]
+  );
 
   const totalAttempts = attempts.length;
   const correctAttempts = attempts.filter((a) => a.isCorrect).length;
@@ -84,6 +96,39 @@ export const ProgressDisciplineView: React.FC<ProgressDisciplineViewProps> = ({
             </div>
           </div>
         </div>
+      </div>
+
+      {/* Exam readiness: shown only from real data; no invented score */}
+      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-4" aria-live="polite">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h3 className="text-lg font-bold text-slate-900">مؤشر الجاهزية للامتحان</h3>
+          <div className="text-sm font-bold text-slate-900">
+            {readiness.score === null ? '—' : `${readiness.score}%`} · {READINESS_LEVEL_LABELS[readiness.level]}
+          </div>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center tabular-nums">
+          {[
+            ['السرعة والدقة تحت الوقت', readiness.speed, 'يحتاج 5 محاولات مؤقّتة على الأقل'],
+            ['ثبات الاسترجاع بعد انقطاع', readiness.retention, 'يحتاج 5 إعادات بعد 7 أيام فأكثر'],
+            ['تغطية النقاط عالية الوزن', readiness.coverage, 'يعتمد على أسئلة الامتحانات السابقة']
+          ].map(([label, signal, hint]) => {
+            const sig = signal as typeof readiness.speed;
+            return (
+              <div key={label as string} className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div className="text-[11px] text-slate-600">{label as string}</div>
+                <div className="text-xl font-bold text-slate-900 font-mono">
+                  {sig.value === null ? '—' : `${sig.value}%`}
+                </div>
+                {sig.value === null && <div className="text-[10px] text-slate-500">{hint as string}</div>}
+              </div>
+            );
+          })}
+        </div>
+        {readiness.priorityGaps.length > 0 && (
+          <div className="text-xs text-slate-800">
+            أولويات الاستذكار: {readiness.priorityGaps.map((g) => g.topicName).join(' ، ')}
+          </div>
+        )}
       </div>
 
       {/* Subject by Subject Progress Breakdown */}

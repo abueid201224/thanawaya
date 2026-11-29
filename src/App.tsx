@@ -70,6 +70,8 @@ import { PracticeAndMistakesView } from './components/PracticeAndMistakesView';
 import { SplashLoader } from './components/SplashLoader';
 import { nativeDesktop } from './services/nativeDesktopBridge';
 import { authService } from './services/authService';
+import { cloudSync } from './services/cloudSync';
+import { isCloudUserId } from './services/syncController';
 import { getReviewedExamsForStudent, getReviewedUnitsForStudent } from './services/contentGate';
 
 const STORAGE_KEYS = {
@@ -418,6 +420,15 @@ export default function App() {
     };
   }, []);
 
+  // Cloud sync: resume with the stored passphrase after sign-in, stop on sign-out.
+  React.useEffect(() => {
+    if (isCloudUserId(user.id)) {
+      void cloudSync.resume(user.id, initialCurriculumUnits);
+    } else {
+      cloudSync.disable();
+    }
+  }, [user.id]);
+
   React.useEffect(() => {
     // First run auto-open: if Gemini API key not configured, guide student to settings
     nativeDesktop.getApiKeyStatus().then((status) => {
@@ -689,6 +700,7 @@ export default function App() {
               progressList={subjectProgressList}
               metrics={disciplineMetrics}
               onUpdateSubjectProgress={handleUpdateSubjectProgress}
+              curriculumUnits={curriculumUnits}
             />
           )}
 
@@ -761,6 +773,7 @@ export default function App() {
         isOpen={isOfflineSyncModalOpen}
         onClose={() => setIsOfflineSyncModalOpen(false)}
         cachedResourcesCount={libraryItems.length}
+        userId={isCloudUserId(user.id) ? user.id : undefined}
       />
     </div>
   );

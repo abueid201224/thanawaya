@@ -122,7 +122,8 @@ export interface ScoutedOfficialResource {
 export type UnitStudyStatus = 'not_started' | 'in_progress' | 'completed' | 'skipped_by_exam';
 
 export type QuestionReviewStatus = 'unreviewed' | 'reviewed';
-export type MistakeErrorType = 'rule' | 'algebra' | 'sign_unit' | 'unjustified_step';
+import type { MistakeErrorType } from '../shared/mistakeTaxonomy';
+export type { MistakeErrorType };
 export type SpacedReviewIntervalDays = 1 | 3 | 7 | 14;
 
 export interface PracticeQuestion {
@@ -154,6 +155,8 @@ export interface StudyAttempt {
   selectedKey: string;
   isCorrect: boolean;
   hintTierUsed: 0 | 1 | 2 | 3;
+  /** Milliseconds spent on the question (optional; older attempts have none). */
+  durationMs?: number;
   timestamp: string;
 }
 

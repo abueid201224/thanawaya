@@ -1,14 +1,30 @@
+import { ratingsFromLegacyChecks, type StepRating } from './rubricGrader';
 import type {
   MistakeEntry,
-  MistakeErrorType,
   PracticeQuestion,
   SpacedReviewIntervalDays,
   StudyAttempt
 } from '../types';
+import {
+  MISTAKE_ERROR_LABELS,
+  getRemediationPlan,
+  initialIntervalFor,
+  normalizeMistakeErrorType,
+  type MistakeErrorType
+} from '../shared/mistakeTaxonomy';
+
+import {
+  buildInterleavedSession,
+  type BuildInterleavedSessionOptions,
+  type InterleavedSession
+} from './interleavedPractice';
+
+export { MISTAKE_ERROR_LABELS };
 
 const ATTEMPTS_KEY = 'thanaweya_study_attempts_v1';
 const MISTAKES_KEY = 'thanaweya_mistake_notebook_v1';
 const ESSAY_CHECKS_KEY = 'thanaweya_essay_self_checks_v1';
+const ESSAY_RATINGS_KEY = 'thanaweya_essay_ratings_v1';
 const SPACED_INTERVALS_KEY = 'thanaweya_spaced_intervals_v1';
 
 export const DEFAULT_SPACED_INTERVALS: SpacedReviewIntervalDays[] = [1, 3, 7, 14];
@@ -39,13 +55,6 @@ function getDefaultStorage(): StorageBackend {
     }
   };
 }
-
-export const MISTAKE_ERROR_LABELS: Record<MistakeErrorType, string> = {
-  rule: 'خطأ في القاعدة / القانون',
-  algebra: 'خطأ جبري أو حسابي',
-  sign_unit: 'خطأ إشارة أو وحدة قياس',
-  unjustified_step: 'خطوة غير مبررة / إهمال شرط'
-};
 
 export function computeNextReviewDate(
   intervalDays: SpacedReviewIntervalDays,
@@ -205,7 +214,8 @@ export class StudyPersistenceService {
   private mergeMistakesFromStore(remoteMistakes: MistakeEntry[]): void {
     const local = this.getMistakes();
     const byKey = new Map<string, MistakeEntry>();
-    for (const m of remoteMistakes) {
+    for (const raw of remoteMistakes) {
+      const m = { ...raw, errorType: normalizeMistakeErrorType(raw.errorType) ?? 'conceptual' };
       byKey.set(`${m.questionId}::${m.questionVersion}`, m);
     }
     for (const m of local) {
@@ -219,6 +229,32 @@ export class StudyPersistenceService {
       (a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
     );
     this.storage.setItem(MISTAKES_KEY, JSON.stringify(merged));
+  }
+
+  /** Adds attempts that are not in the local cache yet (used by cloud sync). Returns how many were added. */
+  public mergeRemoteAttempts(remoteAttempts: StudyAttempt[]): number {
+    const before = this.getAttempts().length;
+    this.mergeAttemptsFromStore(remoteAttempts);
+    return Math.max(0, this.getAttempts().length - before);
+  }
+
+  /** Writes already-merged mistakes (cloud sync result) over the local cache, matched by question+version. */
+  public applyMergedMistakes(incoming: MistakeEntry[]): number {
+    const byKey = new Map(this.getMistakes().map((m) => [`${m.questionId}::${m.questionVersion}`, m]));
+    let applied = 0;
+    for (const raw of incoming) {
+      const errorType = normalizeMistakeErrorType(raw.errorType);
+      if (!errorType || !raw.questionText) continue; // cannot show a mistake without its question text
+      byKey.set(`${raw.questionId}::${raw.questionVersion}`, { ...raw, errorType });
+      applied += 1;
+    }
+    if (applied > 0) {
+      const merged = Array.from(byKey.values()).sort(
+        (a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
+      );
+      this.storage.setItem(MISTAKES_KEY, JSON.stringify(merged));
+    }
+    return applied;
   }
 
   private mergeAttemptsFromStore(remoteAttempts: StudyAttempt[]): void {
@@ -289,6 +325,8 @@ export class StudyPersistenceService {
     mode: StudyAttempt['mode'];
     selectedKey: string;
     hintTierUsed?: 0 | 1 | 2 | 3;
+    /** Time spent on the question; used by the exam-readiness index. */
+    durationMs?: number;
   }): PersistenceResult<StudyAttempt> {
     try {
       const isCorrect = input.selectedKey === input.question.correctKey;
@@ -302,6 +340,9 @@ export class StudyPersistenceService {
         selectedKey: input.selectedKey,
         isCorrect,
         hintTierUsed: input.hintTierUsed ?? 0,
+        ...(typeof input.durationMs === 'number' && Number.isFinite(input.durationMs) && input.durationMs >= 0
+          ? { durationMs: Math.round(input.durationMs) }
+          : {}),
         timestamp: new Date().toISOString()
       };
 
@@ -332,7 +373,12 @@ export class StudyPersistenceService {
       const raw = this.storage.getItem(MISTAKES_KEY);
       if (!raw) return [];
       const parsed = JSON.parse(raw);
-      return Array.isArray(parsed) ? parsed : [];
+      if (!Array.isArray(parsed)) return [];
+      // Entries saved by older releases may carry the legacy 4-value error type.
+      return parsed.map((m: MistakeEntry) => ({
+        ...m,
+        errorType: normalizeMistakeErrorType(m?.errorType) ?? 'conceptual'
+      }));
     } catch {
       return [];
     }
@@ -344,15 +390,19 @@ export class StudyPersistenceService {
     subjectCode: string;
     subjectNameAr: string;
     selectedKey: string;
-    errorType: MistakeErrorType;
+    errorType: MistakeErrorType | string;
     studentNote?: string;
     now?: Date;
   }): PersistenceResult<MistakeEntry> {
     try {
       const nowDate = input.now || new Date();
       const nowIso = nowDate.toISOString();
+      const errorType = normalizeMistakeErrorType(input.errorType);
+      if (!errorType) {
+        return { ok: false, error: 'تصنيف الخطأ غير صالح.' };
+      }
       const intervals = this.getSpacedIntervals();
-      const firstInterval = intervals[0] || 1;
+      const firstInterval = initialIntervalFor(errorType, intervals) || 1;
 
       const mistakes = this.getMistakes();
       const existingIndex = mistakes.findIndex(
@@ -366,7 +416,7 @@ export class StudyPersistenceService {
         savedEntry = {
           ...mistakes[existingIndex],
           selectedKey: input.selectedKey,
-          errorType: input.errorType,
+          errorType,
           studentNote: input.studentNote ?? mistakes[existingIndex].studentNote,
           reviewIntervalDays: firstInterval,
           nextReviewAt: computeNextReviewDate(firstInterval, nowDate),
@@ -387,7 +437,7 @@ export class StudyPersistenceService {
           correctKey: input.question.correctKey,
           explanation: input.question.explanation,
           solutionSteps: input.question.solutionSteps,
-          errorType: input.errorType,
+          errorType,
           studentNote: input.studentNote || '',
           reviewIntervalDays: firstInterval,
           reviewCount: 0,
@@ -420,21 +470,40 @@ export class StudyPersistenceService {
 
   public updateMistakeClassification(
     mistakeId: string,
-    errorType: MistakeErrorType,
-    studentNote?: string
+    rawErrorType: MistakeErrorType | string,
+    studentNote?: string,
+    now: Date = new Date()
   ): PersistenceResult<MistakeEntry> {
     try {
+      const errorType = normalizeMistakeErrorType(rawErrorType);
+      if (!errorType) {
+        return { ok: false, error: 'تصنيف الخطأ غير صالح.' };
+      }
       const mistakes = this.getMistakes();
       const idx = mistakes.findIndex((m) => m.id === mistakeId);
       if (idx === -1) {
         return { ok: false, error: 'لم يتم العثور على الخطأ المحدد.' };
       }
 
-      const nowIso = new Date().toISOString();
+      const nowIso = now.toISOString();
+      const current = mistakes[idx];
+      // Reclassification may only tighten the schedule (never postpone an earlier review).
+      let nextInterval = current.reviewIntervalDays;
+      let nextReviewAt = current.nextReviewAt;
+      if (!current.resolved) {
+        const target = initialIntervalFor(errorType, this.getSpacedIntervals());
+        if (target < nextInterval) {
+          nextInterval = target;
+          const candidate = computeNextReviewDate(target, now);
+          if (candidate < nextReviewAt) nextReviewAt = candidate;
+        }
+      }
       mistakes[idx] = {
-        ...mistakes[idx],
+        ...current,
         errorType,
-        studentNote: studentNote !== undefined ? studentNote : mistakes[idx].studentNote,
+        studentNote: studentNote !== undefined ? studentNote : current.studentNote,
+        reviewIntervalDays: nextInterval,
+        nextReviewAt,
         updatedAt: nowIso
       };
 
@@ -455,6 +524,27 @@ export class StudyPersistenceService {
     } catch (err: any) {
       return { ok: false, error: err?.message || 'فشل تحديث دفتر الأخطاء.' };
     }
+  }
+
+  /**
+   * Builds a mixed-branch practice session from the student's own history: due mistakes
+   * (weighted by root cause), weak units and fresh questions, ordered so that neighbouring
+   * questions come from different branches.
+   */
+  public buildInterleavedSession(
+    options: Omit<BuildInterleavedSessionOptions, 'mistakes' | 'attempts'>
+  ): InterleavedSession {
+    return buildInterleavedSession({
+      ...options,
+      mistakes: this.getMistakes(),
+      attempts: this.getAttempts()
+    });
+  }
+
+  /** Remediation guidance for a saved mistake, derived from its root-cause category. */
+  public getRemediation(mistakeId: string) {
+    const entry = this.getMistakes().find((m) => m.id === mistakeId);
+    return entry ? getRemediationPlan(entry.errorType) : null;
   }
 
   public getDueReviews(now: Date = new Date()): MistakeEntry[] {
@@ -537,6 +627,34 @@ export class StudyPersistenceService {
     } catch {
       return [];
     }
+  }
+
+  /** Step ratings (none / partial / full) per essay problem. Falls back to the legacy boolean checks. */
+  public saveEssayRatings(problemId: string, ratings: Record<number, StepRating>): PersistenceResult<Record<number, StepRating>> {
+    try {
+      const raw = this.storage.getItem(ESSAY_RATINGS_KEY);
+      const map: Record<string, Record<number, StepRating>> = raw ? JSON.parse(raw) : {};
+      map[problemId] = ratings;
+      const serialized = JSON.stringify(map);
+      this.storage.setItem(ESSAY_RATINGS_KEY, serialized);
+      if (this.storage.getItem(ESSAY_RATINGS_KEY) !== serialized) {
+        return { ok: false, error: 'تعذر التحقق من حفظ التقييم الذاتي.' };
+      }
+      return { ok: true, data: ratings, savedAt: new Date().toISOString() };
+    } catch (err: any) {
+      return { ok: false, error: err?.message || 'فشل حفظ التقييم الذاتي.' };
+    }
+  }
+
+  public getEssayRatings(problemId: string): Record<number, StepRating> {
+    try {
+      const raw = this.storage.getItem(ESSAY_RATINGS_KEY);
+      const map: Record<string, Record<number, StepRating>> = raw ? JSON.parse(raw) : {};
+      if (map[problemId] && typeof map[problemId] === 'object') return map[problemId];
+    } catch {
+      /* fall through to legacy */
+    }
+    return ratingsFromLegacyChecks(this.getEssaySelfChecks(problemId));
   }
 }
 

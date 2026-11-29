@@ -58,7 +58,7 @@ test('StudyPersistenceService records versioned attempts and spaced-repetition m
     subjectCode: 'CALCULUS',
     subjectNameAr: 'التفاضل والتكامل',
     selectedKey: 'B',
-    errorType: 'algebra',
+    errorType: 'conceptual',
     studentNote: 'نسيت الضرب في الأس 2',
     now: t0
   });
@@ -68,13 +68,13 @@ test('StudyPersistenceService records versioned attempts and spaced-repetition m
   assert.equal(capRes.data!.resolved, false);
 
   // 3. Reclassify mistake and save custom spaced intervals, then verify across reload
-  const updRes = svc.updateMistakeClassification(mistakeId, 'rule', 'مراجعة قاعدة القوة');
+  const updRes = svc.updateMistakeClassification(mistakeId, 'rule', 'مراجعة قاعدة القوة'); // legacy value is accepted and normalised
   assert.equal(updRes.ok, true);
   const intervalSave = svc.saveSpacedIntervals([14, 7, 3, 1]);
   assert.equal(intervalSave.ok, true);
 
   const reloaded = new StudyPersistenceService(storage);
-  assert.equal(reloaded.getMistakes()[0].errorType, 'rule');
+  assert.equal(reloaded.getMistakes()[0].errorType, 'rule_selection');
   assert.equal(reloaded.getMistakes()[0].studentNote, 'مراجعة قاعدة القوة');
   assert.deepEqual(reloaded.getSpacedIntervals(), [14, 7, 3, 1]);
   svc.saveSpacedIntervals([1, 3, 7, 14]);

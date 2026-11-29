@@ -91,6 +91,9 @@ export interface ElectronAPIContract {
   saveApiKey: (apiKey: string) => Promise<{ success: boolean; error?: string }>;
   removeApiKey: () => Promise<{ success: boolean }>;
   testApiKey: (apiKey?: string) => Promise<ApiKeyTestResult>;
+  getSyncPassphrase: (userId: string) => Promise<string | null>;
+  saveSyncPassphrase: (userId: string, passphrase: string) => Promise<{ success: boolean; error?: string }>;
+  clearSyncPassphrase: (userId: string) => Promise<{ success: boolean }>;
   getModelConfig: () => Promise<ModelConfig>;
   saveModelConfig: (model: string) => Promise<{ success: boolean; currentModel: string; error?: string }>;
   getEmbeddedServerUrl: () => Promise<string>;
@@ -98,7 +101,7 @@ export interface ElectronAPIContract {
     getSources: () => Promise<{ ok: boolean; sources?: any[]; error?: string }>;
     getCurriculum: () => Promise<{ ok: boolean; units?: any[]; error?: string }>;
     recordAttempt: (payload: any) => Promise<{ ok: boolean; attempt?: any; error?: string }>;
-    getAttempts: (limit?: number) => Promise<{ ok: boolean; attempts?: any[]; error?: string }>;
+    getAttempts: (limit?: number, sinceIso?: string) => Promise<{ ok: boolean; attempts?: any[]; error?: string }>;
     captureMistake: (payload: any) => Promise<{ ok: boolean; mistake?: any; error?: string }>;
     getMistakes: () => Promise<{ ok: boolean; mistakes?: any[]; error?: string }>;
     updateMistake: (mistakeId: string, errorType: string, studentNote?: string) => Promise<{ ok: boolean; mistake?: any; error?: string }>;

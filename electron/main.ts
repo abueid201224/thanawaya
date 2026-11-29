@@ -731,6 +731,63 @@ function setupIpcHandlers(): void {
     }
   });
 
+  // 11b. Cloud-sync passphrase (per student, DPAPI-encrypted; never stored in plaintext)
+  const syncSecretsFile = () => path.join(app.getPath('userData'), 'sync_secrets.dat');
+  const isUserId = (v: unknown): v is string => typeof v === 'string' && /^[0-9a-f-]{36}$/i.test(v);
+  const readSyncSecrets = (): Record<string, string> => {
+    try {
+      const f = syncSecretsFile();
+      if (!fs.existsSync(f)) return {};
+      const parsed = JSON.parse(fs.readFileSync(f, 'utf8'));
+      return parsed && typeof parsed === 'object' ? parsed : {};
+    } catch {
+      return {};
+    }
+  };
+
+  ipcMain.handle('sync:get-passphrase', (event, userId: string): string | null => {
+    if (!isTrustedSender(event)) throw new Error('Unauthorized IPC sender');
+    if (!isUserId(userId) || !safeStorage.isEncryptionAvailable()) return null;
+    const enc = readSyncSecrets()[userId];
+    if (!enc) return null;
+    try {
+      return safeStorage.decryptString(Buffer.from(enc, 'base64'));
+    } catch {
+      return null;
+    }
+  });
+
+  ipcMain.handle('sync:save-passphrase', (event, userId: string, passphrase: string): { success: boolean; error?: string } => {
+    if (!isTrustedSender(event)) throw new Error('Unauthorized IPC sender');
+    if (!isUserId(userId) || typeof passphrase !== 'string' || passphrase.length < 8 || passphrase.length > 256) {
+      return { success: false, error: 'عبارة المزامنة غير صالحة (8 أحرف على الأقل).' };
+    }
+    if (!safeStorage.isEncryptionAvailable()) {
+      return { success: false, error: 'التشفير الآمن غير متاح على هذا النظام؛ لن تُحفظ العبارة بنص صريح.' };
+    }
+    try {
+      const all = readSyncSecrets();
+      all[userId] = safeStorage.encryptString(passphrase).toString('base64');
+      fs.writeFileSync(syncSecretsFile(), JSON.stringify(all), 'utf8');
+      return { success: true };
+    } catch (err: any) {
+      return { success: false, error: err?.message || 'تعذر حفظ عبارة المزامنة.' };
+    }
+  });
+
+  ipcMain.handle('sync:clear-passphrase', (event, userId: string): { success: boolean } => {
+    if (!isTrustedSender(event)) throw new Error('Unauthorized IPC sender');
+    if (!isUserId(userId)) return { success: false };
+    try {
+      const all = readSyncSecrets();
+      delete all[userId];
+      fs.writeFileSync(syncSecretsFile(), JSON.stringify(all), 'utf8');
+      return { success: true };
+    } catch {
+      return { success: false };
+    }
+  });
+
   ipcMain.handle('secrets:test-api-key', async (event, candidateKey?: string): Promise<ApiKeyTestResult> => {
     if (!isTrustedSender(event)) throw new Error('Unauthorized IPC sender');
     const keyToTest = (candidateKey || loadDecryptedApiKey()).trim();
@@ -867,10 +924,12 @@ function setupIpcHandlers(): void {
     }
   });
 
-  ipcMain.handle('study:get-attempts', (event, limit?: number) => {
+  ipcMain.handle('study:get-attempts', (event, limit?: number, sinceIso?: string) => {
     if (!isTrustedSender(event)) throw new Error('Unauthorized IPC sender');
     if (!studyStore) return { ok: false, error: 'SQLite store unavailable' };
-    return { ok: true, attempts: studyStore.getAttempts(limit) };
+    const since =
+      typeof sinceIso === 'string' && !Number.isNaN(Date.parse(sinceIso)) ? sinceIso : undefined;
+    return { ok: true, attempts: studyStore.getAttempts(limit, since) };
   });
 
   ipcMain.handle('study:capture-mistake', (event, payload: any) => {

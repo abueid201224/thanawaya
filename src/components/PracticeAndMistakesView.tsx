@@ -22,6 +22,8 @@ import type {
   SpacedReviewIntervalDays
 } from '../types';
 import { MixedTextRenderer } from './MathRenderer';
+import { RemediationPanel } from './RemediationPanel';
+import { getRemediationPlan } from '../shared/mistakeTaxonomy';
 import {
   getReviewedUnitsForStudent,
   getSafeHintLadder,
@@ -84,7 +86,7 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
   const [practiceSubmitted, setPracticeSubmitted] = useState<boolean>(false);
   const [hintTier, setHintTier] = useState<0 | 1 | 2 | 3>(0);
   const [showSolution, setShowSolution] = useState<boolean>(false);
-  const [selectedErrorType, setSelectedErrorType] = useState<MistakeErrorType>('rule');
+  const [selectedErrorType, setSelectedErrorType] = useState<MistakeErrorType>('conceptual');
   const [mistakeNoteInput, setMistakeNoteInput] = useState<string>('');
   const [saveBadgeState, setSaveBadgeState] = useState<'idle' | 'saved' | 'error'>('idle');
   const [saveErrorText, setSaveErrorText] = useState<string>('');
@@ -100,7 +102,9 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
   const [filterErrorType, setFilterErrorType] = useState<string>('ALL');
   const [showResolvedMistakes, setShowResolvedMistakes] = useState<boolean>(false);
   const [editingMistakeId, setEditingMistakeId] = useState<string | null>(null);
-  const [editErrorType, setEditErrorType] = useState<MistakeErrorType>('rule');
+  const [editErrorType, setEditErrorType] = useState<MistakeErrorType>('conceptual');
+  // Mistakes whose explanation the student opened this session (gates retry for conceptual errors)
+  const [explainedMistakeIds, setExplainedMistakeIds] = useState<Set<string>>(new Set());
   const [editNoteText, setEditNoteText] = useState<string>('');
   const [notebookSaveMessage, setNotebookSaveMessage] = useState<string>('');
 
@@ -929,6 +933,16 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
                       </div>
                     )}
 
+                    {!entry.resolved && !isEditing && (
+                      <RemediationPanel
+                        entry={entry}
+                        explained={explainedMistakeIds.has(entry.id)}
+                        onExplained={() =>
+                          setExplainedMistakeIds((prev) => new Set(prev).add(entry.id))
+                        }
+                      />
+                    )}
+
                     {isEditing ? (
                       <div className="p-3 rounded-xl bg-white border border-slate-300 space-y-2 text-xs">
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -972,8 +986,14 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
                       <div className="flex flex-wrap items-center gap-2 pt-1">
                         <button
                           type="button"
+                          disabled={
+                            !entry.resolved &&
+                            getRemediationPlan(entry.errorType).requiresExplanationFirst &&
+                            !explainedMistakeIds.has(entry.id)
+                          }
+                          title="اطّلع على الشرح التفاعلي أولاً لأن الخطأ مفاهيمي"
                           onClick={() => handleJumpToQuestion(entry.unitId, entry.questionId)}
-                          className="min-h-[40px] px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                          className="min-h-[40px] px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
                         >
                           <ArrowLeft className="w-3.5 h-3.5" />
                           <span>إعادة حل المسألة</span>

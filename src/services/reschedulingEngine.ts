@@ -4,6 +4,20 @@ import { DailyScheduleSlot, DynamicRescheduleResult, PriorityLevel } from '../ty
  * Dynamic Re-scheduling Engine for Egyptian Thanaweya Amma (Math Section)
  * Automatically balances remaining study time when a student falls behind or misses a slot.
  */
+/** Minutes from the start of today. "(غداً)" = +1 day, "(بعد غد)" = +2, "(بعد N أيام)" = +N. */
+export function slotSortKey(timeStart: string): number {
+  const m = /^(\d{1,2}):(\d{2})/.exec(timeStart);
+  const minutes = m ? Number(m[1]) * 60 + Number(m[2]) : 0;
+  let days = 0;
+  if (timeStart.includes('بعد غد')) days = 2;
+  else if (timeStart.includes('غداً')) days = 1;
+  else {
+    const n = /بعد\s+(\d+)\s+أيام/.exec(timeStart);
+    if (n) days = Number(n[1]);
+  }
+  return days * 1440 + minutes;
+}
+
 export function calculateDynamicReschedule(
   currentSchedule: DailyScheduleSlot[],
   currentTimeString: string = '17:30'
@@ -44,13 +58,21 @@ export function calculateDynamicReschedule(
   const rescheduledList: DailyScheduleSlot[] = [...completedSlots];
   const seenSlotKeys = new Set<string>(completedSlots.map((s) => `${s.subjectCode}_${s.topic}`));
 
-  // Morning rollover schedule buffers for accumulated overflow
-  const nextDaysTimeline = [
-    { start: '08:00 (غداً)', end: '09:15 (غداً)', label: 'صباح الغد' },
-    { start: '09:30 (غداً)', end: '10:45 (غداً)', label: 'صباح الغد' },
-    { start: '08:00 (بعد غد)', end: '09:15 (بعد غد)', label: 'صباح بعد الغد' },
-    { start: '09:30 (بعد غد)', end: '10:45 (بعد غد)', label: 'صباح بعد الغد' }
-  ];
+  // Rollover buffers: two morning slots per following day, as many days as needed, so no two
+  // postponed slots ever share a time (the old fixed list of 4 wrapped around and collided).
+  const ROLLOVER_STARTS = ['08:00', '09:30'];
+  const ROLLOVER_ENDS = ['09:15', '10:45'];
+  const dayLabel = (offset: number) => (offset === 1 ? 'غداً' : offset === 2 ? 'بعد غد' : `بعد ${offset} أيام`);
+  const rolloverBuffer = (i: number) => {
+    const dayOffset = 1 + Math.floor(i / ROLLOVER_STARTS.length);
+    const k = i % ROLLOVER_STARTS.length;
+    const tag = dayLabel(dayOffset);
+    return {
+      start: `${ROLLOVER_STARTS[k]} (${tag})`,
+      end: `${ROLLOVER_ENDS[k]} (${tag})`,
+      label: dayOffset === 1 ? 'صباح الغد' : dayOffset === 2 ? 'صباح بعد الغد' : `صباح ${tag}`
+    };
+  };
 
   let rolloverIndex = 0;
 
@@ -89,7 +111,7 @@ export function calculateDynamicReschedule(
       }
     } else {
       // Excess lower-priority slots rolled over smoothly to tomorrow / next morning buffers without collision
-      const buffer = nextDaysTimeline[rolloverIndex % nextDaysTimeline.length];
+      const buffer = rolloverBuffer(rolloverIndex);
       rolloverIndex++;
 
       rescheduledList.push({
@@ -104,8 +126,9 @@ export function calculateDynamicReschedule(
     }
   });
 
-  // Sort by timeStart cleanly
-  rescheduledList.sort((a, b) => a.timeStart.localeCompare(b.timeStart));
+  // Sort chronologically: day offset first, then minutes. (A plain string compare put
+  // "08:00 (غداً)" before today's "18:00".)
+  rescheduledList.sort((a, b) => slotSortKey(a.timeStart) - slotSortKey(b.timeStart));
 
   return {
     originalHours: Math.round(uncompletedSlots.length * 1.5),

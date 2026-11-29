@@ -14,6 +14,7 @@ import {
   Layers
 } from 'lucide-react';
 import { offlineStorage } from '../services/offlineStorage';
+import { CloudSyncPanel } from './CloudSyncPanel';
 import { initialCurriculumUnits, initialMonthlyExams } from '../data/fullCurriculumData';
 import { OFFICIAL_BOOKLET_PAGES } from '../data/conceptBookletPages';
 import { getReviewedUnitsForStudent, getReviewedExamsForStudent } from '../services/contentGate';
@@ -22,12 +23,15 @@ interface OfflineSyncModalProps {
   isOpen: boolean;
   onClose: () => void;
   cachedResourcesCount: number;
+  /** Signed-in student's id; when set, the cloud-sync panel is shown. */
+  userId?: string;
 }
 
 export const OfflineSyncModal: React.FC<OfflineSyncModalProps> = ({
   isOpen,
   onClose,
-  cachedResourcesCount
+  cachedResourcesCount,
+  userId
 }) => {
   const [isSyncing, setIsSyncing] = useState(false);
   const [downloadSuccess, setDownloadSuccess] = useState(false);
@@ -132,6 +136,8 @@ export const OfflineSyncModal: React.FC<OfflineSyncModalProps> = ({
             <span className="text-[10px] text-slate-500">تتم المزامنة فور عودة الاتصال</span>
           </div>
         </div>
+
+        {userId && <CloudSyncPanel userId={userId} />}
 
         {/* Offline Pack Action */}
         <div className="p-4 rounded-2xl bg-cyan-950/20 border border-cyan-800/40 text-xs space-y-2">

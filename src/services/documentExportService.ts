@@ -245,6 +245,10 @@ export class DocumentExportService {
       font-weight: bold;
       cursor: pointer;
     }
+    table { width: 100%; border-collapse: collapse; }
+    thead { display: table-header-group; }
+    tr, td, th { break-inside: avoid; page-break-inside: avoid; }
+    h1, h2, h3, h4 { break-after: avoid; page-break-after: avoid; }
     @media print {
       .no-print-bar { display: none !important; }
       body { padding: 0 !important; }

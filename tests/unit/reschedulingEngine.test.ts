@@ -90,3 +90,19 @@ test('calculateDynamicReschedule preserves completed slots, deduplicates topics,
   const statSlot = result.redistributedSlots.find((s) => s.id === 's_p1');
   assert.equal(statSlot?.timeStart, '18:00');
 });
+
+test('rollover slots sort chronologically and never share a time (regression)', async () => {
+  const { calculateDynamicReschedule, slotSortKey } = await import('../../src/services/reschedulingEngine');
+  const mk = (i: number): any => ({
+    id: `s${i}`, timeStart: '08:00', timeEnd: '09:00', subjectCode: 'CALCULUS', subjectNameAr: 'تفاضل',
+    topic: `درس ${i}`, slotType: 'study', title: `t${i}`, isCompleted: false, priority: i <= 3 ? 'critical' : 'medium'
+  });
+  const r = calculateDynamicReschedule(Array.from({ length: 12 }, (_, i) => mk(i + 1)), '17:30');
+  const study = r.redistributedSlots.filter((s) => s.slotType !== 'break');
+  assert.equal(new Set(study.map((s) => s.timeStart)).size, study.length, 'no two study slots share a time');
+  const keys = r.redistributedSlots.map((s) => slotSortKey(s.timeStart));
+  assert.deepEqual(keys, [...keys].sort((a, b) => a - b), 'chronological order');
+  assert.ok(slotSortKey('18:00') < slotSortKey('08:00 (غداً)'));
+  assert.ok(slotSortKey('08:00 (غداً)') < slotSortKey('08:00 (بعد غد)'));
+  assert.ok(slotSortKey('08:00 (بعد غد)') < slotSortKey('08:00 (بعد 3 أيام)'));
+});

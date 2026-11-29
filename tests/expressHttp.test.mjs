@@ -336,7 +336,8 @@ test('real HTTP: /api/study/* endpoints persist MOE schema, attempts, mistakes, 
   });
   assert.equal(patchRes.statusCode, 200);
   const patchedMistake = JSON.parse(patchRes.body).mistake;
-  assert.equal(patchedMistake.errorType, 'sign_unit');
+  // legacy 'sign_unit' is still accepted by the API and normalised to the root-cause taxonomy
+  assert.equal(patchedMistake.errorType, 'algebra_calc');
   assert.equal(patchedMistake.studentNote, 'تعديل إشارة الاحتكاك');
 
   const patchNotFound = await requestHttp({

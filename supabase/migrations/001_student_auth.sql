@@ -67,6 +67,7 @@ $$;
 
 -- 6. Row Level Security Policies for student_profiles
 -- Strict RLS: Personal data access strictly limited to authenticated owner or verified admin.
+DROP POLICY IF EXISTS "student_profiles_select_own_or_admin" ON public.student_profiles;
 CREATE POLICY "student_profiles_select_own_or_admin"
     ON public.student_profiles
     FOR SELECT
@@ -75,6 +76,7 @@ CREATE POLICY "student_profiles_select_own_or_admin"
         auth.uid() = id OR public.is_app_admin()
     );
 
+DROP POLICY IF EXISTS "student_profiles_insert_own" ON public.student_profiles;
 CREATE POLICY "student_profiles_insert_own"
     ON public.student_profiles
     FOR INSERT
@@ -83,6 +85,7 @@ CREATE POLICY "student_profiles_insert_own"
         auth.uid() = id
     );
 
+DROP POLICY IF EXISTS "student_profiles_update_own" ON public.student_profiles;
 CREATE POLICY "student_profiles_update_own"
     ON public.student_profiles
     FOR UPDATE
@@ -96,6 +99,7 @@ CREATE POLICY "student_profiles_update_own"
     );
 
 -- 7. Row Level Security Policies for student_subjects
+DROP POLICY IF EXISTS "student_subjects_select_own" ON public.student_subjects;
 CREATE POLICY "student_subjects_select_own"
     ON public.student_subjects
     FOR SELECT
@@ -104,6 +108,7 @@ CREATE POLICY "student_subjects_select_own"
         auth.uid() = user_id OR public.is_app_admin()
     );
 
+DROP POLICY IF EXISTS "student_subjects_insert_own" ON public.student_subjects;
 CREATE POLICY "student_subjects_insert_own"
     ON public.student_subjects
     FOR INSERT
@@ -112,6 +117,7 @@ CREATE POLICY "student_subjects_insert_own"
         auth.uid() = user_id
     );
 
+DROP POLICY IF EXISTS "student_subjects_update_own" ON public.student_subjects;
 CREATE POLICY "student_subjects_update_own"
     ON public.student_subjects
     FOR UPDATE
@@ -123,6 +129,7 @@ CREATE POLICY "student_subjects_update_own"
         auth.uid() = user_id OR public.is_app_admin()
     );
 
+DROP POLICY IF EXISTS "student_subjects_delete_own" ON public.student_subjects;
 CREATE POLICY "student_subjects_delete_own"
     ON public.student_subjects
     FOR DELETE

@@ -32,6 +32,16 @@ jobs:
       - name: 📦 Install dependencies
         run: npm ci --no-audit --no-fund
 
+      - name: 🧩 Ensure TypeScript native binary exists for Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          # npm omits optional platform binaries that are missing from a lockfile generated on Linux.
+          # TypeScript 7 needs its native win32-x64 package, so install it explicitly (no lockfile change).
+          $ver = node -p "require('./node_modules/typescript/package.json').version"
+          npm install --no-save --no-audit --no-fund "@typescript/typescript-win32-x64@$ver"
+          npx tsc --version
+
       - name: 🔍 Type-check & Unit Tests
         run: npm test
 

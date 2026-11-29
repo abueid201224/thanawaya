@@ -34,20 +34,37 @@ jobs:
       - name: 📦 Install dependencies
         run: npm ci --no-audit --no-fund
 
-      - name: 🔐 Validate Required Secrets for Windows Production Build
+      - name: 🧩 Ensure TypeScript native binary exists for Windows
+        if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $supabaseUrl = "${{ secrets.VITE_SUPABASE_URL }}"
-          $supabaseKey = "${{ secrets.VITE_SUPABASE_ANON_KEY }}"
-          if ([string]::IsNullOrWhiteSpace($supabaseUrl) -or [string]::IsNullOrWhiteSpace($supabaseKey)) {
-            Write-Error "::error::فشل التحقق: يجب تعيين أسرار GitHub (VITE_SUPABASE_URL و VITE_SUPABASE_ANON_KEY) لتثبيت مصادقة Supabase بالواجهة."
-            exit 1
+          # npm omits optional platform binaries that are missing from a lockfile generated on Linux.
+          # TypeScript 7 needs its native win32-x64 package, so install it explicitly (no lockfile change).
+          $ver = node -p "require('./node_modules/typescript/package.json').version"
+          npm install --no-save --no-audit --no-fund "@typescript/typescript-win32-x64@$ver"
+          npx tsc --version
+
+      - name: 🔐 Validate Supabase build secrets
+        shell: pwsh
+        env:
+          SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          IS_RELEASE: ${{ startsWith(github.ref, 'refs/tags/') || github.event_name == 'release' }}
+        run: |
+          # Release builds (tags / published releases) must ship with Supabase auth configured.
+          # Other builds (push / manual) still run: the app is offline-first and works without cloud sync.
+          $missing = [string]::IsNullOrWhiteSpace($env:SUPABASE_URL) -or [string]::IsNullOrWhiteSpace($env:SUPABASE_KEY)
+          $badUrl = (-not $missing) -and (-not $env:SUPABASE_URL.StartsWith("https://"))
+          if ($missing -or $badUrl) {
+            $msg = "VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY must be set as GitHub repository secrets (URL must start with https://)."
+            if ($env:IS_RELEASE -eq "true") {
+              Write-Host "::error::$msg"
+              exit 1
+            }
+            Write-Host "::warning::$msg This non-release build continues without cloud auth."
+          } else {
+            Write-Host "Supabase secrets validated."
           }
-          if (-not $supabaseUrl.StartsWith("https://")) {
-            Write-Error "::error::فشل التحقق: عنوان VITE_SUPABASE_URL يجب أن يبدأ بـ https://"
-            exit 1
-          }
-          Write-Host "✅ تم التحقق من وجود وصحة أسرار Supabase بنجاح."
 
       - name: 🔍 Type-check & Lint (TypeScript & Electron)
         run: npm run lint

@@ -133,7 +133,7 @@ test('SqliteStudyStore seeds official MOE portals, filters unreviewed content, a
     selectedKey: 'B',
     correctKey: 'A',
     explanation: 'اضرب في مشتقة الزاوية 2',
-    errorType: 'rule',
+    errorType: 'rule_selection',
     studentNote: 'نسيت معامل الزاوية',
     now: t0
   });
@@ -168,10 +168,10 @@ test('SqliteStudyStore seeds official MOE portals, filters unreviewed content, a
     // Classification + note update and validation
     const updatedMistake = store2.updateMistakeClassification(
       mistake.id,
-      'sign_unit',
+      'algebra_calc',
       'مراجعة الإشارة السالبة'
     );
-    assert.equal(updatedMistake.errorType, 'sign_unit');
+    assert.equal(updatedMistake.errorType, 'algebra_calc');
     assert.equal(updatedMistake.studentNote, 'مراجعة الإشارة السالبة');
 
     assert.throws(() => store2.updateMistakeClassification(mistake.id, /** @type {any} */ ('invalid_type')));
@@ -184,7 +184,7 @@ test('SqliteStudyStore seeds official MOE portals, filters unreviewed content, a
   t.after(() => store3.close());
   const reloadedMistakes = store3.getMistakes();
   assert.equal(reloadedMistakes.length, 1);
-  assert.equal(reloadedMistakes[0].errorType, 'sign_unit');
+  assert.equal(reloadedMistakes[0].errorType, 'algebra_calc');
   assert.equal(reloadedMistakes[0].studentNote, 'مراجعة الإشارة السالبة');
 });
 

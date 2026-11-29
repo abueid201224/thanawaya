@@ -424,3 +424,44 @@
   }
 }
 
+
+/* ---------------------------------------------------------------------------
+ * Print hardening (A4 review capsules, mistake notebook, formula summaries)
+ * - KaTeX equations are never split across pages and never clipped
+ * - Tables repeat their header row and never split a row between pages
+ * ------------------------------------------------------------------------- */
+@media print {
+  @page { size: A4 portrait; margin: 10mm 12mm 12mm 12mm; }
+
+  .katex, .katex-display, .katex-html {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+  .katex-display {
+    overflow: visible !important;
+    max-width: 100% !important;
+    margin: 2mm 0 !important;
+  }
+  .katex { white-space: nowrap !important; font-size: 1.05em !important; }
+
+  table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    page-break-inside: auto !important;
+  }
+  thead { display: table-header-group !important; }
+  tfoot { display: table-footer-group !important; }
+  tr, td, th, .print-card, .section-card, .mistake-print-item {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+  h1, h2, h3, h4 {
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+  .print-only { display: block !important; }
+  img, svg { max-width: 100% !important; break-inside: avoid !important; }
+}
+@media screen {
+  .print-only { display: none !important; }
+}

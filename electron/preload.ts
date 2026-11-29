@@ -100,6 +100,11 @@ const api: ElectronAPIContract = {
     return ipcRenderer.invoke('secrets:remove-api-key');
   },
 
+  getSyncPassphrase: (userId: string) => ipcRenderer.invoke('sync:get-passphrase', userId),
+  saveSyncPassphrase: (userId: string, passphrase: string) =>
+    ipcRenderer.invoke('sync:save-passphrase', userId, passphrase),
+  clearSyncPassphrase: (userId: string) => ipcRenderer.invoke('sync:clear-passphrase', userId),
+
   testApiKey: (apiKey?: string) => {
     return ipcRenderer.invoke('secrets:test-api-key', apiKey);
   },
@@ -120,7 +125,8 @@ const api: ElectronAPIContract = {
     getSources: () => ipcRenderer.invoke('study:get-sources'),
     getCurriculum: () => ipcRenderer.invoke('study:get-curriculum'),
     recordAttempt: (payload: any) => ipcRenderer.invoke('study:record-attempt', payload),
-    getAttempts: (limit?: number) => ipcRenderer.invoke('study:get-attempts', limit),
+    getAttempts: (limit?: number, sinceIso?: string) =>
+      ipcRenderer.invoke('study:get-attempts', limit, sinceIso),
     captureMistake: (payload: any) => ipcRenderer.invoke('study:capture-mistake', payload),
     getMistakes: () => ipcRenderer.invoke('study:get-mistakes'),
     updateMistake: (mistakeId: string, errorType: string, studentNote?: string) =>

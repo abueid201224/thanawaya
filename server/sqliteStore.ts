@@ -11,9 +11,19 @@ import {
   type CurriculumUnitSchema,
   type OfficialMoeSource
 } from './contentSchema.ts';
+import {
+  initialIntervalFor,
+  normalizeMistakeErrorType,
+  type LegacyMistakeErrorType,
+  type MistakeErrorType
+} from '../src/shared/mistakeTaxonomy.ts';
 
+export type { MistakeErrorType, LegacyMistakeErrorType };
 export type StudyMode = 'practice' | 'test' | 'spaced_review';
-export type MistakeErrorType = 'rule' | 'algebra' | 'sign_unit' | 'unjustified_step';
+
+/** Bump when a migration is added; stored in `PRAGMA user_version`. */
+export const SQLITE_SCHEMA_VERSION = 2;
+const MAX_ATTEMPT_DURATION_MS = 6 * 60 * 60 * 1000;
 export type SpacedIntervalDays = 1 | 3 | 7 | 14;
 
 export interface SqliteStudyAttempt {
@@ -26,6 +36,8 @@ export interface SqliteStudyAttempt {
   selectedKey: string;
   isCorrect: boolean;
   hintTierUsed: 0 | 1 | 2 | 3;
+  /** Time the student spent on the question, when the client measured it. */
+  durationMs?: number;
   timestamp: string;
 }
 
@@ -53,12 +65,6 @@ export interface SqliteMistakeEntry {
 
 const DEFAULT_SPACED_INTERVALS: SpacedIntervalDays[] = [1, 3, 7, 14];
 const VALID_MODES = new Set<StudyMode>(['practice', 'test', 'spaced_review']);
-const VALID_ERROR_TYPES = new Set<MistakeErrorType>([
-  'rule',
-  'algebra',
-  'sign_unit',
-  'unjustified_step'
-]);
 const VALID_INTERVALS = new Set<number>([1, 3, 7, 14]);
 
 function loadSqliteModule(): { DatabaseSync: typeof NodeDatabaseSync } {
@@ -221,6 +227,7 @@ export class SqliteStudyStore {
         selected_key TEXT NOT NULL,
         is_correct INTEGER NOT NULL CHECK (is_correct IN (0, 1)),
         hint_tier_used INTEGER NOT NULL DEFAULT 0 CHECK (hint_tier_used BETWEEN 0 AND 3),
+        duration_ms INTEGER CHECK (duration_ms IS NULL OR duration_ms >= 0),
         created_at TEXT NOT NULL
       );
 
@@ -239,7 +246,7 @@ export class SqliteStudyStore {
         correct_key TEXT NOT NULL,
         explanation TEXT NOT NULL,
         solution_steps_json TEXT,
-        error_type TEXT NOT NULL CHECK (error_type IN ('rule', 'algebra', 'sign_unit', 'unjustified_step')),
+        error_type TEXT NOT NULL CHECK (error_type IN ('conceptual', 'rule_selection', 'algebra_calc', 'misread')),
         student_note TEXT NOT NULL DEFAULT '',
         review_interval_days INTEGER NOT NULL DEFAULT 1 CHECK (review_interval_days IN (1, 3, 7, 14)),
         review_count INTEGER NOT NULL DEFAULT 0 CHECK (review_count >= 0),
@@ -259,6 +266,81 @@ export class SqliteStudyStore {
         updated_at TEXT NOT NULL
       );
     `);
+
+    this.migrateSchema();
+  }
+
+  /**
+   * Idempotent, crash-safe migrations for databases created by earlier releases.
+   * Detection is based on the actual table definition (not only user_version) so a
+   * partially migrated or hand-edited file is still repaired.
+   */
+  private migrateSchema(): void {
+    this.runInTransaction(() => {
+      // v2a: study_attempts.duration_ms (time-under-pressure analytics)
+      const attemptCols = this.db.prepare('PRAGMA table_info(study_attempts)').all() as Array<{ name: string }>;
+      if (!attemptCols.some((c) => c.name === 'duration_ms')) {
+        this.db.exec(
+          'ALTER TABLE study_attempts ADD COLUMN duration_ms INTEGER CHECK (duration_ms IS NULL OR duration_ms >= 0);'
+        );
+      }
+
+      // v2b: mistake_notebook.error_type moves from the legacy 4 values to the root-cause taxonomy.
+      // SQLite cannot alter a CHECK constraint, so the table is rebuilt inside this transaction.
+      const def = this.db
+        .prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'mistake_notebook'")
+        .get() as { sql?: string } | undefined;
+      if (def?.sql && def.sql.includes("'sign_unit'")) {
+        this.db.exec(`
+          CREATE TABLE mistake_notebook_v2 (
+            id TEXT PRIMARY KEY,
+            question_id TEXT NOT NULL,
+            question_version INTEGER NOT NULL CHECK (question_version >= 1),
+            unit_id TEXT NOT NULL,
+            subject_code TEXT NOT NULL,
+            subject_name_ar TEXT NOT NULL,
+            question_text TEXT NOT NULL,
+            selected_key TEXT NOT NULL,
+            correct_key TEXT NOT NULL,
+            explanation TEXT NOT NULL,
+            solution_steps_json TEXT,
+            error_type TEXT NOT NULL CHECK (error_type IN ('conceptual', 'rule_selection', 'algebra_calc', 'misread')),
+            student_note TEXT NOT NULL DEFAULT '',
+            review_interval_days INTEGER NOT NULL DEFAULT 1 CHECK (review_interval_days IN (1, 3, 7, 14)),
+            review_count INTEGER NOT NULL DEFAULT 0 CHECK (review_count >= 0),
+            next_review_at TEXT NOT NULL,
+            resolved INTEGER NOT NULL DEFAULT 0 CHECK (resolved IN (0, 1)),
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL,
+            UNIQUE (question_id, question_version)
+          );
+          INSERT INTO mistake_notebook_v2
+            SELECT id, question_id, question_version, unit_id, subject_code, subject_name_ar,
+                   question_text, selected_key, correct_key, explanation, solution_steps_json,
+                   CASE error_type
+                     WHEN 'rule' THEN 'rule_selection'
+                     WHEN 'algebra' THEN 'algebra_calc'
+                     WHEN 'sign_unit' THEN 'algebra_calc'
+                     WHEN 'unjustified_step' THEN 'misread'
+                     ELSE error_type
+                   END,
+                   student_note, review_interval_days, review_count, next_review_at,
+                   resolved, created_at, updated_at
+            FROM mistake_notebook;
+          DROP TABLE mistake_notebook;
+          ALTER TABLE mistake_notebook_v2 RENAME TO mistake_notebook;
+          CREATE INDEX IF NOT EXISTS idx_mistake_notebook_due
+            ON mistake_notebook (resolved, next_review_at);
+        `);
+      }
+
+      this.db.exec(`PRAGMA user_version = ${SQLITE_SCHEMA_VERSION};`);
+    });
+  }
+
+  public getSchemaVersion(): number {
+    const row = this.db.prepare('PRAGMA user_version').get() as { user_version?: number } | undefined;
+    return Number(row?.user_version ?? 0);
   }
 
   private seedOfficialMoeSources(): void {
@@ -531,6 +613,7 @@ export class SqliteStudyStore {
     selectedKey: string;
     isCorrect: boolean;
     hintTierUsed?: 0 | 1 | 2 | 3;
+    durationMs?: number | null;
     timestamp?: string;
   }): SqliteStudyAttempt {
     if (!input.questionId || typeof input.questionId !== 'string') {
@@ -556,6 +639,18 @@ export class SqliteStudyStore {
       throw new Error('hintTierUsed must be between 0 and 3');
     }
 
+    let durationMs: number | null = null;
+    if (input.durationMs !== undefined && input.durationMs !== null) {
+      if (
+        !Number.isFinite(input.durationMs) ||
+        input.durationMs < 0 ||
+        input.durationMs > MAX_ATTEMPT_DURATION_MS
+      ) {
+        throw new Error('durationMs must be between 0 and 21600000');
+      }
+      durationMs = Math.round(input.durationMs);
+    }
+
     const id = input.id || `att_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
     const timestamp = input.timestamp || new Date().toISOString();
 
@@ -564,8 +659,8 @@ export class SqliteStudyStore {
         .prepare(`
           INSERT INTO study_attempts (
             id, question_id, question_version, unit_id, subject_code,
-            mode, selected_key, is_correct, hint_tier_used, created_at
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            mode, selected_key, is_correct, hint_tier_used, duration_ms, created_at
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `)
         .run(
           id,
@@ -577,6 +672,7 @@ export class SqliteStudyStore {
           input.selectedKey,
           input.isCorrect ? 1 : 0,
           hintTier,
+          durationMs,
           timestamp
         );
 
@@ -598,16 +694,29 @@ export class SqliteStudyStore {
         selectedKey: String(row.selected_key),
         isCorrect: Number(row.is_correct) === 1,
         hintTierUsed: Number(row.hint_tier_used) as 0 | 1 | 2 | 3,
+        ...(row.duration_ms === null || row.duration_ms === undefined
+          ? {}
+          : { durationMs: Number(row.duration_ms) }),
         timestamp: String(row.created_at)
       };
     });
   }
 
-  public getAttempts(limit: number = 200): SqliteStudyAttempt[] {
+  /**
+   * @param sinceIso when provided, only attempts created strictly after this instant
+   *                 are returned (used by the cloud sync engine for incremental pushes).
+   */
+  public getAttempts(limit: number = 200, sinceIso?: string): SqliteStudyAttempt[] {
     const safeLimit = Math.max(1, Math.min(1000, Math.floor(limit)));
-    const rows = this.db
-      .prepare('SELECT * FROM study_attempts ORDER BY created_at DESC LIMIT ?')
-      .all(safeLimit) as Array<Record<string, unknown>>;
+    const rows = (
+      sinceIso
+        ? this.db
+            .prepare('SELECT * FROM study_attempts WHERE created_at > ? ORDER BY created_at ASC LIMIT ?')
+            .all(sinceIso, safeLimit)
+        : this.db
+            .prepare('SELECT * FROM study_attempts ORDER BY created_at DESC LIMIT ?')
+            .all(safeLimit)
+    ) as Array<Record<string, unknown>>;
 
     return rows.map((row) => ({
       id: String(row.id),
@@ -619,6 +728,9 @@ export class SqliteStudyStore {
       selectedKey: String(row.selected_key),
       isCorrect: Number(row.is_correct) === 1,
       hintTierUsed: Number(row.hint_tier_used) as 0 | 1 | 2 | 3,
+      ...(row.duration_ms === null || row.duration_ms === undefined
+        ? {}
+        : { durationMs: Number(row.duration_ms) }),
       timestamp: String(row.created_at)
     }));
   }
@@ -672,7 +784,7 @@ export class SqliteStudyStore {
     correctKey: string;
     explanation: string;
     solutionSteps?: string[];
-    errorType: MistakeErrorType;
+    errorType: MistakeErrorType | LegacyMistakeErrorType;
     studentNote?: string;
     now?: Date;
   }): SqliteMistakeEntry {
@@ -700,7 +812,8 @@ export class SqliteStudyStore {
     if (typeof input.explanation !== 'string') {
       throw new Error('explanation is required');
     }
-    if (!VALID_ERROR_TYPES.has(input.errorType)) {
+    const errorType = normalizeMistakeErrorType(input.errorType);
+    if (!errorType) {
       throw new Error('Invalid errorType');
     }
     if (!Number.isInteger(input.questionVersion) || input.questionVersion < 1) {
@@ -713,7 +826,7 @@ export class SqliteStudyStore {
 
     return this.runInTransaction(() => {
       const intervals = this.getSpacedIntervals();
-      const firstInterval = intervals[0] || 1;
+      const firstInterval = initialIntervalFor(errorType, intervals) || 1;
       const nextReviewAt = addDaysIso(nowDate, firstInterval);
 
       this.db
@@ -748,7 +861,7 @@ export class SqliteStudyStore {
           input.correctKey,
           input.explanation,
           input.solutionSteps ? JSON.stringify(input.solutionSteps) : null,
-          input.errorType,
+          errorType,
           input.studentNote || '',
           firstInterval,
           nextReviewAt,
@@ -836,11 +949,12 @@ export class SqliteStudyStore {
 
   public updateMistakeClassification(
     mistakeId: string,
-    errorType: MistakeErrorType,
+    rawErrorType: MistakeErrorType | LegacyMistakeErrorType,
     studentNote?: string,
     now: Date = new Date()
   ): SqliteMistakeEntry {
-    if (!VALID_ERROR_TYPES.has(errorType)) {
+    const errorType = normalizeMistakeErrorType(rawErrorType);
+    if (!errorType) {
       throw new Error('Invalid errorType');
     }
     return this.runInTransaction(() => {
@@ -853,15 +967,31 @@ export class SqliteStudyStore {
 
       const updatedAt = now.toISOString();
       const nextNote = studentNote !== undefined ? studentNote : String(existing.student_note || '');
+
+      // Reclassification may only tighten the schedule: a mistake re-labelled as conceptual or
+      // rule-selection must come back sooner, but a relabel never postpones an earlier review.
+      let nextInterval = Number(existing.review_interval_days) as SpacedIntervalDays;
+      let nextReviewAt = String(existing.next_review_at);
+      if (Number(existing.resolved) === 0) {
+        const target = initialIntervalFor(errorType, this.getSpacedIntervals());
+        if (target < nextInterval) {
+          nextInterval = target;
+          const candidate = addDaysIso(now, target);
+          if (candidate < nextReviewAt) nextReviewAt = candidate;
+        }
+      }
+
       this.db
         .prepare(`
           UPDATE mistake_notebook
           SET error_type = ?,
               student_note = ?,
+              review_interval_days = ?,
+              next_review_at = ?,
               updated_at = ?
           WHERE id = ?
         `)
-        .run(errorType, nextNote, updatedAt, mistakeId);
+        .run(errorType, nextNote, nextInterval, nextReviewAt, updatedAt, mistakeId);
 
       const updated = this.db
         .prepare('SELECT * FROM mistake_notebook WHERE id = ?')
@@ -883,7 +1013,7 @@ export class SqliteStudyStore {
       correctKey: String(row.correct_key),
       explanation: String(row.explanation),
       solutionSteps: row.solution_steps_json ? JSON.parse(String(row.solution_steps_json)) : undefined,
-      errorType: String(row.error_type) as MistakeErrorType,
+      errorType: normalizeMistakeErrorType(row.error_type) ?? 'conceptual',
       studentNote: String(row.student_note || ''),
       reviewIntervalDays: Number(row.review_interval_days) as SpacedIntervalDays,
       reviewCount: Number(row.review_count),

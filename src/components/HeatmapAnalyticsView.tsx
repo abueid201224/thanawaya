@@ -46,10 +46,10 @@ export const HeatmapAnalyticsView: React.FC<HeatmapAnalyticsViewProps> = ({
 
   const errorBreakdown = useMemo(() => {
     const counts: Record<string, number> = {
-      rule: 0,
-      algebra: 0,
-      sign_unit: 0,
-      unjustified_step: 0
+      conceptual: 0,
+      rule_selection: 0,
+      algebra_calc: 0,
+      misread: 0
     };
     mistakes.forEach((m) => {
       if (!m.resolved && counts[m.errorType] !== undefined) {
