@@ -109,7 +109,7 @@ test('safeWriteSandboxedFile prevents symlink escape (TOCTOU) and writes valid w
       Buffer.from('# Unit 1 Notes', 'utf8'),
       dirs
     );
-    assert.equal(okResult.success, true);
+    assert.equal(okResult.success, true, JSON.stringify(okResult));
     assert.equal(fs.readFileSync(validTarget, 'utf8'), '# Unit 1 Notes');
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
