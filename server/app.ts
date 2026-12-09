@@ -1,3 +1,4 @@
+import { callGithubModels, resolveGithubModel, GithubModelsError } from './githubModels.ts';
 import express from 'express';
 import type { Request, Response, NextFunction } from 'express';
 import path from 'path';
@@ -14,6 +15,8 @@ import {
 export interface AppServerOptions {
   staticDir?: string;
   initialApiKey?: string;
+  githubModelsToken?: string;
+  githubFetch?: typeof fetch;
   preferredPort?: number;
   host?: string;
   loopbackOnly?: boolean;
@@ -71,6 +74,8 @@ export async function findAvailablePort(startPort: number = 47321, host: string 
 export function createExpressApp(options: {
   staticDir?: string;
   initialApiKey?: string;
+  githubModelsToken?: string;
+  githubFetch?: typeof fetch;
   loopbackOnly?: boolean;
   sessionToken?: string;
   adminToken?: string;
@@ -452,7 +457,9 @@ export function createExpressApp(options: {
         return res.status(400).json({ error: 'رسالة الطالب مطلوبة.', code: 'MESSAGE_REQUIRED' });
       }
 
-      if (!aiClient || !currentApiKey) {
+      const githubToken = (options.githubModelsToken || process.env.GITHUB_MODELS_TOKEN || '').trim();
+      const useGithub = !(aiClient && currentApiKey) && !!githubToken;
+      if (!useGithub && (!aiClient || !currentApiKey)) {
         return res.status(503).json({
           error: 'مفتاح Gemini API غير مضبوط. يرجى إدخال المفتاح في الإعدادات (Ctrl+,) لتفعيل المعلم الذكي، أو استخدام بطاقات المفاهيم المحلية.',
           code: 'MISSING_API_KEY'
@@ -469,7 +476,19 @@ export function createExpressApp(options: {
         .join('\n');
 
       const promptText = formattedHistory ? `${formattedHistory}\nالطالب: ${message}` : message;
-      const response: any = await aiClient.models.generateContent({
+      if (useGithub) {
+        const ghReply = await callGithubModels({
+          token: githubToken,
+          model: resolveGithubModel(req.body?.model, process.env.GITHUB_MODELS_MODEL),
+          messages: [{ role: 'system', content: systemInstruction }, { role: 'user', content: promptText }],
+          fetchImpl: options.githubFetch
+        });
+        if (!ghReply) {
+          return res.status(502).json({ error: 'لم يرجع النموذج إجابة نصية صالحة.', code: 'EMPTY_TUTOR_RESPONSE' });
+        }
+        return res.json({ ok: true, reply: ghReply, provider: 'github-models' });
+      }
+      const response: any = await aiClient!.models.generateContent({
         model: getModel(req.body?.model),
         contents: promptText,
         config: {
@@ -488,6 +507,9 @@ export function createExpressApp(options: {
 
       return res.json({ ok: true, reply });
     } catch (err: any) {
+      if (err instanceof GithubModelsError && (err.status === 401 || err.status === 403)) {
+        return res.status(503).json({ error: 'رمز GitHub Models غير صالح أو ينقصه الإذن models:read.', code: 'MISSING_API_KEY' });
+      }
       const errMsg = String(err?.message || '').toLowerCase();
       if (err?.status === 429 || errMsg.includes('429') || errMsg.includes('rate limit') || errMsg.includes('resource_exhausted')) {
         return res.status(429).json({
