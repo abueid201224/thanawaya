@@ -9,7 +9,11 @@ const MODEL_ID = /^[A-Za-z0-9._\/-]{3,80}$/;
 export interface ChatTurn { role: 'system' | 'user' | 'assistant'; content: string }
 
 export class GithubModelsError extends Error {
-  constructor(message: string, public status: number) { super(message); }
+  status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.status = status;
+  }
 }
 
 export function resolveGithubModel(requested?: string, envModel?: string): string {
