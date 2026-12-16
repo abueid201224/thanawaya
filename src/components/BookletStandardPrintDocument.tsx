@@ -2,6 +2,10 @@ import React from 'react';
 import { MathRenderer, MixedTextRenderer } from './MathRenderer';
 import { BookletPageData, HighlightAnnotation, StickyNoteAnnotation } from '../types/bookletAnnotations';
 import { OFFICIAL_BOOKLET_PAGES } from '../data/conceptBookletPages';
+import {
+  CONCEPT_NOTE_CATEGORY_LABELS,
+  ConceptCardNote
+} from '../services/conceptBookletNotesService';
 
 export interface PrintSettings {
   scope: 'all' | 'current' | 'calculus' | 'statics' | 'dynamics' | 'algebra_geo' | 'appendix' | 'cards';
@@ -20,13 +24,15 @@ interface BookletStandardPrintDocumentProps {
   highlights: HighlightAnnotation[];
   stickyNotes: StickyNoteAnnotation[];
   cardsList?: any[];
+  cardNotes?: ConceptCardNote[];
 }
 
 export const BookletStandardPrintDocument: React.FC<BookletStandardPrintDocumentProps> = ({
   settings,
   highlights,
   stickyNotes,
-  cardsList = []
+  cardsList = [],
+  cardNotes = []
 }) => {
   // Determine which pages to render based on scope
   const targetPages: BookletPageData[] = React.useMemo(() => {
@@ -230,23 +236,39 @@ export const BookletStandardPrintDocument: React.FC<BookletStandardPrintDocument
           </div>
 
           <div className="print-cards-grid">
-            {cardsList.map((card: any) => (
-              <div key={card.id} className="print-card-item avoid-page-break">
-                <div className="card-top-row">
-                  <span className="card-subject">{card.subjectNameAr}</span>
-                  <span className="card-chapter">{card.chapter}</span>
+            {cardsList.map((card: any) => {
+              const personalNotes = settings.includeStickyNotes
+                ? cardNotes.filter((n) => n.conceptId === card.id)
+                : [];
+              return (
+                <div key={card.id} className="print-card-item avoid-page-break">
+                  <div className="card-top-row">
+                    <span className="card-subject">{card.subjectNameAr}</span>
+                    <span className="card-chapter">{card.chapter}</span>
+                  </div>
+                  <h3 className="card-title">{card.title}</h3>
+                  <div className="print-formula-box">
+                    <MathRenderer latex={card.latexFormula} block={true} />
+                  </div>
+                  <p className="card-desc">{card.explanation}</p>
+                  <div className="card-tip">
+                    <strong>نصيحة الموجه: </strong>
+                    <MixedTextRenderer text={card.examTip} className="inline" />
+                  </div>
+                  {personalNotes.length > 0 && (
+                    <div className="print-card-notes">
+                      <div className="print-card-notes-title">ملاحظات الطالب الشخصية:</div>
+                      {personalNotes.map((pn) => (
+                        <div key={pn.id} className="print-card-note-row">
+                          <strong>{CONCEPT_NOTE_CATEGORY_LABELS[pn.category]}: </strong>
+                          <span>{pn.content}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
-                <h3 className="card-title">{card.title}</h3>
-                <div className="print-formula-box">
-                  <MathRenderer latex={card.latexFormula} block={true} />
-                </div>
-                <p className="card-desc">{card.explanation}</p>
-                <div className="card-tip">
-                  <strong>نصيحة الموجه: </strong>
-                  <MixedTextRenderer text={card.examTip} className="inline" />
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       )}

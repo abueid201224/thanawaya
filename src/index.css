@@ -404,6 +404,60 @@
   }
 
   /* 13. Page-break utilities & Math Boundary Protectors */
+  .print-cards-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 4mm !important;
+  }
+
+  .print-card-item {
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 6px !important;
+    padding: 3mm !important;
+    background: #ffffff !important;
+  }
+
+  .card-top-row {
+    display: flex !important;
+    justify-content: space-between !important;
+    font-size: 7.5pt !important;
+    color: #065f46 !important;
+    margin-bottom: 1.5mm !important;
+  }
+
+  .card-title {
+    font-size: 9.5pt !important;
+    font-weight: 800 !important;
+    color: #0f172a !important;
+    margin-bottom: 1.5mm !important;
+  }
+
+  .card-desc, .card-tip {
+    font-size: 8pt !important;
+    color: #1e293b !important;
+    line-height: 1.4 !important;
+    margin-top: 1.5mm !important;
+  }
+
+  .print-card-notes {
+    margin-top: 2mm !important;
+    padding: 2mm !important;
+    background: #fefce8 !important;
+    border: 1px solid #fde047 !important;
+    border-radius: 4px !important;
+    font-size: 7.5pt !important;
+    color: #713f12 !important;
+  }
+
+  .print-card-notes-title {
+    font-weight: 700 !important;
+    margin-bottom: 1mm !important;
+  }
+
+  .print-card-note-row {
+    margin-top: 0.8mm !important;
+  }
+
   .avoid-page-break,
   .katex,
   .katex-display,

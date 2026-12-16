@@ -111,9 +111,9 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
     },
     {
       id: 'monthly_exams',
-      label: 'الاختبارات الشهرية التقييمية',
+      label: 'الاختبارات الشهرية والذكية',
       icon: FileCheck2,
-      desc: 'وضع الاختبار بدون تلميحات حتى التسليم'
+      desc: 'اختبارات شهرية واختبارات ذكية من أخطائك'
     },
     {
       id: 'heatmap',

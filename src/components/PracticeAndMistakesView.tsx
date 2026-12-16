@@ -12,7 +12,8 @@ import {
   SlidersHorizontal,
   ClipboardCheck,
   Check,
-  Layers
+  Layers,
+  Zap
 } from 'lucide-react';
 import type {
   CurriculumUnit,
@@ -20,6 +21,7 @@ import type {
   InterleavingBucket,
   MistakeEntry,
   MistakeErrorType,
+  MonthlyExam,
   PracticeQuestion,
   SpacedReviewIntervalDays
 } from '../types';
@@ -35,13 +37,16 @@ import {
   generateInterleavedSession,
   studyPersistenceService
 } from '../services/studyPersistenceService';
+import { CalculusSpeedDrillPanel } from './CalculusSpeedDrillPanel';
 
 interface PracticeAndMistakesViewProps {
   units: CurriculumUnit[];
+  exams?: MonthlyExam[];
   onDataChanged?: () => void;
+  onOpenSmartMistakeExam?: () => void;
 }
 
-type HubTab = 'practice' | 'interleaved' | 'mistakes' | 'spaced' | 'test';
+type HubTab = 'practice' | 'interleaved' | 'speed_drill' | 'mistakes' | 'spaced' | 'test';
 
 const INTERLEAVING_BUCKET_META: Record<
   InterleavingBucket,
@@ -68,7 +73,9 @@ interface ReviewedQuestionItem {
 
 export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = ({
   units,
-  onDataChanged
+  exams = [],
+  onDataChanged,
+  onOpenSmartMistakeExam
 }) => {
   const [activeTab, setActiveTab] = useState<HubTab>('practice');
 
@@ -591,6 +598,7 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
           {[
             { id: 'practice' as HubTab, label: 'التدريب الموجّه', icon: BookOpen },
             { id: 'interleaved' as HubTab, label: 'جلسة تداخل معرفي (50/30/20)', icon: Layers },
+            { id: 'speed_drill' as HubTab, label: 'سرعة التفاضل والتكامل (5 دقائق)', icon: Zap },
             {
               id: 'mistakes' as HubTab,
               label: `دفتر الأخطاء (${mistakes.filter((m) => !m.resolved).length})`,
@@ -1113,6 +1121,13 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
       )}
 
       {/* ======================================================== */}
+      {/* TAB 1.8: CALCULUS 5-MINUTE SPEED DRILLS */}
+      {/* ======================================================== */}
+      {activeTab === 'speed_drill' && (
+        <CalculusSpeedDrillPanel units={units} exams={exams} theme="light" />
+      )}
+
+      {/* ======================================================== */}
       {/* TAB 2: MISTAKE NOTEBOOK (دفتر الأخطاء) */}
       {/* ======================================================== */}
       {activeTab === 'mistakes' && (
@@ -1133,6 +1148,10 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
                 <option value="ALL">جميع المواد</option>
                 <option value="CALCULUS">التفاضل والتكامل</option>
                 <option value="STATICS">الاستاتيكا</option>
+                <option value="DYNAMICS">الديناميكا</option>
+                <option value="ALGEBRA">الجبر</option>
+                <option value="SOLID_GEO">الهندسة الفراغية</option>
+                <option value="PHYSICS">الفيزياء</option>
               </select>
 
               <select
@@ -1162,12 +1181,23 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
               </button>
             </div>
 
-            {notebookSaveMessage && (
-              <span className="text-xs font-bold text-emerald-700 inline-flex items-center gap-1">
-                <CheckCircle2 className="w-4 h-4" />
-                <span>{notebookSaveMessage}</span>
-              </span>
-            )}
+            <div className="flex flex-wrap items-center gap-3">
+              {notebookSaveMessage && (
+                <span className="text-xs font-bold text-emerald-700 inline-flex items-center gap-1">
+                  <CheckCircle2 className="w-4 h-4" />
+                  <span>{notebookSaveMessage}</span>
+                </span>
+              )}
+              {onOpenSmartMistakeExam && (
+                <button
+                  type="button"
+                  onClick={onOpenSmartMistakeExam}
+                  className="min-h-[40px] px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold whitespace-nowrap cursor-pointer"
+                >
+                  إنشاء اختبار ذكي من أخطائي
+                </button>
+              )}
+            </div>
           </div>
 
           {filteredMistakes.length === 0 ? (

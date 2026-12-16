@@ -144,8 +144,9 @@ export default function App() {
     loadJsonState<ScoutedOfficialResource[]>(STORAGE_KEYS.scouted, initialScoutedResources)
   );
 
-  // Skip assessment target
+  // Skip assessment target & Exams view initial mode
   const [targetSkipUnit, setTargetSkipUnit] = useState<CurriculumUnit | null>(null);
+  const [examsInitialMode, setExamsInitialMode] = useState<'monthly' | 'smart_mistakes'>('monthly');
 
   // Modals & Diagnostic/Export Suites
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
@@ -582,7 +583,10 @@ export default function App() {
         {/* Collapsible Services Sidebar */}
         <SidebarNav
           activeService={activeService}
-          onSelectService={(srv) => setActiveService(srv)}
+          onSelectService={(srv) => {
+            if (srv === 'monthly_exams') setExamsInitialMode('monthly');
+            setActiveService(srv);
+          }}
           isCollapsed={isSidebarCollapsed}
           onToggleCollapse={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
           userRole={user.role}
@@ -609,7 +613,14 @@ export default function App() {
 
           {/* SERVICE 1.5: PRACTICE LOOP, MISTAKE NOTEBOOK & SPACED REPETITION */}
           {activeService === 'practice_hub' && (
-            <PracticeAndMistakesView units={curriculumUnits} />
+            <PracticeAndMistakesView
+              units={curriculumUnits}
+              exams={getReviewedExamsForStudent(monthlyExams)}
+              onOpenSmartMistakeExam={() => {
+                setExamsInitialMode('smart_mistakes');
+                setActiveService('monthly_exams');
+              }}
+            />
           )}
 
           {/* SERVICE 2: FULL CURRICULUM & PRACTICE QUESTIONS */}
@@ -635,7 +646,10 @@ export default function App() {
           {activeService === 'monthly_exams' && (
             <MonthlyExamsView
               exams={getReviewedExamsForStudent(monthlyExams)}
+              units={getReviewedUnitsForStudent(curriculumUnits)}
+              initialMode={examsInitialMode}
               onCompleteExam={handleCompleteMonthlyExam}
+              onNavigateToPractice={() => setActiveService('practice_hub')}
             />
           )}
 

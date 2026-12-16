@@ -5,22 +5,33 @@ import {
   CheckCircle2,
   AlertCircle,
   Play,
-  ArrowRight
+  ArrowRight,
+  Target,
+  Zap
 } from 'lucide-react';
-import { MonthlyExam, PracticeQuestion } from '../types';
+import { CurriculumUnit, MonthlyExam, PracticeQuestion } from '../types';
 import { MixedTextRenderer } from './MathRenderer';
 import { getReviewedQuestionsForStudent } from '../services/contentGate';
 import { studyPersistenceService } from '../services/studyPersistenceService';
+import { SmartMistakeExamPanel } from './SmartMistakeExamPanel';
+import { CalculusSpeedDrillPanel } from './CalculusSpeedDrillPanel';
 
 interface MonthlyExamsViewProps {
   exams: MonthlyExam[];
+  units?: CurriculumUnit[];
+  initialMode?: 'monthly' | 'smart_mistakes' | 'speed_drills';
   onCompleteExam: (examId: string, score: number) => void;
+  onNavigateToPractice?: () => void;
 }
 
 export const MonthlyExamsView: React.FC<MonthlyExamsViewProps> = ({
   exams,
-  onCompleteExam
+  units = [],
+  initialMode = 'monthly',
+  onCompleteExam,
+  onNavigateToPractice
 }) => {
+  const [viewMode, setViewMode] = useState<'monthly' | 'smart_mistakes' | 'speed_drills'>(initialMode);
   const [activeExam, setActiveExam] = useState<MonthlyExam | null>(null);
   const [activeReviewedQuestions, setActiveReviewedQuestions] = useState<PracticeQuestion[]>([]);
   const [examSubmitted, setExamSubmitted] = useState(false);
@@ -30,6 +41,10 @@ export const MonthlyExamsView: React.FC<MonthlyExamsViewProps> = ({
   const [secondsRemaining, setSecondsRemaining] = useState<number>(0);
   const [timerLiveMsg, setTimerLiveMsg] = useState<string>('');
   const [persistNotice, setPersistNotice] = useState<string>('');
+
+  useEffect(() => {
+    setViewMode(initialMode);
+  }, [initialMode]);
 
   const handleStartExam = (exam: MonthlyExam) => {
     const reviewedQs = getReviewedQuestionsForStudent(exam.questions);
@@ -119,10 +134,10 @@ export const MonthlyExamsView: React.FC<MonthlyExamsViewProps> = ({
           <div className="space-y-2 max-w-2xl">
             <div className="text-xs font-semibold text-purple-300 flex items-center gap-2">
               <FileCheck2 className="w-4 h-4 text-purple-400" />
-              <span>الاختبارات التقييمية الشهرية</span>
+              <span>الاختبارات التقييمية والذكية</span>
             </div>
             <h2 className="text-2xl lg:text-3xl font-bold text-white tracking-tight">
-              اختبارات تقييمية وفق نواتج التعلم المراجَعة
+              اختبارات شهرية واختبارات ذكية مبنية على أخطائك
             </h2>
             <p className="text-slate-300 text-sm leading-relaxed">
               في وضع الاختبار لا تظهر أي تلميحات أو تصحيح فوري أثناء الحل؛ تُعرض النتيجة والحلول بعد تسليم الورقة فقط.
@@ -131,7 +146,7 @@ export const MonthlyExamsView: React.FC<MonthlyExamsViewProps> = ({
 
           <div className="bg-slate-900/90 border border-slate-700/70 rounded-2xl p-4 min-w-[260px] text-xs space-y-2 tabular-nums">
             <div className="flex justify-between text-slate-300">
-              <span>الاختبارات المتاحة:</span>
+              <span>الاختبارات الشهرية:</span>
               <span className="font-bold text-white font-mono">{exams.length}</span>
             </div>
             <div className="flex justify-between text-slate-300">
@@ -150,12 +165,63 @@ export const MonthlyExamsView: React.FC<MonthlyExamsViewProps> = ({
         </div>
       </div>
 
+      {/* Mode Switcher Tabs */}
+      {!activeExam && (
+        <div className="flex flex-wrap items-center gap-2 p-1.5 bg-slate-900 border border-slate-800 rounded-2xl w-fit">
+          <button
+            type="button"
+            onClick={() => setViewMode('monthly')}
+            className={`min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap ${
+              viewMode === 'monthly'
+                ? 'bg-blue-600 text-white'
+                : 'text-slate-300 hover:text-white'
+            }`}
+          >
+            <FileCheck2 className="w-4 h-4" />
+            <span>الاختبارات الشهرية التقييمية</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setViewMode('smart_mistakes')}
+            className={`min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap ${
+              viewMode === 'smart_mistakes'
+                ? 'bg-emerald-600 text-white'
+                : 'text-slate-300 hover:text-white'
+            }`}
+          >
+            <Target className="w-4 h-4" />
+            <span>اختبار تجريبي ذكي من أخطائك (كل المواد)</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setViewMode('speed_drills')}
+            className={`min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap ${
+              viewMode === 'speed_drills'
+                ? 'bg-amber-600 text-white'
+                : 'text-slate-300 hover:text-white'
+            }`}
+          >
+            <Zap className="w-4 h-4" />
+            <span>اختبارات سرعة التفاضل والتكامل (5 دقائق)</span>
+          </button>
+        </div>
+      )}
+
       <div aria-live="polite" className="sr-only">
         {timerLiveMsg}
       </div>
 
-      {/* List of Monthly Exams or Active Exam */}
-      {!activeExam ? (
+      {viewMode === 'speed_drills' && !activeExam ? (
+        <CalculusSpeedDrillPanel units={units} exams={exams} theme="dark" />
+      ) : viewMode === 'smart_mistakes' && !activeExam ? (
+        <SmartMistakeExamPanel
+          units={units}
+          exams={exams}
+          onNavigateToPractice={onNavigateToPractice}
+        />
+      ) : !activeExam ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {exams.map((exam) => {
             const reviewedCount = getReviewedQuestionsForStudent(exam.questions).length;
