@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Calendar,
   Clock,
@@ -12,10 +12,7 @@ import {
   RotateCcw,
   BookOpen,
   Coffee,
-  AlertCircle,
   Zap,
-  ArrowRight,
-  Flame,
   Check,
   X,
   Target,
@@ -23,6 +20,14 @@ import {
 } from 'lucide-react';
 import { DailyScheduleSlot, SlotType, PriorityLevel, DynamicRescheduleResult } from '../types';
 import { calculateDynamicReschedule } from '../services/reschedulingEngine';
+import {
+  REMEDIAL_UPDATED_EVENT,
+  buildRemedialScheduleSlot,
+  dismissRemedialRecommendation,
+  loadRemedialRecommendations,
+  markRemedialRecommendationApplied,
+  type SmartRemedialRecommendation
+} from '../services/remedialRecommendationService';
 
 interface DailyPlannerViewProps {
   schedule: DailyScheduleSlot[];
@@ -57,21 +62,51 @@ export const DailyPlannerView: React.FC<DailyPlannerViewProps> = ({
   const [formPriority, setFormPriority] = useState<PriorityLevel>('high');
   const [formAiReason, setFormAiReason] = useState('');
 
-  // Handle Timer Countdown
-  React.useEffect(() => {
-    let interval: ReturnType<typeof setInterval> | null = null;
-    if (isTimerRunning && timerSeconds > 0) {
-      interval = setInterval(() => {
-        setTimerSeconds((prev) => prev - 1);
-      }, 1000);
-    } else if (timerSeconds === 0) {
+  // Smart Remedial Recommendations linked from Speed Drills & Smart Exams
+  const [remedialRecommendations, setRemedialRecommendations] = useState<
+    SmartRemedialRecommendation[]
+  >(() => loadRemedialRecommendations().filter((item) => !item.addedSlotId));
+  const [remedialAddedNotice, setRemedialAddedNotice] = useState<string>('');
+
+  const timerZeroTriggeredRef = useRef(false);
+
+  // Sync remedial recommendations if updated or backup restored
+  useEffect(() => {
+    const syncRecommendations = () => {
+      setRemedialRecommendations(
+        loadRemedialRecommendations().filter((item) => !item.addedSlotId)
+      );
+    };
+    window.addEventListener(REMEDIAL_UPDATED_EVENT, syncRecommendations);
+    window.addEventListener('thanaweya-backup-restored', syncRecommendations);
+    return () => {
+      window.removeEventListener(REMEDIAL_UPDATED_EVENT, syncRecommendations);
+      window.removeEventListener('thanaweya-backup-restored', syncRecommendations);
+    };
+  }, []);
+
+  // Handle Timer Countdown cleanly with unmount cleanup and single-fire completion guard
+  useEffect(() => {
+    if (!isTimerRunning) {
+      return;
+    }
+
+    if (timerSeconds <= 0) {
       setIsTimerRunning(false);
-      if (timerMode === 'study') {
+      if (!timerZeroTriggeredRef.current && timerMode === 'study') {
+        timerZeroTriggeredRef.current = true;
         onOpenBreakGuide();
       }
+      return;
     }
+
+    timerZeroTriggeredRef.current = false;
+    const interval = setInterval(() => {
+      setTimerSeconds((prev) => Math.max(0, prev - 1));
+    }, 1000);
+
     return () => {
-      if (interval) clearInterval(interval);
+      clearInterval(interval);
     };
   }, [isTimerRunning, timerSeconds, timerMode, onOpenBreakGuide]);
 
@@ -184,6 +219,21 @@ export const DailyPlannerView: React.FC<DailyPlannerViewProps> = ({
     }
   };
 
+  const handleAcceptRemedialRecommendation = (rec: SmartRemedialRecommendation) => {
+    const newSlot = buildRemedialScheduleSlot(rec, schedule);
+    onUpdateSchedule([...schedule, newSlot]);
+    const updated = markRemedialRecommendationApplied(rec.id, newSlot.id);
+    setRemedialRecommendations(updated.filter((item) => !item.addedSlotId));
+    setRemedialAddedNotice(
+      `تمت إضافة حصة «${rec.topic}» لمدة ${rec.recommendedMinutes} دقيقة إلى جدول اليوم (${newSlot.timeStart} - ${newSlot.timeEnd}).`
+    );
+  };
+
+  const handleDismissRemedialRecommendation = (recId: string) => {
+    const updated = dismissRemedialRecommendation(recId);
+    setRemedialRecommendations(updated.filter((item) => !item.addedSlotId));
+  };
+
   return (
     <div className="space-y-6">
       {/* Top Banner: Daily Routine & Priority Overview */}
@@ -205,7 +255,7 @@ export const DailyPlannerView: React.FC<DailyPlannerViewProps> = ({
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <div className="flex items-center gap-2 text-xs bg-slate-950 px-3.5 py-2 rounded-xl border border-slate-700 tabular-nums">
                 <Target className="w-4 h-4 text-emerald-300 shrink-0" />
-                <span className="text-slate-300">إنجاز اليوم:</span>
+                <span className="text-slate-200">إنجاز اليوم:</span>
                 <span className="font-bold text-emerald-300 font-mono">
                   {completedCount} من {schedule.length} مهام ({progressPercent}%)
                 </span>
@@ -213,7 +263,7 @@ export const DailyPlannerView: React.FC<DailyPlannerViewProps> = ({
 
               <div className="flex items-center gap-2 text-xs bg-slate-950 px-3.5 py-2 rounded-xl border border-slate-700 tabular-nums">
                 <Clock className="w-4 h-4 text-blue-300 shrink-0" />
-                <span className="text-slate-300">إجمالي الساعات المجدولة:</span>
+                <span className="text-slate-200">إجمالي الساعات المجدولة:</span>
                 <span className="font-bold text-blue-200 font-mono">٦ ساعات و ٣٠ دقيقة</span>
               </div>
             </div>
@@ -234,6 +284,7 @@ export const DailyPlannerView: React.FC<DailyPlannerViewProps> = ({
                   setTimerMode(timerMode === 'study' ? 'break' : 'study');
                   setTimerSeconds(timerMode === 'study' ? 10 * 60 : 50 * 60);
                   setIsTimerRunning(false);
+                  timerZeroTriggeredRef.current = false;
                 }}
                 className="text-xs font-semibold text-blue-300 hover:text-blue-200 hover:underline cursor-pointer rounded px-1.5 py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
               >
@@ -265,6 +316,7 @@ export const DailyPlannerView: React.FC<DailyPlannerViewProps> = ({
                 type="button"
                 onClick={() => {
                   setIsTimerRunning(false);
+                  timerZeroTriggeredRef.current = false;
                   setTimerSeconds(timerMode === 'study' ? 50 * 60 : 10 * 60);
                 }}
                 className="min-h-[40px] min-w-[40px] p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600 transition-all cursor-pointer flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
@@ -288,12 +340,81 @@ export const DailyPlannerView: React.FC<DailyPlannerViewProps> = ({
         </div>
       </div>
 
+      {/* Smart Coach 25-min Remedial Recommendation Banner (Linked from Speed Drills & Smart Exams) */}
+      {(remedialRecommendations.length > 0 || remedialAddedNotice) && (
+        <section
+          aria-label="توصية الموجه الذكي بناءً على أدائك الأخير"
+          className="rounded-2xl bg-amber-50 dark:bg-slate-900 border-2 border-amber-400 dark:border-amber-500 p-4 sm:p-5 space-y-3 shadow-sm"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-sm font-extrabold text-amber-950 dark:text-amber-200">
+              <Zap className="w-4 h-4 text-amber-700 dark:text-amber-300 shrink-0" />
+              <span>توصية الموجه الذكي بناءً على أدائك الأخير</span>
+            </div>
+            {remedialAddedNotice && (
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-900 bg-emerald-100 border border-emerald-300 px-3 py-1 rounded-lg">
+                <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
+                <span>{remedialAddedNotice}</span>
+              </span>
+            )}
+          </div>
+
+          <div className="space-y-2.5">
+            {remedialRecommendations.map((rec) => (
+              <div
+                key={rec.id}
+                className="rounded-xl bg-white dark:bg-slate-950 border border-amber-300 dark:border-slate-700 p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3"
+              >
+                <div className="space-y-1 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    <span className="font-extrabold text-slate-950 dark:text-white">
+                      {rec.subjectNameAr}
+                    </span>
+                    <span className="px-2 py-0.5 rounded-md bg-rose-100 text-rose-950 border border-rose-300 font-bold tabular-nums">
+                      الدقة: {rec.accuracyPercent}%
+                    </span>
+                    <span className="px-2 py-0.5 rounded-md bg-blue-100 text-blue-950 border border-blue-300 font-bold tabular-nums">
+                      المدة المقترحة: {rec.recommendedMinutes} دقيقة
+                    </span>
+                  </div>
+                  <div className="text-sm font-bold text-slate-900 dark:text-white">
+                    {rec.topic}
+                  </div>
+                  <p className="text-xs text-slate-700 dark:text-slate-200 leading-relaxed">
+                    {rec.reasonTextAr}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 shrink-0 no-print">
+                  <button
+                    type="button"
+                    onClick={() => handleAcceptRemedialRecommendation(rec)}
+                    className="min-h-[40px] px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+                  >
+                    <Plus className="w-4 h-4 shrink-0" />
+                    <span>إضافة للجدول اليومي بنقرة واحدة</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDismissRemedialRecommendation(rec.id)}
+                    aria-label="تجاهل التوصية"
+                    className="min-h-[40px] px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-bold cursor-pointer"
+                  >
+                    لاحقاً
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* Schedule Actions & Add Slot Button (on light workspace background) */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-2">
           <Calendar className="w-5 h-5 text-blue-700 shrink-0" />
           <h3 className="text-lg font-bold text-slate-900">جدول مهام اليوم الدراسي التفاعلي</h3>
-          <span className="text-xs text-slate-600 font-mono font-semibold tabular-nums">
+          <span className="text-xs text-slate-700 font-mono font-bold tabular-nums">
             ({schedule.length} حصص وفترات)
           </span>
         </div>
@@ -302,16 +423,16 @@ export const DailyPlannerView: React.FC<DailyPlannerViewProps> = ({
           <button
             type="button"
             onClick={handleTriggerDynamicReschedule}
-            className="min-h-[40px] bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-300 px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+            className="min-h-[40px] bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-300 px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
           >
-            <RefreshCw className="w-3.5 h-3.5 text-indigo-700" />
+            <RefreshCw className="w-3.5 h-3.5 text-indigo-800" />
             <span>إعادة الجدولة الذكية (Dynamic Re-scheduling)</span>
           </button>
 
           <button
             type="button"
             onClick={handleOpenAddModal}
-            className="min-h-[40px] bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all shadow-md shadow-blue-600/25 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+            className="min-h-[40px] bg-blue-700 hover:bg-blue-800 text-white px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all shadow-md shadow-blue-700/25 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
           >
             <Plus className="w-4 h-4" />
             <span>إضافة حصة أو تدريب جديد</span>
@@ -374,19 +495,19 @@ export const DailyPlannerView: React.FC<DailyPlannerViewProps> = ({
                       </span>
 
                       {/* Clean unboxed metadata (Subject · Type) */}
-                      <div className="flex flex-wrap items-center gap-1.5 font-bold text-slate-800 dark:text-slate-100">
-                        <span className={isBreak ? 'text-purple-900 dark:text-purple-200' : 'text-blue-900 dark:text-blue-200'}>
+                      <div className="flex flex-wrap items-center gap-1.5 font-bold text-slate-900 dark:text-slate-100">
+                        <span className={isBreak ? 'text-purple-950 dark:text-purple-200' : 'text-blue-950 dark:text-blue-200'}>
                           {slot.subjectNameAr}
                         </span>
-                        <span aria-hidden="true" className="text-slate-500">·</span>
-                        <span className="text-slate-700 dark:text-slate-300 font-semibold">
+                        <span aria-hidden="true" className="text-slate-600 dark:text-slate-300">·</span>
+                        <span className="text-slate-800 dark:text-slate-200 font-semibold">
                           {slotTypeLabel}
                         </span>
                       </div>
 
                       {/* Completion Dual-Coded State */}
                       {slot.isCompleted && (
-                        <span className="inline-flex items-center gap-1 font-bold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-950 border border-emerald-400 dark:bg-emerald-900/70 dark:text-emerald-100 dark:border-emerald-500">
+                        <span className="inline-flex items-center gap-1 font-bold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-950 border border-emerald-400 dark:bg-emerald-900/80 dark:text-emerald-100 dark:border-emerald-500">
                           <CheckCircle2 className="w-3.5 h-3.5 text-emerald-800 dark:text-emerald-200 shrink-0" />
                           <span>تم الإنجاز</span>
                         </span>
@@ -394,9 +515,14 @@ export const DailyPlannerView: React.FC<DailyPlannerViewProps> = ({
 
                       {/* Priority State */}
                       {slot.priority === 'critical' && !slot.isCompleted && (
-                        <span className="inline-flex items-center gap-1 font-bold px-2.5 py-1 rounded-lg bg-rose-100 text-rose-950 border border-rose-300 dark:bg-rose-950 dark:text-rose-100 dark:border-rose-500/70">
-                          <Zap className="w-3.5 h-3.5 text-rose-700 dark:text-rose-200 shrink-0" />
+                        <span className="inline-flex items-center gap-1 font-bold px-2.5 py-1 rounded-lg bg-rose-100 text-rose-950 border border-rose-400 dark:bg-rose-950 dark:text-rose-100 dark:border-rose-500/80">
+                          <Zap className="w-3.5 h-3.5 text-rose-800 dark:text-rose-200 shrink-0" />
                           <span>أهمية قصوى</span>
+                        </span>
+                      )}
+                      {slot.priority === 'high' && !slot.isCompleted && (
+                        <span className="inline-flex items-center gap-1 font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-950 border border-amber-400 dark:bg-amber-950 dark:text-amber-100 dark:border-amber-500/80">
+                          <span>أولوية مرتفعة</span>
                         </span>
                       )}
                     </div>
@@ -405,8 +531,8 @@ export const DailyPlannerView: React.FC<DailyPlannerViewProps> = ({
                     <h4
                       className={`text-base font-bold leading-snug ${
                         slot.isCompleted
-                          ? 'text-slate-700 dark:text-slate-300 line-through'
-                          : 'text-slate-900 dark:text-white'
+                          ? 'text-slate-800 dark:text-slate-200 line-through'
+                          : 'text-slate-950 dark:text-white'
                       }`}
                     >
                       {slot.topic}
@@ -414,8 +540,8 @@ export const DailyPlannerView: React.FC<DailyPlannerViewProps> = ({
 
                     {/* AI Dynamic Priority Reason */}
                     {slot.aiPriorityReason && (
-                      <div className="flex items-start gap-2 text-xs text-indigo-950 dark:text-indigo-100 bg-indigo-50 dark:bg-indigo-950 border border-indigo-200 dark:border-indigo-700/80 rounded-xl p-3 mt-1.5 leading-relaxed">
-                        <Sparkles className="w-4 h-4 text-indigo-700 dark:text-indigo-200 shrink-0 mt-0.5" />
+                      <div className="flex items-start gap-2 text-xs text-indigo-950 dark:text-indigo-100 bg-indigo-50 dark:bg-indigo-950 border border-indigo-200 dark:border-indigo-700/80 rounded-xl p-3 mt-1.5 leading-relaxed font-medium">
+                        <Sparkles className="w-4 h-4 text-indigo-800 dark:text-indigo-200 shrink-0 mt-0.5" />
                         <div>
                           <span className="font-bold">توجيه الأولوية الذكي: </span>
                           <span>{slot.aiPriorityReason}</span>

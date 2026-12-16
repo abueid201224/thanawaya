@@ -30,25 +30,23 @@ export const BreakMotivationModal: React.FC<BreakMotivationModalProps> = ({
 
   // Breathing Box Timer
   React.useEffect(() => {
-    let timer: any = null;
-    if (isBreathingActive) {
-      timer = setInterval(() => {
-        setBreathCount((prev) => {
-          if (prev > 1) return prev - 1;
+    if (!isOpen || !isBreathingActive) return;
+    const timer = setInterval(() => {
+      setBreathCount((prev) => {
+        if (prev > 1) return prev - 1;
 
-          // Transition phase
-          setBreathingPhase((current) => {
-            if (current === 'شهيق') return 'حبس النفس';
-            if (current === 'حبس النفس') return 'زفير';
-            if (current === 'زفير') return 'استرخاء';
-            return 'شهيق';
-          });
-          return 4;
+        // Transition phase
+        setBreathingPhase((current) => {
+          if (current === 'شهيق') return 'حبس النفس';
+          if (current === 'حبس النفس') return 'زفير';
+          if (current === 'زفير') return 'استرخاء';
+          return 'شهيق';
         });
-      }, 1000);
-    }
+        return 4;
+      });
+    }, 1000);
     return () => clearInterval(timer);
-  }, [isBreathingActive]);
+  }, [isOpen, isBreathingActive]);
 
   if (!isOpen) return null;
 

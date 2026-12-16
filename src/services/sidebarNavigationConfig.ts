@@ -20,6 +20,7 @@ export type SidebarNavActionId =
   | 'tutor'
   | 'progress'
   | 'admin'
+  | 'diagnostics'
   | 'student_account'
   | 'api_key_security';
 
@@ -36,26 +37,26 @@ export const SIDEBAR_GROUP_DEFINITIONS: SidebarGroupDefinition[] = [
   {
     id: 'planning',
     titleAr: 'التخطيط والجدولة',
-    subtitleAr: 'اليوم الدراسي والمذاكرة',
-    itemIds: ['planner', 'whatsapp_hub', 'tutor']
+    subtitleAr: 'اليوم الدراسي، الحصص، والتقدم',
+    itemIds: ['planner', 'whatsapp_hub', 'progress']
   },
   {
     id: 'training',
     titleAr: 'التدريب والاختبارات',
-    subtitleAr: 'سرعة، ذكية، وأخطاء',
-    itemIds: ['practice_hub', 'speed_drills', 'monthly_exams', 'skip_exam', 'essay_grader']
+    subtitleAr: 'سرعة 5د، ذكية، ودفتر الأخطاء',
+    itemIds: ['practice_hub', 'speed_drills', 'skip_exam', 'monthly_exams', 'essay_grader']
   },
   {
     id: 'references',
-    titleAr: 'المراجع والمفاهيم',
-    subtitleAr: 'كتيب المفاهيم والمصادر',
-    itemIds: ['concepts_booklet', 'research_notebook', 'curriculum', 'library', 'grapher', 'coding_buddy']
+    titleAr: 'المراجع والمفاهيم والذكاء الاصطناعي',
+    subtitleAr: 'نوتبوك الفلاش كارد، الكتيب، والراسم',
+    itemIds: ['research_notebook', 'concepts_booklet', 'curriculum', 'grapher', 'library', 'coding_buddy']
   },
   {
     id: 'analytics_admin',
     titleAr: 'التحليل والإدارة',
-    subtitleAr: 'الإحصاءات، الحساب، والأمان',
-    itemIds: ['heatmap', 'progress', 'admin', 'student_account', 'api_key_security']
+    subtitleAr: 'التحليلات، المشرف، والحساب',
+    itemIds: ['heatmap', 'tutor', 'admin', 'diagnostics', 'student_account', 'api_key_security']
   }
 ];
 

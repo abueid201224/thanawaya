@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useEffect, useCallback } from 'react';
+import React, { useMemo, useState, useEffect, useCallback, useRef } from 'react';
 import {
   Target,
   Clock,
@@ -33,6 +33,7 @@ import {
   generateSmartMistakeExam,
   summarizeSmartExamResult
 } from '../services/smartMistakeExamService';
+import { evaluateAndRecordSmartExamRecommendations } from '../services/remedialRecommendationService';
 
 interface SmartMistakeExamPanelProps {
   units: CurriculumUnit[];
@@ -71,6 +72,9 @@ export const SmartMistakeExamPanel: React.FC<SmartMistakeExamPanelProps> = ({
   const [capturedNewMap, setCapturedNewMap] = useState<Record<string, MistakeErrorType>>({});
   const [capturedSavedIds, setCapturedSavedIds] = useState<Record<string, boolean>>({});
   const [generationNotice, setGenerationNotice] = useState<string>('');
+  const [remedialCreatedCount, setRemedialCreatedCount] = useState<number>(0);
+
+  const examStartedAtRef = useRef<number>(Date.now());
 
   const refreshLocalData = useCallback(() => {
     setMistakes(studyPersistenceService.getMistakes());
@@ -163,6 +167,8 @@ export const SmartMistakeExamPanel: React.FC<SmartMistakeExamPanelProps> = ({
     setSyncNotice('');
     setCapturedNewMap({});
     setCapturedSavedIds({});
+    setRemedialCreatedCount(0);
+    examStartedAtRef.current = Date.now();
     setSecondsLeft(generated.durationMinutes * 60);
   };
 
@@ -198,6 +204,23 @@ export const SmartMistakeExamPanel: React.FC<SmartMistakeExamPanelProps> = ({
       }
     }
 
+    const computedBreakdown = summarizeSmartExamResult(activeSmartExam.questions, answers);
+    const elapsedSeconds = Math.max(
+      1,
+      Math.round((Date.now() - examStartedAtRef.current) / 1000)
+    );
+    const targetSeconds =
+      activeSmartExam.durationMinutes > 0
+        ? activeSmartExam.durationMinutes * 60
+        : activeSmartExam.questions.length * 90;
+
+    const remedialCreated = evaluateAndRecordSmartExamRecommendations({
+      breakdown: computedBreakdown,
+      elapsedSeconds,
+      targetSeconds
+    });
+    setRemedialCreatedCount(remedialCreated.length);
+
     refreshLocalData();
     setExamSubmitted(true);
     setConfirmSubmitOpen(false);
@@ -212,20 +235,23 @@ export const SmartMistakeExamPanel: React.FC<SmartMistakeExamPanelProps> = ({
     }
   }, [activeSmartExam, answers, refreshLocalData]);
 
+  const finalizeSubmitRef = useRef(finalizeSubmit);
+  finalizeSubmitRef.current = finalizeSubmit;
+
   useEffect(() => {
     if (!activeSmartExam || examSubmitted || activeSmartExam.durationMinutes <= 0) return;
     const timer = setInterval(() => {
       setSecondsLeft((prev) => {
         if (prev <= 1) {
           clearInterval(timer);
-          finalizeSubmit();
+          finalizeSubmitRef.current();
           return 0;
         }
         return prev - 1;
       });
     }, 1000);
     return () => clearInterval(timer);
-  }, [activeSmartExam, examSubmitted, finalizeSubmit]);
+  }, [activeSmartExam, examSubmitted]);
 
   const handleSaveNewMistakeFromExam = (itemId: string) => {
     if (!activeSmartExam) return;
@@ -348,12 +374,19 @@ export const SmartMistakeExamPanel: React.FC<SmartMistakeExamPanelProps> = ({
                   {resultBreakdown.percentage}%)
                 </div>
               </div>
-              {syncNotice && (
-                <div className="text-xs text-emerald-300 font-semibold flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 shrink-0" />
-                  <span>{syncNotice}</span>
-                </div>
-              )}
+              <div className="space-y-1 text-left">
+                {syncNotice && (
+                  <div className="text-xs text-emerald-300 font-semibold flex items-center gap-1.5">
+                    <CheckCircle2 className="w-4 h-4 shrink-0" />
+                    <span>{syncNotice}</span>
+                  </div>
+                )}
+                {remedialCreatedCount > 0 && (
+                  <div className="text-xs text-amber-300 font-bold">
+                    تم إرسال توصية حصة علاجية (25 دقيقة) إلى المخطط اليومي بناءً على مستواك في هذا الاختبار.
+                  </div>
+                )}
+              </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-slate-800/80 text-xs">

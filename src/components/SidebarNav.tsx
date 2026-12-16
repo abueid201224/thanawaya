@@ -262,6 +262,12 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
         countLabel: pendingScoutCount > 0 ? `${pendingScoutCount}` : undefined,
         desc: 'المواقع المعتمدة واعتماد المصادر'
       },
+      diagnostics: {
+        id: 'diagnostics',
+        label: 'فحص الخدمات والتشخيص',
+        icon: Activity,
+        desc: 'اختبار جاهزية المحركات والاتصال المحلي'
+      },
       student_account: {
         id: 'student_account',
         label: 'حساب الطالب والنسخ الاحتياطي',
@@ -285,6 +291,10 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
       } else {
         onSelectService('monthly_exams');
       }
+      return;
+    }
+    if (itemId === 'diagnostics') {
+      onOpenDiagnostics?.();
       return;
     }
     if (itemId === 'student_account') {
@@ -426,18 +436,14 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
                   </div>
                 </button>
 
-                {/* Smooth Animated Group Items */}
+                {/* Strict Collapsible Accordion Items */}
                 <div
                   id={`sidebar-group-panel-${group.id}`}
                   aria-hidden={!isGroupOpen}
-                  className={`grid transition-all duration-200 ease-in-out motion-reduce:transition-none ${
-                    isGroupOpen
-                      ? 'grid-rows-[1fr] opacity-100'
-                      : 'grid-rows-[0fr] opacity-0 pointer-events-none'
-                  }`}
+                  hidden={!isGroupOpen}
+                  className={isGroupOpen ? 'block border-t border-slate-200/80' : 'hidden'}
                 >
-                  <div className="overflow-hidden">
-                    <div className="px-2 pb-2 pt-1 space-y-1 border-t border-slate-200/70">
+                  <div className="px-2 pb-2 pt-1.5 space-y-1">
                       {group.itemIds.map((itemId) => {
                         const item = itemsById[itemId];
                         const Icon = item.icon;
@@ -489,7 +495,6 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
                           </button>
                         );
                       })}
-                    </div>
                   </div>
                 </div>
               </div>

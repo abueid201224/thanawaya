@@ -53,30 +53,31 @@ export const SkipExamEngine: React.FC<SkipExamEngineProps> = ({
     activeUnit?.practiceQuestions || []
   );
 
+  const submitExamRef = React.useRef<() => void>(() => {});
+
   // Timer countdown with calm announcements only at 10, 5, 1 remaining minutes
   React.useEffect(() => {
-    let timer: ReturnType<typeof setInterval> | null = null;
-    if (examStarted && !evaluationResult && timeRemainingSeconds > 0) {
-      timer = setInterval(() => {
-        setTimeRemainingSeconds((prev) => {
-          const next = prev - 1;
-          if (next === 10 * 60) {
-            setTimerLiveMessage('تبقى 10 دقائق على انتهاء الاختبار.');
-          } else if (next === 5 * 60) {
-            setTimerLiveMessage('تبقى 5 دقائق على انتهاء الاختبار.');
-          } else if (next === 60) {
-            setTimerLiveMessage('تبقى دقيقة واحدة على انتهاء الاختبار.');
-          }
-          return next;
-        });
-      }, 1000);
-    } else if (timeRemainingSeconds === 0 && examStarted && !evaluationResult) {
-      handleSubmitExam();
-    }
-    return () => {
-      if (timer) clearInterval(timer);
-    };
-  }, [examStarted, evaluationResult, timeRemainingSeconds]);
+    if (!examStarted || evaluationResult) return;
+    const timer = setInterval(() => {
+      setTimeRemainingSeconds((prev) => {
+        if (prev <= 1) {
+          clearInterval(timer);
+          submitExamRef.current();
+          return 0;
+        }
+        const next = prev - 1;
+        if (next === 10 * 60) {
+          setTimerLiveMessage('تبقى 10 دقائق على انتهاء الاختبار.');
+        } else if (next === 5 * 60) {
+          setTimerLiveMessage('تبقى 5 دقائق على انتهاء الاختبار.');
+        } else if (next === 60) {
+          setTimerLiveMessage('تبقى دقيقة واحدة على انتهاء الاختبار.');
+        }
+        return next;
+      });
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [examStarted, evaluationResult]);
 
   const handleStartExam = () => {
     if (testQuestions.length === 0) return;
@@ -155,6 +156,8 @@ export const SkipExamEngine: React.FC<SkipExamEngineProps> = ({
       nextRecommendedAction
     });
   };
+
+  submitExamRef.current = handleSubmitExam;
 
   const formatTimer = (totalSecs: number) => {
     const mins = Math.floor(totalSecs / 60);

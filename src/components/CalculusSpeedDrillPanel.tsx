@@ -27,6 +27,10 @@ import {
   createSpeedDrillSession,
   evaluateSpeedDrill
 } from '../services/calculusSpeedDrillService';
+import {
+  evaluateAndRecordSpeedDrillRecommendation,
+  type SmartRemedialRecommendation
+} from '../services/remedialRecommendationService';
 
 interface CalculusSpeedDrillPanelProps {
   units: CurriculumUnit[];
@@ -59,11 +63,21 @@ export const CalculusSpeedDrillPanel: React.FC<CalculusSpeedDrillPanelProps> = (
   const [evaluation, setEvaluation] = useState<SpeedDrillEvaluation | null>(null);
   const [savedMistakeIds, setSavedMistakeIds] = useState<Record<string, boolean>>({});
   const [mistakeTypeMap, setMistakeTypeMap] = useState<Record<string, MistakeErrorType>>({});
+  const [generatedRemedial, setGeneratedRemedial] = useState<SmartRemedialRecommendation | null>(null);
 
   const submittedRef = useRef<boolean>(false);
   const answersRef = useRef<Record<string, string>>({});
   const timingsRef = useRef<Record<string, number>>({});
   const remainingRef = useRef<number>(SPEED_DRILL_DURATION_SECONDS);
+  const autoAdvanceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (autoAdvanceTimerRef.current) {
+        clearTimeout(autoAdvanceTimerRef.current);
+      }
+    };
+  }, [session?.id]);
 
   useEffect(() => {
     answersRef.current = answers;
@@ -142,6 +156,14 @@ export const CalculusSpeedDrillPanel: React.FC<CalculusSpeedDrillPanelProps> = (
       setHistoryRecords(saved.data);
     }
 
+    const remedial = evaluateAndRecordSpeedDrillRecommendation({
+      focusLabelAr: CALCULUS_DRILL_FOCUS_LABELS[session.focus],
+      accuracyPercent: evalResult.accuracyPercent,
+      avgSecondsPerQuestion: evalResult.avgSecondsPerQuestion,
+      targetPerQuestionSec: session.targetPerQuestionSec
+    });
+    setGeneratedRemedial(remedial);
+
     setEvaluation(evalResult);
     setSubmitted(true);
     setConfirmFinishOpen(false);
@@ -156,6 +178,11 @@ export const CalculusSpeedDrillPanel: React.FC<CalculusSpeedDrillPanelProps> = (
       shuffle: true
     });
     if (nextSession.questions.length === 0) return;
+
+    if (autoAdvanceTimerRef.current) {
+      clearTimeout(autoAdvanceTimerRef.current);
+      autoAdvanceTimerRef.current = null;
+    }
 
     submittedRef.current = false;
     answersRef.current = {};
@@ -172,6 +199,7 @@ export const CalculusSpeedDrillPanel: React.FC<CalculusSpeedDrillPanelProps> = (
     setEvaluation(null);
     setSavedMistakeIds({});
     setMistakeTypeMap({});
+    setGeneratedRemedial(null);
   };
 
   // 5-minute countdown + active question stopwatch tick
@@ -215,8 +243,12 @@ export const CalculusSpeedDrillPanel: React.FC<CalculusSpeedDrillPanelProps> = (
       setAnswers(nextAnswers);
 
       if (autoAdvance && currentIdx < session.questions.length - 1) {
-        setTimeout(() => {
+        if (autoAdvanceTimerRef.current) {
+          clearTimeout(autoAdvanceTimerRef.current);
+        }
+        autoAdvanceTimerRef.current = setTimeout(() => {
           setCurrentIdx((idx) => Math.min(session.questions.length - 1, idx + 1));
+          autoAdvanceTimerRef.current = null;
         }, 180);
       }
     },
@@ -398,7 +430,7 @@ export const CalculusSpeedDrillPanel: React.FC<CalculusSpeedDrillPanelProps> = (
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-3 text-xs tabular-nums">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs tabular-nums">
                 <div className={`p-3 rounded-xl border ${cardBg}`}>
                   <div className={mutedText}>إجمالي الوقت</div>
                   <div className="text-base font-bold font-mono mt-0.5">
@@ -406,9 +438,25 @@ export const CalculusSpeedDrillPanel: React.FC<CalculusSpeedDrillPanelProps> = (
                   </div>
                 </div>
                 <div className={`p-3 rounded-xl border ${cardBg}`}>
-                  <div className={mutedText}>متوسط السؤال</div>
-                  <div className="text-base font-bold font-mono mt-0.5">
+                  <div className={mutedText}>متوسط زمنك للسؤال</div>
+                  <div
+                    className={`text-base font-bold font-mono mt-0.5 ${
+                      evaluation.avgSecondsPerQuestion <= session.targetPerQuestionSec
+                        ? isLight
+                          ? 'text-emerald-700'
+                          : 'text-emerald-300'
+                        : isLight
+                          ? 'text-amber-700'
+                          : 'text-amber-300'
+                    }`}
+                  >
                     {evaluation.avgSecondsPerQuestion} ث
+                  </div>
+                </div>
+                <div className={`p-3 rounded-xl border ${cardBg}`}>
+                  <div className={mutedText}>الزمن المثالي المستهدف</div>
+                  <div className="text-base font-bold font-mono mt-0.5">
+                    {session.targetPerQuestionSec} ث
                   </div>
                 </div>
                 <div className={`p-3 rounded-xl border ${cardBg}`}>
@@ -418,6 +466,31 @@ export const CalculusSpeedDrillPanel: React.FC<CalculusSpeedDrillPanelProps> = (
                   </div>
                 </div>
               </div>
+            </div>
+
+            {/* Side-by-side speed comparison & Daily Planner linkage */}
+            <div
+              className={`rounded-xl border p-3.5 text-xs flex flex-wrap items-center justify-between gap-2 ${
+                evaluation.avgSecondsPerQuestion <= session.targetPerQuestionSec
+                  ? isLight
+                    ? 'bg-emerald-50 border-emerald-300 text-emerald-950'
+                    : 'bg-emerald-950/40 border-emerald-600/50 text-emerald-100'
+                  : isLight
+                    ? 'bg-amber-50 border-amber-300 text-amber-950'
+                    : 'bg-amber-950/40 border-amber-600/50 text-amber-100'
+              }`}
+            >
+              <div className="font-bold">
+                مقارنة السرعة: متوسط زمنك للسؤال ({evaluation.avgSecondsPerQuestion} ث) مقابل الزمن المثالي ({session.targetPerQuestionSec} ث) —{' '}
+                {evaluation.avgSecondsPerQuestion <= session.targetPerQuestionSec
+                  ? `أسرع من الهدف بـ ${session.targetPerQuestionSec - evaluation.avgSecondsPerQuestion} ثانية/سؤال`
+                  : `أبطأ من الهدف بـ ${evaluation.avgSecondsPerQuestion - session.targetPerQuestionSec} ثانية/سؤال`}
+              </div>
+              {generatedRemedial && (
+                <span className="font-bold underline">
+                  تم إرسال توصية حصة علاجية (25 دقيقة) إلى المخطط اليومي تلقائياً
+                </span>
+              )}
             </div>
           </div>
         )}

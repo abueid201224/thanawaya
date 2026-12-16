@@ -1,9 +1,15 @@
 import { CONCEPTS_BANK } from '../data/conceptBookletBank';
 import { initialCurriculumUnits } from '../data/fullCurriculumData';
+import type { MistakeEntry } from '../types';
+import {
+  ERROR_TAXONOMY_DEFINITIONS,
+  resolveLinkedConceptForMistake
+} from './errorTaxonomyService';
 import type { StorageBackend } from './studyPersistenceService';
 
 export const NOTEBOOK_FLASHCARDS_STORAGE_KEY = 'thanaweya_notebook_flashcards_v1';
 export const ANALYZED_DOCS_STORAGE_KEY = 'thanaweya_analyzed_docs_v1';
+export const FLASHCARDS_UPDATED_EVENT = 'thanaweya-flashcards-updated';
 
 export type AssistantSubjectCode =
   | 'ALL'
@@ -185,9 +191,94 @@ export function saveNotebookFlashcards(cards: NotebookFlashcard[], storage?: Sto
   const backend = getStorage(storage);
   try {
     backend.setItem(NOTEBOOK_FLASHCARDS_STORAGE_KEY, JSON.stringify(cards));
+    if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+      window.dispatchEvent(new CustomEvent(FLASHCARDS_UPDATED_EVENT));
+    }
   } catch {
     // ignore storage quota errors
   }
+}
+
+export interface MistakeToFlashcardResult {
+  createdCount: number;
+  skippedCount: number;
+  totalCount: number;
+  createdCards: NotebookFlashcard[];
+}
+
+export function createFlashcardsFromMistakes(
+  mistakes: MistakeEntry[],
+  storage?: StorageBackend,
+  now: Date = new Date()
+): MistakeToFlashcardResult {
+  const existing = loadNotebookFlashcards(storage);
+  const existingIds = new Set(existing.map((c) => c.id));
+  const existingFronts = new Set(existing.map((c) => c.front.trim()));
+
+  const unresolved = mistakes.filter((m) => !m.resolved);
+  const createdCards: NotebookFlashcard[] = [];
+  let skippedCount = 0;
+
+  for (const mistake of unresolved) {
+    const cardId = `mst_fc_${mistake.id}`;
+    const frontText = mistake.questionText.trim();
+    if (!frontText) {
+      skippedCount += 1;
+      continue;
+    }
+
+    if (existingIds.has(cardId) || existingFronts.has(frontText)) {
+      skippedCount += 1;
+      continue;
+    }
+
+    const taxonomy =
+      ERROR_TAXONOMY_DEFINITIONS[mistake.errorType] || ERROR_TAXONOMY_DEFINITIONS.CONCEPTUAL;
+    const linkedConcept = resolveLinkedConceptForMistake(mistake);
+
+    const backParts: string[] = [
+      `الإجابة الصحيحة: (${mistake.correctKey})`,
+      `سبب الخطأ السابق: ${taxonomy.shortLabelAr}`
+    ];
+    if (mistake.studentNote && mistake.studentNote.trim()) {
+      backParts.push(`ملاحظتك: ${mistake.studentNote.trim()}`);
+    }
+    if (linkedConcept?.examTip) {
+      backParts.push(`توجيه الامتحان: ${linkedConcept.examTip}`);
+    } else {
+      backParts.push(`خطة المعالجة: ${taxonomy.remediationActionAr}`);
+    }
+
+    const newCard: NotebookFlashcard = {
+      id: cardId,
+      subjectCode: mistake.subjectCode || 'CALCULUS',
+      subjectNameAr: mistake.subjectNameAr || 'الرياضيات',
+      topic: `${taxonomy.shortLabelAr} · دفتر الأخطاء`,
+      front: frontText,
+      back: backParts.join(' — '),
+      hint: mistake.conceptualHint || taxonomy.remediationActionAr,
+      formulaLatex: linkedConcept?.latexFormula,
+      masteryStatus: 'learning',
+      createdAt: now.toISOString(),
+      sourceLabel: 'دفتر الأخطاء — تحويل ذكي'
+    };
+
+    existingIds.add(cardId);
+    existingFronts.add(frontText);
+    createdCards.push(newCard);
+  }
+
+  const merged = [...createdCards, ...existing];
+  if (createdCards.length > 0) {
+    saveNotebookFlashcards(merged, storage);
+  }
+
+  return {
+    createdCount: createdCards.length,
+    skippedCount,
+    totalCount: merged.length,
+    createdCards
+  };
 }
 
 export function loadAnalyzedDocuments(storage?: StorageBackend): DocumentAnalysisResult[] {

@@ -1,4 +1,9 @@
-import type { MistakeEntry, MistakeErrorType, PracticeQuestion } from '../types';
+import type {
+  MistakeEntry,
+  MistakeErrorType,
+  PracticeQuestion,
+  SpacedReviewIntervalDays
+} from '../types';
 import {
   findConceptCardById,
   matchConceptCardForMistake,
@@ -27,7 +32,7 @@ export const ERROR_TAXONOMY_DEFINITIONS: Record<MistakeErrorType, ErrorTaxonomyD
     shortLabelAr: 'خطأ مفاهيمي',
     priorityRank: 1,
     priorityBadgeAr: 'أولوية قصوى · 24 ساعة',
-    spacedRuleAr: 'يُجدول تلقائياً للمراجعة المتباعدة خلال 24 ساعة ويرتبط ببطاقة القانون.',
+    spacedRuleAr: 'يُجدول تلقائياً للمراجعة المتباعدة خلال 24 ساعة ويرتبط ببطاقة القانون في كتيب المفاهيم.',
     diagnosticSummaryAr:
       'عدم استيعاب النظرية أو إغفال شرط أساسي للتطبيق (مثل مجال الدالة أو شرط الاتزان).',
     remediationActionAr:
@@ -43,7 +48,7 @@ export const ERROR_TAXONOMY_DEFINITIONS: Record<MistakeErrorType, ErrorTaxonomyD
     shortLabelAr: 'اختيار القانون',
     priorityRank: 2,
     priorityBadgeAr: 'أولوية مرتفعة · ربط بالكتيب',
-    spacedRuleAr: 'أولوية مرتفعة في المراجعة المتباعدة والاختبارات الذكية مع مقارنة الصيغ.',
+    spacedRuleAr: 'أولوية مرتفعة في المراجعة المتباعدة (24 ساعة) والاختبارات الذكية مع مقارنة الصيغ.',
     diagnosticSummaryAr:
       'الخلط بين قانونين متشابهين أو اختيار صيغة لا تناسب متغيرات المسألة المعطاة.',
     remediationActionAr:
@@ -58,12 +63,12 @@ export const ERROR_TAXONOMY_DEFINITIONS: Record<MistakeErrorType, ErrorTaxonomyD
     labelAr: '3. خطأ تبسيط جبري أو حسابي',
     shortLabelAr: 'تبسيط وحساب',
     priorityRank: 3,
-    priorityBadgeAr: 'أولوية متوسطة · دقة الخطوات',
-    spacedRuleAr: 'يُجدول حسب دورة المراجعة المتباعدة لتثبيت دقة التبسيط والإشارات.',
+    priorityBadgeAr: 'أولوية متوسطة · دورة 3 أيام',
+    spacedRuleAr: 'يُجدول ضمن دورة تثبيت المهارة كل 3 أيام لضمان دقة التبسيط والإشارات.',
     diagnosticSummaryAr:
       'اختيار القانون سليم، لكن حدث خطأ في فك الأقواس أو توحيد المقامات أو الإشارات أو التعويض.',
     remediationActionAr:
-      'أعد كتابة خطوة التبسيط بسطر منفصل وراجع إشارة كل حد قبل اختيار الناتج النهائي.',
+      'أعد كتابة خطوة التبسيط بسطر منفصل وراجع إشارة كل حد قبل اختيار الناتج النهائي خلال دورة الـ 3 أيام.',
     lightBadgeClass: 'bg-blue-50 text-blue-900 border-blue-300',
     lightPanelClass: 'bg-blue-50/70 border-blue-300 text-blue-950',
     darkBadgeClass: 'bg-blue-950 text-blue-100 border-blue-400/70',
@@ -74,8 +79,8 @@ export const ERROR_TAXONOMY_DEFINITIONS: Record<MistakeErrorType, ErrorTaxonomyD
     labelAr: '4. خطأ قراءة المعطيات أو الوحدات والإشارات',
     shortLabelAr: 'قراءة المعطيات',
     priorityRank: 4,
-    priorityBadgeAr: 'أولوية تنبيهية · فحص المعطيات',
-    spacedRuleAr: 'يُجدول للمراجعة مع تنبيه مرئي للتحقق من الوحدات والمطلوب قبل الحل.',
+    priorityBadgeAr: 'أولوية تنبيهية · دورة 3 أيام',
+    spacedRuleAr: 'يُجدول للمراجعة ضمن دورة كل 3 أيام مع تنبيه مرئي للتحقق من الوحدات والمطلوب.',
     diagnosticSummaryAr:
       'التسرع في قراءة المطلوب (مثل القطر بدل نصف القطر، أو الثقل كجم بدل النيوتن).',
     remediationActionAr:
@@ -227,3 +232,31 @@ export function analyzeMistakeTaxonomyOverview(
     breakdown
   };
 }
+
+/**
+ * Returns the recommended spaced repetition interval for an error category:
+ * - Conceptual & Formula Selection: 1 day (24h immediate consolidation + Concept Booklet link)
+ * - Algebraic Calculation & Misread Givens: 3 days (3-day spaced reinforcement cycle)
+ */
+export function getRecommendedSpacedDaysForErrorType(
+  errorType: MistakeErrorType
+): SpacedReviewIntervalDays {
+  if (errorType === 'ALGEBRAIC_CALC' || errorType === 'MISREAD_GIVENS') {
+    return 3;
+  }
+  return 1;
+}
+
+/**
+ * Detects whether a recorded mistake indicates time pressure / time shortage
+ * (e.g., timeout during speed drill or exam, unanswered due to speed, or explicit student note).
+ */
+export function isTimeShortageMistake(
+  entry: Pick<MistakeEntry, 'selectedKey' | 'studentNote' | 'errorType'>
+): boolean {
+  const combined = `${entry.selectedKey || ''} ${entry.studentNote || ''}`;
+  return /الوقت|انتهاء الوقت|ضيق الوقت|نقص الوقت|تأخر|تسرع|سرعة|لم يُجب|غير مجاب|timeout/i.test(
+    combined
+  );
+}
+

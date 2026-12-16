@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   FileCheck2,
   Clock,
@@ -134,13 +134,16 @@ export const MonthlyExamsView: React.FC<MonthlyExamsViewProps> = ({
     }
   };
 
+  const finalizeSubmitRef = useRef(finalizeSubmit);
+  finalizeSubmitRef.current = finalizeSubmit;
+
   useEffect(() => {
     if (!activeExam || examSubmitted) return;
     const timer = setInterval(() => {
       setSecondsRemaining((prev) => {
         if (prev <= 1) {
           clearInterval(timer);
-          finalizeSubmit();
+          finalizeSubmitRef.current();
           return 0;
         }
         const next = prev - 1;

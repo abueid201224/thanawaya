@@ -266,7 +266,8 @@ export const StudentBackupRestoreCard: React.FC<StudentBackupRestoreCardProps> =
               {pendingRestore.summary.mistakesCount} · ملاحظات:{' '}
               {pendingRestore.summary.conceptNotesCount} · معادلات محفوظة:{' '}
               {pendingRestore.summary.bookmarkedConceptsCount} · اختبارات سرعة:{' '}
-              {pendingRestore.summary.speedDrillsCount}
+              {pendingRestore.summary.speedDrillsCount} · بطاقات فلاش كارد:{' '}
+              {pendingRestore.summary.flashcardsCount}
             </div>
           </div>
 

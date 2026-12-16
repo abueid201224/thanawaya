@@ -94,14 +94,16 @@
 
   main [class*="bg-slate-9"]:not(.booklet-print-container):not(.booklet-print-container *),
   main [class*="bg-slate-8"]:not(.booklet-print-container):not(.booklet-print-container *),
+  main [class*="bg-emerald-95"]:not(.booklet-print-container):not(.booklet-print-container *),
   main [class*="from-blue-9"]:not(.booklet-print-container):not(.booklet-print-container *),
   main [class*="from-emerald-9"]:not(.booklet-print-container):not(.booklet-print-container *),
   main [class*="from-purple-9"]:not(.booklet-print-container):not(.booklet-print-container *),
-  main [class*="from-indigo-9"]:not(.booklet-print-container):not(.booklet-print-container *) {
+  main [class*="from-indigo-9"]:not(.booklet-print-container):not(.booklet-print-container *),
+  main [data-printable-card="true"] {
     background: #ffffff !important;
     background-image: none !important;
     color: #0f172a !important;
-    border-color: #cbd5e1 !important;
+    border-color: #94a3b8 !important;
   }
 
   main [class*="text-white"]:not(.booklet-print-container):not(.booklet-print-container *),
@@ -111,10 +113,20 @@
   main [class*="text-slate-4"]:not(.booklet-print-container):not(.booklet-print-container *),
   main [class*="text-amber-3"]:not(.booklet-print-container):not(.booklet-print-container *),
   main [class*="text-emerald-3"]:not(.booklet-print-container):not(.booklet-print-container *),
+  main [class*="text-cyan-3"]:not(.booklet-print-container):not(.booklet-print-container *),
+  main [class*="text-purple-2"]:not(.booklet-print-container):not(.booklet-print-container *),
+  main [class*="text-purple-3"]:not(.booklet-print-container):not(.booklet-print-container *),
   main [class*="text-blue-2"]:not(.booklet-print-container):not(.booklet-print-container *),
   main [class*="text-blue-3"]:not(.booklet-print-container):not(.booklet-print-container *),
   main [class*="text-indigo-3"]:not(.booklet-print-container):not(.booklet-print-container *) {
     color: #0f172a !important;
+  }
+
+  .math-bidi-isolate,
+  .katex,
+  .katex-display {
+    direction: ltr !important;
+    unicode-bidi: isolate !important;
   }
 
   /* 2. Hide all non-printable application chrome, bars, buttons, and modals */

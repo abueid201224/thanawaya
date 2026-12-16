@@ -44,10 +44,13 @@ import {
   ERROR_TAXONOMY_DEFINITIONS,
   ORDERED_ERROR_TAXONOMY,
   analyzeMistakeTaxonomyOverview,
+  getRecommendedSpacedDaysForErrorType,
   inferMistakeErrorType,
+  isTimeShortageMistake,
   resolveLinkedConceptForMistake,
   sortMistakesByDiagnosticPriority
 } from '../services/errorTaxonomyService';
+import { createFlashcardsFromMistakes } from '../services/researchAssistantService';
 import { CalculusSpeedDrillPanel } from './CalculusSpeedDrillPanel';
 
 interface PracticeAndMistakesViewProps {
@@ -56,6 +59,8 @@ interface PracticeAndMistakesViewProps {
   onDataChanged?: () => void;
   onOpenSmartMistakeExam?: () => void;
   onOpenConceptCard?: (conceptId: string) => void;
+  onOpenResearchNotebook?: () => void;
+  onOpenSpeedDrills?: () => void;
 }
 
 const MANUAL_SUBJECT_NAMES: Record<string, string> = {
@@ -97,7 +102,9 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
   exams = [],
   onDataChanged,
   onOpenSmartMistakeExam,
-  onOpenConceptCard
+  onOpenConceptCard,
+  onOpenResearchNotebook,
+  onOpenSpeedDrills
 }) => {
   const [activeTab, setActiveTab] = useState<HubTab>('practice');
 
@@ -363,6 +370,34 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
     setIsManualFormOpen(false);
     setNotebookSaveMessage('تم حفظ الخطأ وتصنيفه في الدفتر');
     refreshMistakes();
+  };
+
+  const handleConvertMistakesToFlashcards = (subset?: MistakeEntry[]) => {
+    const sourceList = subset && subset.length > 0 ? subset : filteredMistakes;
+    const result = createFlashcardsFromMistakes(sourceList);
+    if (result.createdCount > 0) {
+      setNotebookSaveMessage(
+        `تم إنشاء ${result.createdCount} بطاقة فلاش كارد في Gemini Notebook (الإجمالي المحفوظ: ${result.totalCount}).`
+      );
+      setLiveAnnouncement(
+        `تم تحويل ${result.createdCount} من أخطاء الدفتر إلى بطاقات فلاش كارد تعليمية.`
+      );
+      onDataChanged?.();
+    } else if (sourceList.filter((m) => !m.resolved).length === 0) {
+      setNotebookSaveMessage('لا توجد أخطاء غير متقنة حالياً لتحويلها إلى بطاقات فلاش كارد.');
+    } else {
+      setNotebookSaveMessage(
+        `جميع الأخطاء المحددة محوّلة مسبقاً إلى بطاقات فلاش كارد (الإجمالي: ${result.totalCount}).`
+      );
+    }
+  };
+
+  const handleTriggerSpeedDrillRemediation = () => {
+    if (onOpenSpeedDrills) {
+      onOpenSpeedDrills();
+      return;
+    }
+    setActiveTab('speed_drill');
   };
 
   // Spaced Repetition logic
@@ -1246,6 +1281,25 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
                     إنشاء اختبار ذكي من أخطائي
                   </button>
                 )}
+
+                <button
+                  type="button"
+                  onClick={() => handleConvertMistakesToFlashcards()}
+                  className="min-h-[40px] px-4 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+                >
+                  <Sparkles className="w-4 h-4" />
+                  <span>إنشاء بطاقات فلاش كارد من أخطائي</span>
+                </button>
+
+                {onOpenResearchNotebook && (
+                  <button
+                    type="button"
+                    onClick={onOpenResearchNotebook}
+                    className="min-h-[40px] px-3.5 py-2 rounded-xl bg-white hover:bg-purple-50 border border-purple-300 text-purple-900 text-xs font-bold whitespace-nowrap cursor-pointer"
+                  >
+                    فتح فلاش كارد Notebook
+                  </button>
+                )}
               </div>
             </div>
 
@@ -1491,6 +1545,8 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
                   ERROR_TAXONOMY_DEFINITIONS.CONCEPTUAL;
                 const linkedConcept = resolveLinkedConceptForMistake(entry);
                 const isManualEntry = entry.unitId.startsWith('manual_');
+                const recommendedDays = getRecommendedSpacedDaysForErrorType(entry.errorType);
+                const hasTimeShortage = isTimeShortageMistake(entry);
 
                 return (
                   <div
@@ -1504,9 +1560,9 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
                           {taxonomyDef.shortLabelAr}
                         </span>
                         <span>{entry.subjectNameAr}</span>
-                        <span aria-hidden="true" className="text-slate-400">·</span>
+                        <span aria-hidden="true" className="text-slate-500">·</span>
                         <span className="text-slate-700 font-semibold">{taxonomyDef.priorityBadgeAr}</span>
-                        <span aria-hidden="true" className="text-slate-400">·</span>
+                        <span aria-hidden="true" className="text-slate-500">·</span>
                         <span className="font-mono text-slate-600">v{entry.questionVersion}</span>
                       </div>
                       <span className="inline-flex items-center gap-1 text-xs font-bold text-slate-700 tabular-nums">
@@ -1518,7 +1574,7 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
                         ) : (
                           <>
                             <Clock className="w-4 h-4 text-blue-700" />
-                            <span>فترة المراجعة: كل {entry.reviewIntervalDays} يوم</span>
+                            <span>فترة المراجعة: كل {entry.reviewIntervalDays} يوم (موصى به: {recommendedDays} يوم)</span>
                           </>
                         )}
                       </span>
@@ -1537,17 +1593,44 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
                       <div className="text-xs bg-amber-50 border border-amber-200 rounded-lg p-2.5 text-amber-950 flex items-start gap-2">
                         <Lightbulb className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
                         <div>
-                          <span className="font-bold">توجيه مفاهيمي (مراجعة 24 ساعة): </span>
+                          <span className="font-bold">
+                            {recommendedDays === 1
+                              ? 'توجيه مفاهيمي (مراجعة 24 ساعة): '
+                              : 'توجيه تثبيت المهارة (دورة 3 أيام): '}
+                          </span>
                           <MixedTextRenderer text={entry.conceptualHint} inline />
                         </div>
                       </div>
                     )}
 
-                    {/* Remediation Action */}
+                    {/* Remediation Action & Spaced Rule */}
                     {!isEditing && (
-                      <div className={`text-xs rounded-lg border p-2.5 ${taxonomyDef.lightPanelClass}`}>
-                        <span className="font-bold">خطة المعالجة المقترحة: </span>
-                        <span>{taxonomyDef.remediationActionAr}</span>
+                      <div className={`text-xs rounded-lg border p-2.5 space-y-1.5 ${taxonomyDef.lightPanelClass}`}>
+                        <div>
+                          <span className="font-bold">خطة المعالجة المقترحة: </span>
+                          <span>{taxonomyDef.remediationActionAr}</span>
+                        </div>
+                        <div className="text-[11px] font-semibold opacity-90">
+                          قاعدة الجدولة الذكية: {taxonomyDef.spacedRuleAr}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Time Shortage Detection -> Immediate 5-Min Speed Drill Trigger */}
+                    {hasTimeShortage && !isEditing && (
+                      <div className="p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <div className="flex items-center gap-2 font-bold">
+                          <Zap className="w-4 h-4 text-amber-700 shrink-0" />
+                          <span>تم رصد تأخر أو ضيق في الوقت عند حل هذه المسألة — يُنصح بتدريب السرعة الآن.</span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={handleTriggerSpeedDrillRemediation}
+                          className="min-h-[36px] px-3.5 py-1.5 rounded-lg bg-amber-700 hover:bg-amber-800 text-white font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                        >
+                          <Zap className="w-3.5 h-3.5" />
+                          <span>فتح اختبار سرعة 5 دقائق</span>
+                        </button>
                       </div>
                     )}
 
@@ -1655,6 +1738,16 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
                         >
                           تعديل التصنيف والملاحظة
                         </button>
+                        {!entry.resolved && (
+                          <button
+                            type="button"
+                            onClick={() => handleConvertMistakesToFlashcards([entry])}
+                            className="min-h-[40px] px-3.5 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 border border-purple-300 text-purple-900 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                          >
+                            <Sparkles className="w-3.5 h-3.5" />
+                            <span>تحويل لفلاش كارد</span>
+                          </button>
+                        )}
                       </div>
                     )}
                   </div>

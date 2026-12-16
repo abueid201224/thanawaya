@@ -35,7 +35,8 @@ export const STUDENT_BACKUP_KEY_DEFINITIONS: BackupKeyDefinition[] = [
   { key: 'thanaweya_teachers_wa_v2', labelAr: 'دليل المعلمين المحفوظ', kind: 'array' },
   { key: 'thanaweya_materials_wa_v2', labelAr: 'مواد الحصص المحفوظة', kind: 'array' },
   { key: 'thanaweya_sidebar_groups_v1', labelAr: 'تفضيلات طي وفتح مجموعات القائمة', kind: 'object' },
-  { key: 'thanaweya_notebook_flashcards_v1', labelAr: 'بطاقات جيمناي نوتبوك (الفلاش كارد)', kind: 'array' }
+  { key: 'thanaweya_notebook_flashcards_v1', labelAr: 'بطاقات جيمناي نوتبوك (الفلاش كارد)', kind: 'array' },
+  { key: 'thanaweya_smart_remedial_rec_v1', labelAr: 'توصيات الموجه الذكي العلاجية', kind: 'array' }
 ];
 
 const KEY_DEFINITION_MAP = new Map<string, BackupKeyDefinition>(
@@ -57,6 +58,8 @@ export interface BackupSummaryStats {
   bookmarkedConceptsCount: number;
   speedDrillsCount: number;
   scheduleSlotsCount: number;
+  flashcardsCount: number;
+  remedialRecommendationsCount: number;
   sectionLabels: string[];
 }
 
@@ -127,6 +130,12 @@ export function summarizeStudentData(studentData: Record<string, unknown>): Back
   const scheduleSlots = Array.isArray(studentData.thanaweya_schedule_v1)
     ? studentData.thanaweya_schedule_v1.length
     : 0;
+  const flashcards = Array.isArray(studentData.thanaweya_notebook_flashcards_v1)
+    ? studentData.thanaweya_notebook_flashcards_v1.length
+    : 0;
+  const remedialRecommendations = Array.isArray(studentData.thanaweya_smart_remedial_rec_v1)
+    ? studentData.thanaweya_smart_remedial_rec_v1.length
+    : 0;
 
   const sectionLabels = keys
     .map((k) => KEY_DEFINITION_MAP.get(k)?.labelAr)
@@ -140,6 +149,8 @@ export function summarizeStudentData(studentData: Record<string, unknown>): Back
     bookmarkedConceptsCount: bookmarkedConcepts,
     speedDrillsCount: speedDrills,
     scheduleSlotsCount: scheduleSlots,
+    flashcardsCount: flashcards,
+    remedialRecommendationsCount: remedialRecommendations,
     sectionLabels
   };
 }
@@ -317,7 +328,7 @@ export function applyStudentBackup(
       summary: validation.summary,
       restoredAt: now.toISOString()
     };
-  } catch (err: any) {
+  } catch (err: unknown) {
     // Roll back to prior values if any write failed
     for (const [key, prior] of previousSnapshot.entries()) {
       try {
@@ -332,7 +343,7 @@ export function applyStudentBackup(
     }
     return {
       ok: false,
-      error: err?.message || 'حدث خطأ أثناء استعادة البيانات إلى التخزين المحلي.'
+      error: err instanceof Error ? err.message : 'حدث خطأ أثناء استعادة البيانات إلى التخزين المحلي.'
     };
   }
 }
@@ -357,13 +368,13 @@ export function triggerStudentBackupDownload(
     document.body.removeChild(a);
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     return { ok: true, filename, payload, summary };
-  } catch (err: any) {
+  } catch (err: unknown) {
     return {
       ok: false,
       filename,
       payload,
       summary,
-      error: err?.message || 'تعذر تنزيل ملف النسخة الاحتياطية.'
+      error: err instanceof Error ? err.message : 'تعذر تنزيل ملف النسخة الاحتياطية.'
     };
   }
 }

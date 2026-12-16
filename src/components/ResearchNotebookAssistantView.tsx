@@ -214,8 +214,10 @@ export const ResearchNotebookAssistantView: React.FC<ResearchNotebookAssistantVi
         trustedUrls
       });
       setDiscoveredResult(res);
-    } catch (err: any) {
-      setSourceSearchError(err?.message || 'تعذر البحث في المصادر الرسمية حالياً.');
+    } catch (err: unknown) {
+      setSourceSearchError(
+        err instanceof Error ? err.message : 'تعذر البحث في المصادر الرسمية حالياً.'
+      );
     } finally {
       setSourceSearchLoading(false);
     }
@@ -256,8 +258,8 @@ export const ResearchNotebookAssistantView: React.FC<ResearchNotebookAssistantVi
         cachedHits: response.cachedHits,
         queryMode: response.queryMode
       });
-    } catch (err: any) {
-      setSemanticError(err?.message || 'تعذر إتمام البحث الدلالي حالياً.');
+    } catch (err: unknown) {
+      setSemanticError(err instanceof Error ? err.message : 'تعذر إتمام البحث الدلالي حالياً.');
     } finally {
       setSemanticLoading(false);
     }
@@ -292,8 +294,8 @@ export const ResearchNotebookAssistantView: React.FC<ResearchNotebookAssistantVi
       });
       setActiveDocAnalysis(analysis);
       setAnalyzedDocs((prev) => [analysis, ...prev.filter((d) => d.fileName !== analysis.fileName)]);
-    } catch (err: any) {
-      setDocError(err?.message || 'تعذر تحليل الملف المرفق.');
+    } catch (err: unknown) {
+      setDocError(err instanceof Error ? err.message : 'تعذر تحليل الملف المرفق.');
     } finally {
       setDocLoading(false);
     }
@@ -347,8 +349,10 @@ export const ResearchNotebookAssistantView: React.FC<ResearchNotebookAssistantVi
         }));
         setFlashcards((prev) => [...newNotebookCards, ...prev]);
       }
-    } catch (err: any) {
-      setPackError(err?.message || 'تعذر توليد الحقيبة التعليمية والفلاش كارد حالياً.');
+    } catch (err: unknown) {
+      setPackError(
+        err instanceof Error ? err.message : 'تعذر توليد الحقيبة التعليمية والفلاش كارد حالياً.'
+      );
     } finally {
       setPackLoading(false);
     }
@@ -847,7 +851,7 @@ export const ResearchNotebookAssistantView: React.FC<ResearchNotebookAssistantVi
                     >
                       <div className="flex items-center justify-between gap-2">
                         <div className="text-xs font-extrabold text-slate-900 truncate">
-                          {match.title}
+                          <MixedTextRenderer text={match.title} inline />
                         </div>
                         <span className="text-xs font-extrabold font-mono tabular-nums px-2 py-0.5 rounded bg-cyan-100 text-cyan-950 border border-cyan-300 shrink-0">
                           تطابق {match.matchPercent}%
@@ -1078,14 +1082,19 @@ export const ResearchNotebookAssistantView: React.FC<ResearchNotebookAssistantVi
                       {activeDocAnalysis.extractedFormulas.map((formula, idx) => (
                         <div
                           key={idx}
-                          className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-1.5"
+                          data-printable-card="true"
+                          className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-1.5 avoid-page-break"
                         >
-                          <div className="text-xs font-bold text-slate-900">{formula.title}</div>
+                          <div className="text-xs font-bold text-slate-900">
+                            <MixedTextRenderer text={formula.title} inline />
+                          </div>
                           <div className="bg-white rounded-lg border border-slate-200 p-2 overflow-x-auto">
                             <MathRenderer latex={formula.latex} block />
                           </div>
                           {formula.note && (
-                            <p className="text-[11px] text-slate-600">{formula.note}</p>
+                            <p className="text-[11px] text-slate-600">
+                              <MixedTextRenderer text={formula.note} inline />
+                            </p>
                           )}
                         </div>
                       ))}
@@ -1205,10 +1214,13 @@ export const ResearchNotebookAssistantView: React.FC<ResearchNotebookAssistantVi
           {studyPack && (
             <div className="space-y-6">
               {/* Summary & Traps */}
-              <section className="rounded-2xl bg-white border border-slate-200 p-5 shadow-xs space-y-4">
+              <section
+                data-printable-card="true"
+                className="rounded-2xl bg-white border border-slate-200 p-5 shadow-xs space-y-4 avoid-page-break"
+              >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-3">
                   <h3 className="text-base font-extrabold text-slate-900">
-                    ملخص الدرس: {studyPack.summary.title}
+                    ملخص الدرس: <MixedTextRenderer text={studyPack.summary.title} inline />
                   </h3>
                   <button
                     type="button"
@@ -1243,8 +1255,14 @@ export const ResearchNotebookAssistantView: React.FC<ResearchNotebookAssistantVi
                 {studyPack.summary.formulas.length > 0 && (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
                     {studyPack.summary.formulas.map((f, idx) => (
-                      <div key={idx} className="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-1.5">
-                        <div className="text-xs font-bold text-slate-900">{f.title}</div>
+                      <div
+                        key={idx}
+                        data-printable-card="true"
+                        className="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-1.5 avoid-page-break"
+                      >
+                        <div className="text-xs font-bold text-slate-900">
+                          <MixedTextRenderer text={f.title} inline />
+                        </div>
                         <div className="bg-white rounded-lg border border-slate-200 p-2 overflow-x-auto">
                           <MathRenderer latex={f.latex} block />
                         </div>
@@ -1263,7 +1281,11 @@ export const ResearchNotebookAssistantView: React.FC<ResearchNotebookAssistantVi
                   {studyPack.exercises.map((ex, idx) => {
                     const step = revealedExerciseHints[idx] || 0;
                     return (
-                      <div key={idx} className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-2.5">
+                      <div
+                        key={idx}
+                        data-printable-card="true"
+                        className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-2.5 avoid-page-break"
+                      >
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-xs font-extrabold text-blue-900">
                             تدريب {idx + 1} (مستوى {ex.difficulty})
@@ -1321,7 +1343,11 @@ export const ResearchNotebookAssistantView: React.FC<ResearchNotebookAssistantVi
                     const chosen = selectedQuizAnswers[qIdx];
                     const isAnswered = typeof chosen === 'number';
                     return (
-                      <div key={qIdx} className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3">
+                      <div
+                        key={qIdx}
+                        data-printable-card="true"
+                        className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3 avoid-page-break"
+                      >
                         <div className="text-[11px] font-bold text-slate-600">
                           ناتج التعلم: {q.learningOutcome}
                         </div>
@@ -1408,7 +1434,7 @@ export const ResearchNotebookAssistantView: React.FC<ResearchNotebookAssistantVi
               <div className="space-y-4">
                 <div className="flex items-center justify-between text-xs font-bold text-slate-700">
                   <span>
-                    {currentCard.subjectNameAr} — {currentCard.topic}
+                    {currentCard.subjectNameAr} — <MixedTextRenderer text={currentCard.topic} inline />
                   </span>
                   <span className="font-mono tabular-nums">
                     {activeCardIndex + 1} / {filteredFlashcards.length}
@@ -1419,6 +1445,7 @@ export const ResearchNotebookAssistantView: React.FC<ResearchNotebookAssistantVi
                 <div
                   role="button"
                   tabIndex={0}
+                  data-printable-card="true"
                   onClick={() => setIsCardFlipped((prev) => !prev)}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
@@ -1426,7 +1453,7 @@ export const ResearchNotebookAssistantView: React.FC<ResearchNotebookAssistantVi
                       setIsCardFlipped((prev) => !prev);
                     }
                   }}
-                  className={`min-h-[260px] rounded-2xl border-2 p-6 flex flex-col justify-between transition-colors cursor-pointer select-none ${
+                  className={`min-h-[260px] rounded-2xl border-2 p-6 flex flex-col justify-between transition-colors cursor-pointer select-none avoid-page-break ${
                     isCardFlipped
                       ? 'bg-emerald-950 border-emerald-700 text-white'
                       : 'bg-slate-900 border-slate-700 text-white'
