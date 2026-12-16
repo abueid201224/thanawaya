@@ -7,12 +7,17 @@ import {
   Play,
   ArrowRight,
   Target,
-  Zap
+  Zap,
+  BookmarkPlus
 } from 'lucide-react';
-import { CurriculumUnit, MonthlyExam, PracticeQuestion } from '../types';
+import { CurriculumUnit, MistakeErrorType, MonthlyExam, PracticeQuestion } from '../types';
 import { MixedTextRenderer } from './MathRenderer';
 import { getReviewedQuestionsForStudent } from '../services/contentGate';
 import { studyPersistenceService } from '../services/studyPersistenceService';
+import {
+  ORDERED_ERROR_TAXONOMY,
+  inferMistakeErrorType
+} from '../services/errorTaxonomyService';
 import { SmartMistakeExamPanel } from './SmartMistakeExamPanel';
 import { CalculusSpeedDrillPanel } from './CalculusSpeedDrillPanel';
 
@@ -41,6 +46,8 @@ export const MonthlyExamsView: React.FC<MonthlyExamsViewProps> = ({
   const [secondsRemaining, setSecondsRemaining] = useState<number>(0);
   const [timerLiveMsg, setTimerLiveMsg] = useState<string>('');
   const [persistNotice, setPersistNotice] = useState<string>('');
+  const [mistakeTypeByQ, setMistakeTypeByQ] = useState<Record<string, MistakeErrorType>>({});
+  const [savedMistakeIds, setSavedMistakeIds] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     setViewMode(initialMode);
@@ -56,6 +63,8 @@ export const MonthlyExamsView: React.FC<MonthlyExamsViewProps> = ({
     setConfirmDialogOpen(false);
     setScoreResult(null);
     setPersistNotice('');
+    setMistakeTypeByQ({});
+    setSavedMistakeIds({});
     setSecondsRemaining(exam.durationMinutes * 60);
     setTimerLiveMsg('');
   };
@@ -92,7 +101,37 @@ export const MonthlyExamsView: React.FC<MonthlyExamsViewProps> = ({
     setExamSubmitted(true);
     setConfirmDialogOpen(false);
     setPersistNotice(allSaved ? 'تم الحفظ' : 'تعذر التحقق من حفظ بعض المحاولات محلياً');
+    const inferredDefaults: Record<string, MistakeErrorType> = {};
+    activeReviewedQuestions.forEach((q) => {
+      const chosen = answers[q.id] || '';
+      if (chosen !== q.correctKey) {
+        inferredDefaults[q.id] = inferMistakeErrorType({
+          question: q,
+          selectedKey: chosen || 'غير مجاب'
+        });
+      }
+    });
+    setMistakeTypeByQ(inferredDefaults);
     onCompleteExam(activeExam.id, scoreAwarded);
+  };
+
+  const handleSaveExamMistake = (q: PracticeQuestion) => {
+    if (!activeExam) return;
+    const chosen = answers[q.id] || 'غير مجاب';
+    const errorType =
+      mistakeTypeByQ[q.id] || inferMistakeErrorType({ question: q, selectedKey: chosen });
+    const res = studyPersistenceService.captureMistake({
+      question: q,
+      unitId: activeExam.id,
+      subjectCode: activeExam.subjectCode,
+      subjectNameAr: activeExam.monthName,
+      selectedKey: chosen,
+      errorType,
+      studentNote: `أُضيف من مراجعة ${activeExam.title}`
+    });
+    if (res.ok) {
+      setSavedMistakeIds((prev) => ({ ...prev, [q.id]: true }));
+    }
   };
 
   useEffect(() => {
@@ -129,35 +168,35 @@ export const MonthlyExamsView: React.FC<MonthlyExamsViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Top Banner */}
-      <div className="rounded-3xl bg-gradient-to-r from-purple-950/70 via-slate-900 to-blue-950/60 border border-purple-800/40 p-6 lg:p-7 shadow-2xl">
+      <div className="rounded-3xl bg-slate-900 border border-slate-700 p-6 lg:p-7 shadow-xl">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
-            <div className="text-xs font-semibold text-purple-300 flex items-center gap-2">
-              <FileCheck2 className="w-4 h-4 text-purple-400" />
+            <div className="text-xs font-semibold text-purple-200 flex items-center gap-2">
+              <FileCheck2 className="w-4 h-4 text-purple-300" />
               <span>الاختبارات التقييمية والذكية</span>
             </div>
             <h2 className="text-2xl lg:text-3xl font-bold text-white tracking-tight">
               اختبارات شهرية واختبارات ذكية مبنية على أخطائك
             </h2>
-            <p className="text-slate-300 text-sm leading-relaxed">
+            <p className="text-slate-200 text-sm leading-relaxed">
               في وضع الاختبار لا تظهر أي تلميحات أو تصحيح فوري أثناء الحل؛ تُعرض النتيجة والحلول بعد تسليم الورقة فقط.
             </p>
           </div>
 
-          <div className="bg-slate-900/90 border border-slate-700/70 rounded-2xl p-4 min-w-[260px] text-xs space-y-2 tabular-nums">
-            <div className="flex justify-between text-slate-300">
+          <div className="bg-slate-950 border border-slate-700 rounded-2xl p-4 min-w-[260px] text-xs space-y-2 tabular-nums">
+            <div className="flex justify-between text-slate-200">
               <span>الاختبارات الشهرية:</span>
               <span className="font-bold text-white font-mono">{exams.length}</span>
             </div>
-            <div className="flex justify-between text-slate-300">
+            <div className="flex justify-between text-slate-200">
               <span>المعتمدة بأسئلة مراجَعة:</span>
-              <span className="font-bold text-emerald-400 font-mono">
+              <span className="font-bold text-emerald-300 font-mono">
                 {exams.filter((e) => getReviewedQuestionsForStudent(e.questions).length > 0).length}
               </span>
             </div>
-            <div className="flex justify-between text-slate-300">
+            <div className="flex justify-between text-slate-200">
               <span>الاختبارات المكتملة:</span>
-              <span className="font-bold text-blue-400 font-mono">
+              <span className="font-bold text-blue-300 font-mono">
                 {exams.filter((e) => e.isCompleted).length}
               </span>
             </div>
@@ -230,37 +269,38 @@ export const MonthlyExamsView: React.FC<MonthlyExamsViewProps> = ({
             return (
               <div
                 key={exam.id}
-                className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5 space-y-4 hover:border-slate-700 transition-all flex flex-col justify-between shadow-lg"
+                data-printable-card="true"
+                className="rounded-2xl border border-slate-700 bg-slate-900 p-5 space-y-4 hover:border-slate-500 transition-all flex flex-col justify-between shadow-lg avoid-page-break"
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-purple-300 font-bold">{exam.monthName}</span>
-                    <span className="text-slate-400 font-mono tabular-nums">
+                    <span className="text-purple-200 font-bold">{exam.monthName}</span>
+                    <span className="text-slate-300 font-mono tabular-nums">
                       {exam.durationMinutes} دقيقة
                     </span>
                   </div>
 
                   <h4 className="text-base font-bold text-white leading-snug">{exam.title}</h4>
-                  <p className="text-xs text-slate-300 leading-relaxed">
+                  <p className="text-xs text-slate-200 leading-relaxed">
                     {isAvailable
                       ? `يحتوي على ${reviewedCount} أسئلة مراجَعة ومعتمدة.`
                       : 'هذا الاختبار قيد المراجعة الفنية حالياً ولا يظهر للطلاب قبل اعتماده.'}
                   </p>
 
                   <div className="flex items-center justify-between pt-1 text-xs tabular-nums">
-                    <span className="text-slate-400">الدرجة الكلية:</span>
-                    <span className="font-bold text-amber-400 font-mono">{exam.totalMarks} درجة</span>
+                    <span className="text-slate-300">الدرجة الكلية:</span>
+                    <span className="font-bold text-amber-300 font-mono">{exam.totalMarks} درجة</span>
                   </div>
                 </div>
 
-                <div className="pt-3 border-t border-slate-800 flex items-center justify-between">
+                <div className="pt-3 border-t border-slate-700/80 flex items-center justify-between">
                   {exam.isCompleted ? (
-                    <div className="flex items-center gap-1.5 text-xs text-emerald-400 font-bold tabular-nums">
+                    <div className="flex items-center gap-1.5 text-xs text-emerald-300 font-bold tabular-nums">
                       <CheckCircle2 className="w-4 h-4" />
                       <span>تم التسليم ({exam.scoreAwarded ?? 0}/{exam.totalMarks})</span>
                     </div>
                   ) : (
-                    <span className="text-xs text-slate-400">
+                    <span className="text-xs text-slate-300">
                       {isAvailable ? 'جاهز للتأدية' : 'قيد المراجعة'}
                     </span>
                   )}
@@ -269,7 +309,7 @@ export const MonthlyExamsView: React.FC<MonthlyExamsViewProps> = ({
                     type="button"
                     disabled={!isAvailable}
                     onClick={() => handleStartExam(exam)}
-                    className="min-h-[40px] bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                    className="min-h-[40px] bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
                   >
                     <Play className="w-3.5 h-3.5" />
                     <span>{exam.isCompleted ? 'إعادة الاختبار' : 'بدء الامتحان'}</span>
@@ -281,14 +321,14 @@ export const MonthlyExamsView: React.FC<MonthlyExamsViewProps> = ({
         </div>
       ) : (
         /* Active Monthly Exam Interface */
-        <div className="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 lg:p-8 space-y-6 shadow-2xl">
+        <div className="bg-slate-900 border border-slate-700 rounded-3xl p-6 lg:p-8 space-y-6 shadow-2xl">
           {/* Header */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-800">
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-700">
             <div>
               <button
                 type="button"
                 onClick={() => setActiveExam(null)}
-                className="min-h-[40px] text-xs text-blue-400 hover:underline flex items-center gap-1 mb-1 cursor-pointer"
+                className="min-h-[40px] text-xs text-blue-300 hover:underline flex items-center gap-1 mb-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 rounded-lg px-1"
               >
                 <ArrowRight className="w-3.5 h-3.5" />
                 <span>العودة لقائمة الامتحانات الشهرية</span>
@@ -297,11 +337,11 @@ export const MonthlyExamsView: React.FC<MonthlyExamsViewProps> = ({
             </div>
 
             <div className="flex items-center gap-3 font-mono tabular-nums">
-              <div className="flex items-center gap-1.5 bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-amber-300 text-sm font-bold">
-                <Clock className="w-4 h-4" />
+              <div className="flex items-center gap-1.5 bg-slate-950 border border-slate-600 rounded-xl px-3.5 py-2 text-amber-200 text-sm font-bold">
+                <Clock className="w-4 h-4 text-amber-300" />
                 <span>{formatTimer(secondsRemaining)}</span>
               </div>
-              <div className="text-sm font-bold text-slate-300">{activeExam.totalMarks} درجة</div>
+              <div className="text-sm font-bold text-slate-200">{activeExam.totalMarks} درجة</div>
             </div>
           </div>
 
@@ -311,9 +351,13 @@ export const MonthlyExamsView: React.FC<MonthlyExamsViewProps> = ({
               const selectedOpt = answers[q.id];
 
               return (
-                <div key={q.id} className="p-5 rounded-2xl bg-slate-950 border border-slate-800 space-y-3">
-                  <div className="flex items-center justify-between text-xs text-slate-400">
-                    <span className="font-bold text-blue-400">سؤال {idx + 1}</span>
+                <div
+                  key={q.id}
+                  data-printable-card="true"
+                  className="p-5 rounded-2xl bg-slate-950 border border-slate-700 space-y-3 avoid-page-break"
+                >
+                  <div className="flex items-center justify-between text-xs text-slate-300">
+                    <span className="font-bold text-blue-300">سؤال {idx + 1}</span>
                     <span>{q.targetedLearningOutcome}</span>
                   </div>
 
@@ -367,9 +411,51 @@ export const MonthlyExamsView: React.FC<MonthlyExamsViewProps> = ({
                   </div>
 
                   {examSubmitted && (
-                    <div className="p-3 bg-blue-950/20 border border-blue-800/30 rounded-xl text-xs text-blue-200 space-y-1">
-                      <div className="font-bold text-blue-300">خطوات الحل:</div>
-                      <MixedTextRenderer text={q.explanation} />
+                    <div className="space-y-2.5">
+                      <div className="p-3 bg-blue-950/20 border border-blue-800/30 rounded-xl text-xs text-blue-200 space-y-1">
+                        <div className="font-bold text-blue-300">خطوات الحل:</div>
+                        <MixedTextRenderer text={q.explanation} />
+                      </div>
+
+                      {selectedOpt !== q.correctKey && (
+                        <div className="p-3 bg-slate-900 border border-slate-700 rounded-xl flex flex-wrap items-center justify-between gap-2.5 text-xs">
+                          <div className="flex flex-wrap items-center gap-2 flex-1 min-w-[220px]">
+                            <span className="font-bold text-amber-200">تصنيف الخطأ:</span>
+                            <select
+                              aria-label={`تصنيف خطأ السؤال ${idx + 1}`}
+                              value={mistakeTypeByQ[q.id] || 'FORMULA_SELECTION'}
+                              onChange={(e) =>
+                                setMistakeTypeByQ((prev) => ({
+                                  ...prev,
+                                  [q.id]: e.target.value as MistakeErrorType
+                                }))
+                              }
+                              className="min-h-[38px] bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white"
+                            >
+                              {ORDERED_ERROR_TAXONOMY.map((def) => (
+                                <option key={def.id} value={def.id}>
+                                  {def.labelAr}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                          {savedMistakeIds[q.id] ? (
+                            <span className="inline-flex items-center gap-1.5 text-emerald-300 font-bold px-3 py-1.5 rounded-lg bg-emerald-950/50 border border-emerald-600/50">
+                              <CheckCircle2 className="w-4 h-4" />
+                              <span>تم الحفظ في دفتر الأخطاء</span>
+                            </span>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => handleSaveExamMistake(q)}
+                              className="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                            >
+                              <BookmarkPlus className="w-3.5 h-3.5" />
+                              <span>حفظ في دفتر الأخطاء</span>
+                            </button>
+                          )}
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>

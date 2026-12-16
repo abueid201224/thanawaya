@@ -19,13 +19,18 @@ import {
   Trash2,
   Lightbulb
 } from 'lucide-react';
-import { MathRenderer, MixedTextRenderer } from './MathRenderer';
+import { MathRenderer, MixedTextRenderer, cleanLatexForCopy } from './MathRenderer';
 import { ConceptBookletPdfViewer } from './ConceptBookletPdfViewer';
 import { BookletPrintModal } from './BookletPrintModal';
 import { BookletStandardPrintDocument, PrintSettings } from './BookletStandardPrintDocument';
 import { INITIAL_BOOKLET_ANNOTATIONS } from '../data/conceptBookletPages';
 import { HighlightAnnotation, StickyNoteAnnotation } from '../types/bookletAnnotations';
 import { documentExportService } from '../services/documentExportService';
+import {
+  CONCEPTS_BANK,
+  findConceptCardById,
+  type ConceptEntry
+} from '../data/conceptBookletBank';
 import {
   CONCEPT_NOTE_CATEGORY_LABELS,
   ConceptCardNote,
@@ -35,176 +40,20 @@ import {
   conceptBookletNotesService
 } from '../services/conceptBookletNotesService';
 
-export interface ConceptEntry {
-  id: string;
-  subjectCode: 'CALCULUS' | 'ALGEBRA' | 'SOLID_GEO' | 'STATICS' | 'DYNAMICS';
-  subjectNameAr: string;
-  chapter: string;
-  title: string;
-  latexFormula: string;
-  explanation: string;
-  examFrequency: string;
-  examTip: string;
-  isComplexFormula?: boolean;
-}
+export { CONCEPTS_BANK, type ConceptEntry };
 
 type CardInspectorTab = 'explanation' | 'tips' | 'notes';
 type QuickFilterMode = 'all' | 'bookmarked' | 'with_notes' | 'needs_review';
 
-const CONCEPTS_BANK: ConceptEntry[] = [
-  // CALCULUS
-  {
-    id: 'conc_calc_1',
-    subjectCode: 'CALCULUS',
-    subjectNameAr: 'التفاضل والتكامل',
-    chapter: 'اشتقاق الدوال المثلثية والمشتقات العليا',
-    title: 'مشتقات الدوال المثلثية والقواطع',
-    latexFormula:
-      '\\frac{d}{dx}(\\tan u) = \\sec^2 u \\cdot \\frac{du}{dx}, \\quad \\frac{d}{dx}(\\sec u) = \\sec u \\tan u \\cdot \\frac{du}{dx}',
-    explanation:
-      'تذكر دائماً ضرب الناتج في مشتقة الزاوية du/dx. وإذا كانت الدالة تبدأ بحرف التاء (جتا، ظتا، قتا) فإن مشتقتها سالبة.',
-    examFrequency: 'أساسي في السؤال 1 أو 2 بكل الامتحانات',
-    examTip:
-      'في حالة المشتقات العليا للظا أو القا، استخدم المتطابقة: $\\sec^2 u = 1 + \\tan^2 u$ لتبسيط الناتج.',
-    isComplexFormula: true
-  },
-  {
-    id: 'conc_calc_2',
-    subjectCode: 'CALCULUS',
-    subjectNameAr: 'التفاضل والتكامل',
-    chapter: 'تطبيقات القيم العظمى والصغرى',
-    title: 'تحديد فترات التزايد والتناقص والنقاط الحرجة',
-    latexFormula:
-      "f'(x) = 0 \\quad \\text{أو} \\quad f'(x) \\text{ غير معرفة بشرط } x \\in \\text{مجال } f",
-    explanation:
-      'النقطة الحرجة تتطلب أولاً أن تنتمي إلى مجال الدالة الأصلي. فحص الإشارة على خط أعداد المشتقة الأولى يحدد العظمى والصغرى.',
-    examFrequency: 'مسألة مقالية مؤكدة (3 درجات)',
-    examTip:
-      'فخ امتحاني: لا تنسَ فحص أطراف الفترة المغلقة $[a, b]$ عند طلب القيم القصوى المطلقة.'
-  },
-  {
-    id: 'conc_calc_3',
-    subjectCode: 'CALCULUS',
-    subjectNameAr: 'التفاضل والتكامل',
-    chapter: 'التكامل المحدد والمساحات والحجوم',
-    title: 'حجم الجسم الدوراني حول محور السينات والصادات',
-    latexFormula:
-      'V_x = \\pi \\int_{a}^{b} [y_1^2 - y_2^2] \\, dx, \\qquad V_y = \\pi \\int_{c}^{d} [x_1^2 - x_2^2] \\, dy',
-    explanation:
-      'الحجم الدوراني يتطلب ضرب التكامل في الثابت $\\pi$. تأكد من تربيع كل دالة على حدة وليس تربيع الفرق بينهما.',
-    examFrequency: 'امتحانات 2021، 2022، 2024 دور أول',
-    examTip:
-      'خطأ شائع: نسيان معامل $\\pi$ في بداية القانون يضيع درجة السؤال في نموذج الإجابة.',
-    isComplexFormula: true
-  },
-  // STATICS
-  {
-    id: 'conc_stat_1',
-    subjectCode: 'STATICS',
-    subjectNameAr: 'الاستاتيكا',
-    chapter: 'الاحتكاك والاتزان على مستوى مائل',
-    title: 'قوة الاحتكاك النهائي وشروط وشك الانزلاق',
-    latexFormula:
-      'F_s = \\mu_s R, \\quad \\lambda = \\text{زاوية الاحتكاك}, \\quad \\mu_s = \\tan \\lambda',
-    explanation:
-      'إذا كان الجسم متزناً على وشك الانزلاق تحت تأثير وزنه فقط على مستوى مائل فإن زاوية ميل المستوى $\\theta = \\lambda$.',
-    examFrequency: 'تكرر في جميع امتحانات الثانوية العامة دون استثناء',
-    examTip:
-      'قوة الاحتكاك $F$ تكون دائماً في عكس اتجاه الحركة المحتملة أو وشك الحركة.'
-  },
-  {
-    id: 'conc_stat_2',
-    subjectCode: 'STATICS',
-    subjectNameAr: 'الاستاتيكا',
-    chapter: 'العزوم في المستوى والفراغ',
-    title: 'عزم قوة حول نقطة باستخدام الضرب الاتجاهي',
-    latexFormula:
-      '\\vec{M}_O = \\vec{r} \\times \\vec{F} = \\begin{vmatrix} \\hat{i} & \\hat{j} & \\hat{k} \\\\ x & y & z \\\\ F_x & F_y & F_z \\end{vmatrix}',
-    explanation:
-      'متجه الموضع $\\vec{r}$ يبدأ من النقطة المراد أخذ العزم حولها إلى أي نقطة تقع على خط عمل القوة (نقطة التأثير - نقطة العزم).',
-    examFrequency: 'امتحانات 2022، 2023، 2025 تجريبي',
-    examTip:
-      'طول العمود الساقط من النقطة على خط عمل القوة = $|\\vec{M}_O| / |\\vec{F}|$.',
-    isComplexFormula: true
-  },
-  {
-    id: 'conc_stat_3',
-    subjectCode: 'STATICS',
-    subjectNameAr: 'الاستاتيكا',
-    chapter: 'مركز الثقل وطريقة الكتل السالبة',
-    title: 'إحداثيات مركز الثقل لمجموعة كتل نقطية وصفائح',
-    latexFormula:
-      'X_{G} = \\frac{\\sum m_i x_i}{\\sum m_i}, \\qquad Y_{G} = \\frac{\\sum m_i y_i}{\\sum m_i}',
-    explanation:
-      'عند اقتطاع جزء من صفيحة منتظمة (مثل قرص أو مربع)، تعامل مساحة الجزء المقتطع ككتلة سالبة في المعادلة.',
-    examFrequency: 'مسألة ثابتة في نهاية ورقة الاستاتيكا',
-    examTip:
-      'اختر نقطة الأصل (0, 0) عند أحد رؤوس الصفيحة لتسهيل حساب الإحداثيات الموجبة.',
-    isComplexFormula: true
-  },
-  // DYNAMICS
-  {
-    id: 'conc_dyn_1',
-    subjectCode: 'DYNAMICS',
-    subjectNameAr: 'الديناميكا',
-    chapter: 'تفاضل وتكامل الدوال المتجهة',
-    title: 'العجلة كدالة في الموضع أو الزمن',
-    latexFormula:
-      'a = \\frac{dv}{dt}, \\qquad a = v \\frac{dv}{dx} \\quad (\\text{عندما تكون السرعة دالة في } x)',
-    explanation:
-      'عندما تعطى السرعة $v$ كدالة في المسافة $x$، يجب استخدام الصورة $a = v \\frac{dv}{dx}$ وليس التفاضل بالنسبة للزمن مباشرة.',
-    examFrequency: 'امتحانات 2021 دور أول، 2023 دور ثان، 2024 دور أول',
-    examTip:
-      'التكامل المماثل: $\\int_{x_0}^{x} a \\, dx = \\int_{v_0}^{v} v \\, dv = \\frac{1}{2}(v^2 - v_0^2)$.',
-    isComplexFormula: true
-  },
-  {
-    id: 'conc_dyn_2',
-    subjectCode: 'DYNAMICS',
-    subjectNameAr: 'الديناميكا',
-    chapter: 'قوانين نيوتن وحركة المصاعد والبكرات',
-    title: 'الوزن الظاهري وضغط الجسم على أرضية المصعد',
-    latexFormula:
-      'N = m(g + a) \\quad (\\text{صاعد بعجلة }), \\qquad N = m(g - a) \\quad (\\text{هابط بعجلة })',
-    explanation:
-      'إذا كان الوزن الظاهري $N > mg$ فالحركة صاعدة بتسارع أو هابطة بتقصير. انتبه إلى ضبط وحدات الكتلة (كجم) والعجلة ($m/s^2$).',
-    examFrequency: 'تكرر بنسبة 100% في جميع دورات الامتحانات',
-    examTip:
-      'إذا كان المطلوب قراءة الميزان بالثقل كيلوجرام (ث.كجم): اقسم الناتج بالنيوتن على 9.8.'
-  },
-  // ALGEBRA & SOLID GEOMETRY
-  {
-    id: 'conc_alg_1',
-    subjectCode: 'ALGEBRA',
-    subjectNameAr: 'الجبر والهندسة الفراغية',
-    chapter: 'الأعداد المركبة والجذور التكعيبية للواحد',
-    title: 'خواص الجذور التكعيبية للواحد الصحيح (أوميجا)',
-    latexFormula:
-      '1 + \\omega + \\omega^2 = 0, \\quad \\omega^3 = 1, \\quad \\omega - \\omega^2 = \\pm \\sqrt{3}i',
-    explanation:
-      'أي مجموع لحدين يساوي سالب الحد الثالث: $1 + \\omega = -\\omega^2$. واستخدم $\\omega^4 = \\omega$ و $\\omega^5 = \\omega^2$.',
-    examFrequency: 'امتحانات 2021، 2023، 2024 دور أول',
-    examTip:
-      'في الكسور المتماثلة، اضرب الحد المطلق في البسط في $\\omega^3$ لأخذ عامل مشترك والاختصار السريع.'
-  },
-  {
-    id: 'conc_geo_1',
-    subjectCode: 'SOLID_GEO',
-    subjectNameAr: 'الجبر والهندسة الفراغية',
-    chapter: 'معادلة الخط المستقيم والمستوى في الفراغ',
-    title: 'معادلة المستوى والبعد العمودي لنقطة عن مستوى',
-    latexFormula:
-      '\\vec{n} \\cdot \\vec{r} = \\vec{n} \\cdot \\vec{A} = d, \\qquad D = \\frac{|a x_1 + b y_1 + c z_1 + d|}{\\sqrt{a^2 + b^2 + c^2}}',
-    explanation:
-      '$\\vec{n} = (a, b, c)$ هو متجه الاتجاه العمودي على المستوى. البعد $D$ يعطي دائماً قيمة موجبة بفضل القيمة المطلقة.',
-    examFrequency: 'مسألة مقالية أو بابل شيت مؤكدة في كل نموذج',
-    examTip:
-      'لإيجاد قياس الزاوية بين مستقيم ومستوى: استخدم قانون الجيب $\\sin\\theta = \\frac{|\\vec{d} \\cdot \\vec{n}|}{|\\vec{d}| |\\vec{n}|}$.',
-    isComplexFormula: true
-  }
-];
+interface OfficialConceptBookletViewProps {
+  initialFocusedConceptId?: string | null;
+  onConsumeFocusedConcept?: () => void;
+}
 
-export const OfficialConceptBookletView: React.FC = () => {
+export const OfficialConceptBookletView: React.FC<OfficialConceptBookletViewProps> = ({
+  initialFocusedConceptId = null,
+  onConsumeFocusedConcept
+}) => {
   const [displayMode, setDisplayMode] = useState<'cards' | 'pdf_overlay'>('cards');
   const [selectedSubject, setSelectedSubject] = useState<string>('ALL');
   const [quickFilter, setQuickFilter] = useState<QuickFilterMode>('all');
@@ -216,6 +65,7 @@ export const OfficialConceptBookletView: React.FC = () => {
   const [revealedCardIds, setRevealedCardIds] = useState<Record<string, boolean>>({});
   const [cardActiveTab, setCardActiveTab] = useState<Record<string, CardInspectorTab>>({});
   const [spotlightConceptId, setSpotlightConceptId] = useState<string | null>(null);
+  const [linkedConceptHighlightId, setLinkedConceptHighlightId] = useState<string | null>(null);
 
   // Persistent personal notes & card bookmarks/mastery
   const [allNotes, setAllNotes] = useState<ConceptCardNote[]>(() =>
@@ -283,6 +133,31 @@ export const OfficialConceptBookletView: React.FC = () => {
     };
   }, [displayMode]);
 
+  React.useEffect(() => {
+    if (!initialFocusedConceptId) return;
+    const found = findConceptCardById(initialFocusedConceptId);
+    if (!found) {
+      onConsumeFocusedConcept?.();
+      return;
+    }
+
+    setDisplayMode('cards');
+    setSelectedSubject('ALL');
+    setQuickFilter('all');
+    setSearchQuery('');
+    setLinkedConceptHighlightId(found.id);
+    setRevealedCardIds((prev) => ({ ...prev, [found.id]: true }));
+    setCardActiveTab((prev) => ({ ...prev, [found.id]: 'tips' }));
+
+    const timer = window.setTimeout(() => {
+      const targetEl = document.querySelector(`[data-concept-id="${found.id}"]`);
+      targetEl?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      onConsumeFocusedConcept?.();
+    }, 120);
+
+    return () => window.clearTimeout(timer);
+  }, [initialFocusedConceptId, onConsumeFocusedConcept]);
+
   const handleOpenPrintModal = (targetScope: PrintSettings['scope'] = 'all', pageNum: number = 4) => {
     setActivePageForPrint(pageNum);
     setPrintSettings((prev) => ({
@@ -328,7 +203,7 @@ export const OfficialConceptBookletView: React.FC = () => {
   };
 
   const handleCopyFormula = (id: string, formula: string) => {
-    navigator.clipboard.writeText(formula);
+    navigator.clipboard.writeText(cleanLatexForCopy(formula));
     setCopiedId(id);
     setTimeout(() => setCopiedId(null), 2500);
   };
@@ -480,17 +355,17 @@ export const OfficialConceptBookletView: React.FC = () => {
     <div className="space-y-6">
       <div className="no-print space-y-6">
         {/* Top Banner */}
-        <div className="rounded-3xl bg-gradient-to-r from-emerald-950/70 via-slate-900 to-blue-950/70 border border-emerald-800/40 p-6 lg:p-7 shadow-2xl">
+        <div className="rounded-3xl bg-slate-900 border border-slate-700 p-6 lg:p-7 shadow-xl">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div className="space-y-2 max-w-2xl">
-              <div className="text-xs font-semibold text-emerald-300 flex items-center gap-2">
-                <BookOpen className="w-4 h-4 text-emerald-400" />
+              <div className="text-xs font-semibold text-emerald-200 flex items-center gap-2">
+                <BookOpen className="w-4 h-4 text-emerald-300" />
                 <span>كتيب المفاهيم الرسمي التفاعلي لوزارة التربية والتعليم</span>
               </div>
               <h2 className="text-2xl lg:text-3xl font-bold text-white tracking-tight">
                 القوانين والمتطابقات الرسمية والبطاقات التفاعلية
               </h2>
-              <p className="text-slate-300 text-sm leading-relaxed">
+              <p className="text-slate-200 text-sm leading-relaxed">
                 مرجع شامل مصنف حسب فروع الرياضيات الأربعة مع وضع اختبار الحفظ الذاتي وتدوين ملاحظاتك الشخصية مباشرة على كل بطاقة قانون.
               </p>
             </div>
@@ -746,7 +621,7 @@ export const OfficialConceptBookletView: React.FC = () => {
                   </div>
 
                   {bookmarkedConcepts.length === 0 ? (
-                    <p className="text-slate-400">
+                    <p className="text-slate-300">
                       اضغط على زر «حفظ سريع» في أي بطاقة معادلة معقدة للوصول الفوري إليها من هذا الشريط في أي وقت.
                     </p>
                   ) : (
@@ -760,17 +635,17 @@ export const OfficialConceptBookletView: React.FC = () => {
                             onClick={() =>
                               setSpotlightConceptId((prev) => (prev === bc.id ? null : bc.id))
                             }
-                            className={`min-h-[40px] px-3.5 py-2 rounded-xl border text-right font-bold cursor-pointer transition-colors flex items-center gap-2 ${
+                            className={`min-h-[40px] px-3.5 py-2 rounded-xl border text-right font-bold cursor-pointer transition-colors flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
                               isSpotlit
-                                ? 'bg-amber-500 text-slate-950 border-amber-400'
-                                : 'bg-slate-950 border-slate-800 text-slate-200 hover:border-amber-500/50'
+                                ? 'bg-amber-400 text-slate-950 border-amber-300'
+                                : 'bg-slate-950 border-slate-700 text-slate-100 hover:border-amber-400'
                             }`}
                           >
                             <Bookmark className="w-3.5 h-3.5 shrink-0" />
                             <span>{bc.title}</span>
                             <span
                               className={`text-[11px] font-medium ${
-                                isSpotlit ? 'text-slate-900' : 'text-slate-400'
+                                isSpotlit ? 'text-slate-900' : 'text-slate-300'
                               }`}
                             >
                               · {bc.subjectNameAr}
@@ -842,11 +717,11 @@ export const OfficialConceptBookletView: React.FC = () => {
 
             {/* Interactive Concepts Grid Cards */}
             {filteredConcepts.length === 0 ? (
-              <div className="p-10 rounded-2xl bg-slate-900 border border-slate-800 text-center space-y-2 text-slate-300">
+              <div className="p-10 rounded-2xl bg-slate-900 border border-slate-700 text-center space-y-2 text-slate-200">
                 <div className="font-bold text-base text-white">
                   لا توجد بطاقات مطابقة للتصفية الحالية
                 </div>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-slate-300">
                   جرّب مسح نص البحث أو العودة إلى «عرض الكل».
                 </p>
               </div>
@@ -861,23 +736,41 @@ export const OfficialConceptBookletView: React.FC = () => {
                   const isFormulaHidden =
                     globalRecallMode ? !revealedCardIds[item.id] : revealedCardIds[item.id] === false;
 
+                  const isLinkedHighlight = linkedConceptHighlightId === item.id;
+
                   return (
                     <div
                       key={item.id}
-                      className={`p-5 rounded-2xl bg-slate-900 border transition-all space-y-4 shadow-xl flex flex-col justify-between ${
-                        mastery === 'mastered'
-                          ? 'border-emerald-700/60'
+                      data-concept-id={item.id}
+                      data-printable-card="true"
+                      className={`p-5 rounded-2xl bg-slate-900 border transition-all space-y-4 shadow-xl flex flex-col justify-between avoid-page-break ${
+                        isLinkedHighlight
+                          ? 'border-blue-400 ring-2 ring-blue-400/50'
+                          : mastery === 'mastered'
+                          ? 'border-emerald-500/80'
                           : mastery === 'needs_review'
-                          ? 'border-amber-600/60'
-                          : 'border-slate-800 hover:border-slate-700'
+                          ? 'border-amber-400/80'
+                          : 'border-slate-700 hover:border-slate-500'
                       }`}
                     >
+                      {isLinkedHighlight && (
+                        <div className="px-3 py-2 rounded-xl bg-blue-950/90 border border-blue-400/60 text-xs font-bold text-blue-100 flex items-center justify-between gap-2 no-print">
+                          <span>بطاقة القانون المرتبطة بالخطأ من دفتر الأخطاء</span>
+                          <button
+                            type="button"
+                            onClick={() => setLinkedConceptHighlightId(null)}
+                            className="text-blue-200 hover:text-white underline cursor-pointer"
+                          >
+                            إخفاء التمييز
+                          </button>
+                        </div>
+                      )}
                       <div className="space-y-4">
                         {/* Header row: clean unboxed metadata + action toolbar */}
                         <div className="flex items-start justify-between gap-3">
                           <div className="space-y-1 min-w-0">
-                            <div className="text-xs text-slate-400 font-medium flex flex-wrap items-center gap-1.5">
-                              <span className="text-emerald-400 font-bold">
+                            <div className="text-xs text-slate-300 font-medium flex flex-wrap items-center gap-1.5">
+                              <span className="text-emerald-300 font-bold">
                                 {item.subjectNameAr}
                               </span>
                               <span>·</span>
@@ -970,16 +863,16 @@ export const OfficialConceptBookletView: React.FC = () => {
                         )}
 
                         {/* Interactive Card Sub-Tabs */}
-                        <div className="flex flex-wrap items-center gap-1.5 p-1 bg-slate-950 border border-slate-800 rounded-xl text-xs no-print">
+                        <div className="flex flex-wrap items-center gap-1.5 p-1 bg-slate-950 border border-slate-700 rounded-xl text-xs no-print">
                           <button
                             type="button"
                             onClick={() =>
                               setCardActiveTab((prev) => ({ ...prev, [item.id]: 'explanation' }))
                             }
-                            className={`min-h-[38px] flex-1 px-3 py-1.5 rounded-lg font-bold whitespace-nowrap cursor-pointer transition-colors ${
+                            className={`min-h-[38px] flex-1 px-3 py-1.5 rounded-lg font-bold whitespace-nowrap cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
                               activeTab === 'explanation'
                                 ? 'bg-slate-800 text-white'
-                                : 'text-slate-400 hover:text-slate-200'
+                                : 'text-slate-300 hover:text-white'
                             }`}
                           >
                             الشرح والتكرار
@@ -990,13 +883,13 @@ export const OfficialConceptBookletView: React.FC = () => {
                             onClick={() =>
                               setCardActiveTab((prev) => ({ ...prev, [item.id]: 'tips' }))
                             }
-                            className={`min-h-[38px] flex-1 px-3 py-1.5 rounded-lg font-bold whitespace-nowrap cursor-pointer transition-colors flex items-center justify-center gap-1.5 ${
+                            className={`min-h-[38px] flex-1 px-3 py-1.5 rounded-lg font-bold whitespace-nowrap cursor-pointer transition-colors flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
                               activeTab === 'tips'
                                 ? 'bg-slate-800 text-white'
-                                : 'text-slate-400 hover:text-slate-200'
+                                : 'text-slate-300 hover:text-white'
                             }`}
                           >
-                            <Lightbulb className="w-3.5 h-3.5 text-amber-400" />
+                            <Lightbulb className="w-3.5 h-3.5 text-amber-300" />
                             <span>نصيحة الموجه</span>
                           </button>
 
@@ -1005,10 +898,10 @@ export const OfficialConceptBookletView: React.FC = () => {
                             onClick={() =>
                               setCardActiveTab((prev) => ({ ...prev, [item.id]: 'notes' }))
                             }
-                            className={`min-h-[38px] flex-1 px-3 py-1.5 rounded-lg font-bold whitespace-nowrap cursor-pointer transition-colors flex items-center justify-center gap-1.5 tabular-nums ${
+                            className={`min-h-[38px] flex-1 px-3 py-1.5 rounded-lg font-bold whitespace-nowrap cursor-pointer transition-colors flex items-center justify-center gap-1.5 tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
                               activeTab === 'notes'
                                 ? 'bg-emerald-700 text-white'
-                                : 'text-slate-300 hover:text-white'
+                                : 'text-slate-200 hover:text-white'
                             }`}
                           >
                             <StickyNote className="w-3.5 h-3.5" />
@@ -1019,10 +912,13 @@ export const OfficialConceptBookletView: React.FC = () => {
                         {/* Tab Panel Content */}
                         {activeTab === 'explanation' && (
                           <div className="space-y-2.5 text-xs">
-                            <p className="text-slate-200 leading-relaxed">{item.explanation}</p>
-                            <div className="text-[11px] text-slate-400 flex items-center justify-between pt-1">
+                            <MixedTextRenderer
+                              text={item.explanation}
+                              className="text-slate-100 leading-relaxed"
+                            />
+                            <div className="text-[11px] text-slate-300 flex items-center justify-between pt-1">
                               <span>الورود في الامتحانات السابقة:</span>
-                              <span className="text-amber-300 font-semibold">
+                              <span className="text-amber-200 font-semibold">
                                 {item.examFrequency}
                               </span>
                             </div>
@@ -1100,7 +996,7 @@ export const OfficialConceptBookletView: React.FC = () => {
 
                             {/* Saved Personal Notes List */}
                             {cardNotes.length === 0 ? (
-                              <p className="text-[11px] text-slate-400 text-center py-2">
+                              <p className="text-[11px] text-slate-300 text-center py-2">
                                 لا توجد ملاحظات شخصية مسجلة على هذه البطاقة بعد.
                               </p>
                             ) : (
@@ -1110,7 +1006,7 @@ export const OfficialConceptBookletView: React.FC = () => {
                                   return (
                                     <div
                                       key={note.id}
-                                      className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2"
+                                      className="p-3 rounded-xl bg-slate-950 border border-slate-700 space-y-2 avoid-page-break"
                                     >
                                       {isEditing ? (
                                         <div className="space-y-2">
@@ -1121,7 +1017,7 @@ export const OfficialConceptBookletView: React.FC = () => {
                                                 e.target.value as ConceptNoteCategory
                                               )
                                             }
-                                            className="min-h-[36px] bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-[11px] text-slate-200"
+                                            className="min-h-[36px] bg-slate-900 border border-slate-600 rounded-lg px-2.5 py-1 text-[11px] text-slate-100"
                                           >
                                             {Object.entries(CONCEPT_NOTE_CATEGORY_LABELS).map(
                                               ([k, label]) => (
@@ -1135,7 +1031,7 @@ export const OfficialConceptBookletView: React.FC = () => {
                                             rows={2}
                                             value={editNoteContent}
                                             onChange={(e) => setEditNoteContent(e.target.value)}
-                                            className="w-full bg-slate-900 border border-slate-700 rounded-xl p-2 text-xs text-white focus:outline-none focus:border-emerald-500"
+                                            className="w-full bg-slate-900 border border-slate-600 rounded-xl p-2 text-xs text-white focus:outline-none focus:border-emerald-400"
                                           />
                                           <div className="flex items-center gap-2">
                                             <button
@@ -1148,7 +1044,7 @@ export const OfficialConceptBookletView: React.FC = () => {
                                             <button
                                               type="button"
                                               onClick={() => setEditingNoteId(null)}
-                                              className="min-h-[36px] px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 font-bold cursor-pointer"
+                                              className="min-h-[36px] px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 font-bold cursor-pointer"
                                             >
                                               إلغاء
                                             </button>
@@ -1156,9 +1052,9 @@ export const OfficialConceptBookletView: React.FC = () => {
                                         </div>
                                       ) : (
                                         <>
-                                          <div className="flex items-center justify-between gap-2 text-[11px] text-slate-400">
+                                          <div className="flex items-center justify-between gap-2 text-[11px] text-slate-300">
                                             <div className="flex items-center gap-1.5">
-                                              <span className="font-bold text-amber-300">
+                                              <span className="font-bold text-amber-200">
                                                 {CONCEPT_NOTE_CATEGORY_LABELS[note.category]}
                                               </span>
                                               <span>·</span>
@@ -1176,7 +1072,7 @@ export const OfficialConceptBookletView: React.FC = () => {
                                                 }}
                                                 title="تعديل الملاحظة"
                                                 aria-label="تعديل الملاحظة"
-                                                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer"
+                                                className="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                                               >
                                                 <Pencil className="w-3.5 h-3.5" />
                                               </button>
@@ -1185,15 +1081,16 @@ export const OfficialConceptBookletView: React.FC = () => {
                                                 onClick={() => handleDeleteNote(item.id, note.id)}
                                                 title="حذف الملاحظة"
                                                 aria-label="حذف الملاحظة"
-                                                className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-slate-800 cursor-pointer"
+                                                className="p-1.5 rounded-lg text-slate-300 hover:text-rose-300 hover:bg-slate-800 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
                                               >
                                                 <Trash2 className="w-3.5 h-3.5" />
                                               </button>
                                             </div>
                                           </div>
-                                          <p className="text-slate-200 leading-relaxed whitespace-pre-wrap">
-                                            {note.content}
-                                          </p>
+                                          <MixedTextRenderer
+                                            text={note.content}
+                                            className="text-slate-100 leading-relaxed whitespace-pre-wrap"
+                                          />
                                         </>
                                       )}
                                     </div>
@@ -1206,24 +1103,25 @@ export const OfficialConceptBookletView: React.FC = () => {
                       </div>
 
                       {/* Card Footer: Mastery Confidence Controls & Personal Note Preview */}
-                      <div className="pt-3 border-t border-slate-800 space-y-2.5 text-xs no-print">
+                      <div className="pt-3 border-t border-slate-700/80 space-y-2.5 text-xs no-print">
                         {activeTab !== 'notes' && cardNotes.length > 0 && (
                           <button
                             type="button"
                             onClick={() =>
                               setCardActiveTab((prev) => ({ ...prev, [item.id]: 'notes' }))
                             }
-                            className="w-full text-right p-2.5 rounded-xl bg-amber-950/20 border border-amber-700/40 text-[11px] text-amber-200 hover:bg-amber-950/35 transition-colors flex items-center justify-between gap-2 cursor-pointer"
+                            className="w-full text-right p-2.5 rounded-xl bg-amber-950/60 border border-amber-500/50 text-[11px] text-amber-100 hover:bg-amber-950/80 transition-colors flex items-center justify-between gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
                           >
                             <span className="truncate">
-                              ملاحظتك ({cardNotes.length}): {cardNotes[0].content}
+                              ملاحظتك ({cardNotes.length}):{' '}
+                              <MixedTextRenderer text={cardNotes[0].content} inline />
                             </span>
-                            <span className="text-amber-300 font-bold shrink-0">عرض الكل</span>
+                            <span className="text-amber-200 font-bold shrink-0">عرض الكل</span>
                           </button>
                         )}
 
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="text-[11px] text-slate-400">تقييمك لهذه البطاقة:</span>
+                          <span className="text-[11px] text-slate-300">تقييمك لهذه البطاقة:</span>
                           <div className="flex items-center gap-2">
                             <button
                               type="button"

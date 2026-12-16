@@ -275,14 +275,14 @@ export const CalculusSpeedDrillPanel: React.FC<CalculusSpeedDrillPanelProps> = (
     }
   };
 
-  // Surface styling tokens aligned with host theme
+  // Surface styling tokens aligned with host theme (WCAG AA compliant)
   const cardBg = isLight
-    ? 'bg-white border-slate-200 text-slate-900'
-    : 'bg-slate-900 border-slate-800 text-white';
+    ? 'bg-white border-slate-300 text-slate-900'
+    : 'bg-slate-900 border-slate-700 text-white';
   const subSurfaceBg = isLight
-    ? 'bg-slate-50 border-slate-200 text-slate-800'
-    : 'bg-slate-950 border-slate-800 text-slate-200';
-  const mutedText = isLight ? 'text-slate-600' : 'text-slate-400';
+    ? 'bg-slate-50 border-slate-300 text-slate-900'
+    : 'bg-slate-950 border-slate-700 text-slate-100';
+  const mutedText = isLight ? 'text-slate-700' : 'text-slate-300';
 
   // =======================================================
   // ACTIVE SPEED DRILL RUNNER OR SCORECARD
@@ -319,8 +319,12 @@ export const CalculusSpeedDrillPanel: React.FC<CalculusSpeedDrillPanelProps> = (
               <div
                 className={`flex items-center gap-2 rounded-xl px-4 py-2 border text-sm font-bold ${
                   isUrgent
-                    ? 'bg-rose-600/15 border-rose-500 text-rose-500'
-                    : subSurfaceBg
+                    ? isLight
+                      ? 'bg-rose-50 border-rose-600 text-rose-800'
+                      : 'bg-rose-950 border-rose-400 text-rose-100'
+                    : isLight
+                    ? 'bg-slate-100 border-slate-300 text-slate-900'
+                    : 'bg-slate-950 border-slate-600 text-amber-200'
                 }`}
               >
                 <Clock className="w-4 h-4 shrink-0" />
@@ -344,19 +348,19 @@ export const CalculusSpeedDrillPanel: React.FC<CalculusSpeedDrillPanelProps> = (
                 submitted && answers[item.question.id] === item.question.correctKey;
 
               let btnClass = isLight
-                ? 'bg-slate-100 border-slate-300 text-slate-700'
-                : 'bg-slate-950 border-slate-800 text-slate-400';
+                ? 'bg-slate-100 border-slate-300 text-slate-800'
+                : 'bg-slate-950 border-slate-700 text-slate-200';
 
               if (submitted) {
                 btnClass = isCorrect
-                  ? 'bg-emerald-600 border-emerald-600 text-white font-bold'
-                  : 'bg-rose-600 border-rose-600 text-white font-bold';
+                  ? 'bg-emerald-600 border-emerald-500 text-white font-bold'
+                  : 'bg-rose-600 border-rose-500 text-white font-bold';
               } else if (isCurrent) {
-                btnClass = 'bg-blue-600 border-blue-600 text-white font-bold';
+                btnClass = 'bg-blue-600 border-blue-500 text-white font-bold';
               } else if (isAnswered) {
                 btnClass = isLight
                   ? 'bg-blue-50 border-blue-400 text-blue-900 font-bold'
-                  : 'bg-slate-800 border-slate-600 text-white font-bold';
+                  : 'bg-slate-800 border-slate-500 text-white font-bold';
               }
 
               return (
@@ -364,7 +368,7 @@ export const CalculusSpeedDrillPanel: React.FC<CalculusSpeedDrillPanelProps> = (
                   key={item.question.id}
                   type="button"
                   onClick={() => setCurrentIdx(idx)}
-                  className={`min-h-[40px] min-w-[40px] px-3 rounded-xl border text-xs font-mono tabular-nums cursor-pointer transition-colors ${btnClass}`}
+                  className={`min-h-[40px] min-w-[40px] px-3 rounded-xl border text-xs font-mono tabular-nums cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 ${btnClass}`}
                 >
                   {idx + 1}
                 </button>
@@ -389,7 +393,7 @@ export const CalculusSpeedDrillPanel: React.FC<CalculusSpeedDrillPanelProps> = (
                 <div className="text-2xl font-bold tabular-nums mt-0.5">
                   {evaluation.correctCount} من {evaluation.totalQuestions} ({evaluation.accuracyPercent}%)
                 </div>
-                <div className="text-xs font-bold text-emerald-500 mt-1">
+                <div className={`text-xs font-bold mt-1 ${isLight ? 'text-emerald-700' : 'text-emerald-300'}`}>
                   {evaluation.speedRatingAr}
                 </div>
               </div>
@@ -420,10 +424,10 @@ export const CalculusSpeedDrillPanel: React.FC<CalculusSpeedDrillPanelProps> = (
 
         {/* Active Rapid-Fire Question Card */}
         {currentItem && (
-          <div className={`p-5 lg:p-6 rounded-2xl border space-y-4 ${subSurfaceBg}`}>
+          <div data-printable-card="true" className={`p-5 lg:p-6 rounded-2xl border space-y-4 avoid-page-break ${subSurfaceBg}`}>
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
               <div className="font-bold flex items-center gap-2">
-                <span className="text-blue-500">سؤال {safeIdx + 1} من {questions.length}</span>
+                <span className={isLight ? 'text-blue-700' : 'text-blue-300'}>سؤال {safeIdx + 1} من {questions.length}</span>
                 <span className={mutedText}>·</span>
                 <span className={mutedText}>{currentItem.question.targetedLearningOutcome}</span>
               </div>
@@ -445,22 +449,22 @@ export const CalculusSpeedDrillPanel: React.FC<CalculusSpeedDrillPanelProps> = (
 
                 let optStyle = isLight
                   ? 'bg-white border-slate-300 text-slate-900 hover:border-blue-500'
-                  : 'bg-slate-900 border-slate-800 text-slate-200 hover:border-slate-600';
+                  : 'bg-slate-900 border-slate-700 text-slate-100 hover:border-slate-500';
 
                 if (submitted) {
                   if (isCorrect) {
                     optStyle = isLight
                       ? 'bg-emerald-50 border-emerald-600 text-emerald-950 font-bold'
-                      : 'bg-emerald-950/60 border-emerald-500 text-emerald-200 font-bold';
+                      : 'bg-emerald-950/70 border-emerald-400 text-emerald-100 font-bold';
                   } else if (isChosen && !isCorrect) {
                     optStyle = isLight
                       ? 'bg-rose-50 border-rose-600 text-rose-950 font-bold'
-                      : 'bg-rose-950/60 border-rose-500 text-rose-200 font-bold';
+                      : 'bg-rose-950/70 border-rose-400 text-rose-100 font-bold';
                   }
                 } else if (isChosen) {
                   optStyle = isLight
                     ? 'bg-blue-600 border-blue-600 text-white font-bold'
-                    : 'bg-blue-600/35 border-blue-500 text-white font-bold';
+                    : 'bg-blue-600/40 border-blue-400 text-white font-bold';
                 }
 
                 return (
@@ -469,7 +473,7 @@ export const CalculusSpeedDrillPanel: React.FC<CalculusSpeedDrillPanelProps> = (
                     type="button"
                     disabled={submitted}
                     onClick={() => handleSelectOption(currentItem.question.id, opt.key)}
-                    className={`min-h-[48px] p-3.5 rounded-xl border text-right flex items-center justify-between gap-2 cursor-pointer transition-colors ${optStyle}`}
+                    className={`min-h-[48px] p-3.5 rounded-xl border text-right flex items-center justify-between gap-2 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 ${optStyle}`}
                   >
                     <div className="flex items-center gap-2.5">
                       <span className="font-mono font-bold">

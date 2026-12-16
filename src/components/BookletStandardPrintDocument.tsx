@@ -6,6 +6,7 @@ import {
   CONCEPT_NOTE_CATEGORY_LABELS,
   ConceptCardNote
 } from '../services/conceptBookletNotesService';
+import type { ConceptEntry } from './OfficialConceptBookletView';
 
 export interface PrintSettings {
   scope: 'all' | 'current' | 'calculus' | 'statics' | 'dynamics' | 'algebra_geo' | 'appendix' | 'cards';
@@ -23,7 +24,7 @@ interface BookletStandardPrintDocumentProps {
   settings: PrintSettings;
   highlights: HighlightAnnotation[];
   stickyNotes: StickyNoteAnnotation[];
-  cardsList?: any[];
+  cardsList?: ConceptEntry[];
   cardNotes?: ConceptCardNote[];
 }
 
@@ -62,7 +63,7 @@ export const BookletStandardPrintDocument: React.FC<BookletStandardPrintDocument
     <div className="booklet-print-container">
       {/* 1. RENDER OFFICIAL BOOKLET PAGES */}
       {settings.scope !== 'cards' &&
-        targetPages.map((page, pageIdx) => {
+        targetPages.map((page) => {
           const pageHighlights = settings.includeHighlights
             ? highlights.filter((h) => h.pageNumber === page.pageNumber)
             : [];
@@ -138,14 +139,16 @@ export const BookletStandardPrintDocument: React.FC<BookletStandardPrintDocument
                     )}
 
                     {/* Description */}
-                    <p className="print-section-desc">{section.description}</p>
+                    <div className="print-section-desc">
+                      <MixedTextRenderer text={section.description} inline />
+                    </div>
 
                     {/* Bullet Points */}
                     {section.bulletPoints && section.bulletPoints.length > 0 && (
                       <ul className="print-bullet-list">
                         {section.bulletPoints.map((bp, bpIdx) => (
                           <li key={bpIdx}>
-                            <MixedTextRenderer text={bp} className="inline" />
+                            <MixedTextRenderer text={bp} inline />
                           </li>
                         ))}
                       </ul>
@@ -159,7 +162,9 @@ export const BookletStandardPrintDocument: React.FC<BookletStandardPrintDocument
                           <MathRenderer latex={section.ruleBox.formula} block={true} />
                         </div>
                         {section.ruleBox.notes && (
-                          <div className="print-rule-notes">{section.ruleBox.notes}</div>
+                          <div className="print-rule-notes">
+                            <MixedTextRenderer text={section.ruleBox.notes} inline />
+                          </div>
                         )}
                       </div>
                     )}
@@ -168,7 +173,7 @@ export const BookletStandardPrintDocument: React.FC<BookletStandardPrintDocument
                     {section.examAlert && (
                       <div className="print-exam-alert avoid-page-break">
                         <span className="alert-badge">تنبيه امتحاني:</span>
-                        <span>{section.examAlert}</span>
+                        <MixedTextRenderer text={section.examAlert} inline />
                       </div>
                     )}
                   </div>
@@ -179,13 +184,15 @@ export const BookletStandardPrintDocument: React.FC<BookletStandardPrintDocument
               {pageStickyNotes.length > 0 && (
                 <div className="print-sticky-notes-container avoid-page-break">
                   <div className="print-sticky-notes-header">
-                    <span>📌 ملاحظات واستدراكات الطالب المحفوظة (ملصقات الصفحة {page.pageNumber}):</span>
+                    <span>ملاحظات واستدراكات الطالب المحفوظة (ملصقات الصفحة {page.pageNumber}):</span>
                   </div>
                   <div className="print-sticky-notes-grid">
                     {pageStickyNotes.map((note) => (
                       <div key={note.id} className={`print-sticky-card print-note-${note.color}`}>
                         <div className="note-card-tag">{note.tag}</div>
-                        <div className="note-card-content">{note.content}</div>
+                        <div className="note-card-content">
+                          <MixedTextRenderer text={note.content} inline />
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -196,12 +203,12 @@ export const BookletStandardPrintDocument: React.FC<BookletStandardPrintDocument
               {pageHighlights.length > 0 && (
                 <div className="print-highlights-container avoid-page-break">
                   <div className="print-highlights-header">
-                    <span>🖍️ نصوص وقوانين قام الطالب بتظليلها في هذه الصفحة:</span>
+                    <span>نصوص وقوانين قام الطالب بتظليلها في هذه الصفحة:</span>
                   </div>
                   <div className="print-highlights-list">
                     {pageHighlights.map((hl) => (
                       <div key={hl.id} className={`print-hl-pill hl-${hl.color}`}>
-                        "{hl.selectedText}"
+                        &quot;<MixedTextRenderer text={hl.selectedText} inline />&quot;
                       </div>
                     ))}
                   </div>
@@ -226,7 +233,7 @@ export const BookletStandardPrintDocument: React.FC<BookletStandardPrintDocument
 
       {/* 2. RENDER FORMULA CARDS BANK (IF CARDS SCOPE SELECTED) */}
       {settings.scope === 'cards' && (
-        <div className="booklet-print-page">
+        <div className="booklet-print-page booklet-print-page-flow">
           <div className="print-header-row">
             <div className="print-header-titles">
               <div className="print-gov-title">جمهورية مصر العربية • وزارة التربية والتعليم والتعليم الفني</div>
@@ -236,7 +243,7 @@ export const BookletStandardPrintDocument: React.FC<BookletStandardPrintDocument
           </div>
 
           <div className="print-cards-grid">
-            {cardsList.map((card: any) => {
+            {cardsList.map((card) => {
               const personalNotes = settings.includeStickyNotes
                 ? cardNotes.filter((n) => n.conceptId === card.id)
                 : [];
@@ -250,18 +257,20 @@ export const BookletStandardPrintDocument: React.FC<BookletStandardPrintDocument
                   <div className="print-formula-box">
                     <MathRenderer latex={card.latexFormula} block={true} />
                   </div>
-                  <p className="card-desc">{card.explanation}</p>
+                  <div className="card-desc">
+                    <MixedTextRenderer text={card.explanation} inline />
+                  </div>
                   <div className="card-tip">
                     <strong>نصيحة الموجه: </strong>
-                    <MixedTextRenderer text={card.examTip} className="inline" />
+                    <MixedTextRenderer text={card.examTip} inline />
                   </div>
                   {personalNotes.length > 0 && (
-                    <div className="print-card-notes">
+                    <div className="print-card-notes avoid-page-break">
                       <div className="print-card-notes-title">ملاحظات الطالب الشخصية:</div>
                       {personalNotes.map((pn) => (
                         <div key={pn.id} className="print-card-note-row">
                           <strong>{CONCEPT_NOTE_CATEGORY_LABELS[pn.category]}: </strong>
-                          <span>{pn.content}</span>
+                          <MixedTextRenderer text={pn.content} inline />
                         </div>
                       ))}
                     </div>
@@ -275,3 +284,4 @@ export const BookletStandardPrintDocument: React.FC<BookletStandardPrintDocument
     </div>
   );
 };
+

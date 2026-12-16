@@ -193,29 +193,36 @@ export class DocumentExportService {
       font-weight: bold;
     }
     .section-card {
-      border: 1px solid #cbd5e1;
+      border: 1px solid #94a3b8;
       border-right: 4px solid #064e3b;
       border-radius: 6px;
       padding: 12px;
       margin-bottom: 14px;
-      background: #f8fafc;
+      background: #ffffff;
+      color: #0f172a;
       page-break-inside: avoid;
+      break-inside: avoid;
     }
     .section-title { font-size: 11.5pt; font-weight: bold; color: #064e3b; margin-bottom: 6px; }
-    .item-row { font-size: 10pt; margin-bottom: 5px; padding-right: 12px; position: relative; }
+    .item-row { font-size: 10pt; margin-bottom: 5px; padding-right: 12px; position: relative; color: #0f172a; }
     .item-row::before { content: "•"; position: absolute; right: 0; color: #064e3b; font-weight: bold; }
     .formula-row {
       direction: ltr;
+      unicode-bidi: isolate;
       text-align: left;
-      background: #f1f5f9;
-      border: 1px dashed #94a3b8;
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid #065f46;
       border-radius: 4px;
       padding: 6px 10px;
       margin: 6px 0;
       font-family: monospace;
       font-size: 10pt;
+      overflow-x: auto;
+      page-break-inside: avoid;
+      break-inside: avoid;
     }
-    .notes-box { font-size: 9pt; color: #b45309; background: #fef3c7; padding: 6px 10px; border-radius: 4px; margin-top: 6px; }
+    .notes-box { font-size: 9pt; color: #0f172a; background: #ffffff; border: 1px solid #d97706; border-right: 3px solid #d97706; padding: 6px 10px; border-radius: 4px; margin-top: 6px; page-break-inside: avoid; break-inside: avoid; }
     .footer-row {
       border-top: 1px solid #cbd5e1;
       padding-top: 10px;
@@ -223,7 +230,7 @@ export class DocumentExportService {
       display: flex;
       justify-content: space-between;
       font-size: 8.5pt;
-      color: #64748b;
+      color: #334155;
     }
     .no-print-bar {
       background: #0f172a;

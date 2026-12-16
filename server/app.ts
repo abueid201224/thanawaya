@@ -10,6 +10,22 @@ import {
   SqliteStudyStore,
   isValidSpacedIntervalTuple
 } from './sqliteStore.ts';
+import {
+  MAX_QUERY_MEDIA_BYTES,
+  analyzeDocumentWithGemini,
+  classifyGeminiRouteError,
+  createGeminiAssistantClient,
+  discoverOfficialSourcesWithGemini,
+  estimateBase64ByteLength,
+  generateStudyPackWithGemini,
+  getTrustedSourcesDirectory,
+  isSafeTrustedEducationalUrl,
+  resolveAllowedDocumentMime,
+  resolveAllowedMultimodalMime,
+  semanticSearchWithGemini,
+  stripDataUrlPrefix,
+  type SearchableCorpusItem
+} from './geminiAssistantService.ts';
 
 export interface AppServerOptions {
   staticDir?: string;
@@ -108,6 +124,9 @@ export function createExpressApp(options: {
   }
   let currentApiKey = options.initialApiKey || process.env.GEMINI_API_KEY || '';
   let aiClient: GoogleGenAI | null = currentApiKey ? createAiInstance(currentApiKey) : null;
+  let assistantAiClient: GoogleGenAI | null = currentApiKey
+    ? createGeminiAssistantClient(currentApiKey)
+    : null;
   let studyStore: SqliteStudyStore | null = options.sqliteStore ?? null;
   let ownsStore = false;
   if (!studyStore) {
@@ -159,6 +178,7 @@ export function createExpressApp(options: {
   function setApiKey(newKey: string) {
     currentApiKey = (newKey || '').trim();
     aiClient = currentApiKey ? createAiInstance(currentApiKey) : null;
+    assistantAiClient = currentApiKey ? createGeminiAssistantClient(currentApiKey) : null;
   }
 
   function getApiKeyStatus() {
@@ -201,10 +221,14 @@ export function createExpressApp(options: {
     next();
   });
 
-  // Strict 1MB default body parser; /api/ocr-math uses an explicit 35MB parser below
+  // Strict 1MB default body parser; heavy upload endpoints use explicit larger limits
   const defaultJsonParser = express.json({ limit: '1mb' });
   app.use((req: Request, res: Response, next: NextFunction) => {
-    if (req.path === '/api/ocr-math') {
+    if (
+      req.path === '/api/ocr-math' ||
+      req.path === '/api/assistant/analyze-document' ||
+      req.path === '/api/assistant/semantic-search'
+    ) {
       next();
       return;
     }
@@ -498,6 +522,260 @@ export function createExpressApp(options: {
       return res.status(500).json({
         error: 'تعذر الحصول على رد من المعلم الذكي حالياً.',
         code: 'TUTOR_CHAT_FAILED'
+      });
+    }
+  });
+
+  // 4b. Smart Educational Research Assistant, Document Analyzer, Semantic Search & Notebook Flashcards
+  app.get('/api/assistant/trusted-sources', (req: Request, res: Response) => {
+    const subjectCode = typeof req.query.subjectCode === 'string' ? req.query.subjectCode : undefined;
+    const directory = getTrustedSourcesDirectory(subjectCode);
+    return res.json({
+      ok: true,
+      subjects: directory
+    });
+  });
+
+  app.post('/api/assistant/discover-sources', async (req: Request, res: Response) => {
+    try {
+      if (!assistantAiClient || !currentApiKey) {
+        return res.status(503).json({
+          ok: false,
+          code: 'MISSING_API_KEY',
+          error: 'مفتاح Gemini API غير مضبوط. يرجى تفعيل المفتاح لإجراء البحث الحي في المصادر الرسمية، أو تصفح الروابط الرسمية أدناه مباشرة.'
+        });
+      }
+
+      const subjectCode = String(req.body?.subjectCode || 'ALL').trim().toUpperCase().slice(0, 40);
+      const subjectNameAr = String(req.body?.subjectNameAr || 'جميع المواد').trim().slice(0, 80);
+      const topicQuery = String(req.body?.topicQuery || '').trim().slice(0, 400);
+      if (topicQuery.length < 2) {
+        return res.status(400).json({
+          ok: false,
+          code: 'TOPIC_QUERY_REQUIRED',
+          error: 'يرجى كتابة اسم الدرس أو الموضوع المطلوب البحث عنه في المصادر الرسمية.'
+        });
+      }
+
+      const rawUrls = Array.isArray(req.body?.trustedUrls) ? req.body.trustedUrls : [];
+      const trustedUrlsToInspect = rawUrls
+        .filter((u: unknown): u is string => typeof u === 'string' && isSafeTrustedEducationalUrl(u))
+        .slice(0, 3);
+
+      const result = await discoverOfficialSourcesWithGemini(assistantAiClient, {
+        subjectCode,
+        subjectNameAr,
+        topicQuery,
+        trustedUrlsToInspect
+      });
+
+      return res.json({ ok: true, result });
+    } catch (err: any) {
+      const mapped = classifyGeminiRouteError(err);
+      return res.status(mapped.status).json({
+        ok: false,
+        code: mapped.code,
+        error: mapped.error
+      });
+    }
+  });
+
+  app.post(
+    '/api/assistant/analyze-document',
+    express.json({ limit: '45mb' }),
+    async (req: Request, res: Response) => {
+      try {
+        if (!assistantAiClient || !currentApiKey) {
+          return res.status(503).json({
+            ok: false,
+            code: 'MISSING_API_KEY',
+            error: 'مفتاح Gemini API غير مضبوط. يرجى ضبط المفتاح لتفعيل تحليل ملفات PDF وWord وExcel وPowerPoint.'
+          });
+        }
+
+        const fileName = String(req.body?.fileName || '').trim();
+        const rawMimeType = typeof req.body?.mimeType === 'string' ? req.body.mimeType : '';
+        const allowedMime = resolveAllowedDocumentMime(rawMimeType, fileName);
+        if (!allowedMime) {
+          return res.status(400).json({
+            ok: false,
+            code: 'UNSUPPORTED_DOCUMENT_TYPE',
+            error: 'صيغة الملف غير مدعومة. الصيغ المعتمدة هي: PDF (.pdf) و Word (.docx) و Excel (.xlsx) و PowerPoint (.pptx) فقط.'
+          });
+        }
+
+        const base64Data = typeof req.body?.base64Data === 'string' ? req.body.base64Data : '';
+        if (!base64Data.trim()) {
+          return res.status(400).json({
+            ok: false,
+            code: 'EMPTY_DOCUMENT_DATA',
+            error: 'محتوى الملف مفقود. يرجى اختيار ملف صالح وإعادة المحاولة.'
+          });
+        }
+
+        const subjectCode = String(req.body?.subjectCode || 'CALCULUS').trim().toUpperCase().slice(0, 40);
+        const subjectNameAr = String(req.body?.subjectNameAr || 'التفاضل والتكامل').trim().slice(0, 80);
+        const question = typeof req.body?.question === 'string' ? req.body.question.slice(0, 600) : undefined;
+        const analysisModeRaw = String(req.body?.analysisMode || 'full');
+        const analysisMode =
+          analysisModeRaw === 'summary' || analysisModeRaw === 'structured' || analysisModeRaw === 'qa'
+            ? analysisModeRaw
+            : 'full';
+
+        const analysis = await analyzeDocumentWithGemini(assistantAiClient, {
+          fileName: fileName || 'document',
+          mimeType: allowedMime,
+          base64Data,
+          subjectCode,
+          subjectNameAr,
+          question,
+          analysisMode
+        });
+
+        return res.json({ ok: true, analysis });
+      } catch (err: any) {
+        const mapped = classifyGeminiRouteError(err);
+        return res.status(mapped.status).json({
+          ok: false,
+          code: mapped.code,
+          error: mapped.error
+        });
+      }
+    }
+  );
+
+  app.post(
+    '/api/assistant/semantic-search',
+    express.json({ limit: '45mb' }),
+    async (req: Request, res: Response) => {
+      try {
+        if (!assistantAiClient || !currentApiKey) {
+          return res.status(503).json({
+            ok: false,
+            code: 'MISSING_API_KEY',
+            error: 'مفتاح Gemini API غير مضبوط لتشغيل البحث الدلالي والتضمين المتجهي (gemini-embedding-2).'
+          });
+        }
+
+        const queryText = typeof req.body?.queryText === 'string' ? req.body.queryText.slice(0, 1000) : '';
+        const queryMediaBase64 =
+          typeof req.body?.queryMediaBase64 === 'string' ? req.body.queryMediaBase64 : '';
+        const rawMediaMime =
+          typeof req.body?.queryMediaMimeType === 'string' ? req.body.queryMediaMimeType : '';
+        const queryMediaName =
+          typeof req.body?.queryMediaFileName === 'string' ? req.body.queryMediaFileName : '';
+
+        let validatedMediaMime: ReturnType<typeof resolveAllowedMultimodalMime> = null;
+        if (queryMediaBase64.trim()) {
+          validatedMediaMime = resolveAllowedMultimodalMime(rawMediaMime, queryMediaName);
+          if (!validatedMediaMime) {
+            return res.status(400).json({
+              ok: false,
+              code: 'UNSUPPORTED_MEDIA_TYPE',
+              error: 'صيغة الصورة أو الملف الصوتي غير مدعومة للبحث متعدد الوسائط.'
+            });
+          }
+          const mediaBytes = estimateBase64ByteLength(stripDataUrlPrefix(queryMediaBase64));
+          if (mediaBytes === 0 || mediaBytes > MAX_QUERY_MEDIA_BYTES) {
+            return res.status(400).json({
+              ok: false,
+              code: 'INVALID_MEDIA_SIZE',
+              error: 'حجم الصورة أو المقطع الصوتي يجب ألا يتجاوز 10 ميجابايت.'
+            });
+          }
+        }
+
+        if (!queryText.trim() && !validatedMediaMime) {
+          return res.status(400).json({
+            ok: false,
+            code: 'QUERY_REQUIRED',
+            error: 'يرجى إدخال عبارة بحث أو إرفاق صورة/مقطع صوتي.'
+          });
+        }
+
+        const rawItems = Array.isArray(req.body?.items) ? req.body.items : [];
+        const items: SearchableCorpusItem[] = rawItems
+          .filter(
+            (item: any): item is SearchableCorpusItem =>
+              Boolean(
+                item &&
+                  typeof item.id === 'string' &&
+                  typeof item.title === 'string' &&
+                  typeof item.text === 'string'
+              )
+          )
+          .slice(0, 60)
+          .map((item: SearchableCorpusItem) => ({
+            id: item.id.slice(0, 100),
+            title: item.title.slice(0, 200),
+            subjectCode: String(item.subjectCode || 'ALL').slice(0, 40),
+            sourceType: item.sourceType || 'curriculum',
+            text: item.text.slice(0, 2000),
+            metadata: item.metadata
+          }));
+
+        const topK = Number.isFinite(Number(req.body?.topK)) ? Number(req.body.topK) : 8;
+
+        const searchResult = await semanticSearchWithGemini(assistantAiClient, {
+          queryText,
+          queryMediaBase64: validatedMediaMime ? queryMediaBase64 : undefined,
+          queryMediaMimeType: validatedMediaMime || undefined,
+          items,
+          topK
+        });
+
+        return res.json({ ok: true, ...searchResult });
+      } catch (err: any) {
+        const mapped = classifyGeminiRouteError(err);
+        return res.status(mapped.status).json({
+          ok: false,
+          code: mapped.code,
+          error: mapped.error
+        });
+      }
+    }
+  );
+
+  app.post('/api/assistant/generate-study-pack', async (req: Request, res: Response) => {
+    try {
+      if (!assistantAiClient || !currentApiKey) {
+        return res.status(503).json({
+          ok: false,
+          code: 'MISSING_API_KEY',
+          error: 'مفتاح Gemini API غير مضبوط لتوليد الملخصات والتدريبات وفلاش كارد جيمناي نوتبوك.'
+        });
+      }
+
+      const subjectCode = String(req.body?.subjectCode || 'CALCULUS').trim().toUpperCase().slice(0, 40);
+      const subjectNameAr = String(req.body?.subjectNameAr || 'التفاضل والتكامل').trim().slice(0, 80);
+      const topic = String(req.body?.topic || '').trim().slice(0, 300);
+      const sourceContext = String(req.body?.sourceContext || '').trim();
+
+      if (topic.length < 2 || sourceContext.length < 10) {
+        return res.status(400).json({
+          ok: false,
+          code: 'STUDY_CONTEXT_REQUIRED',
+          error: 'يرجى تحديد عنوان الدرس وتوفير نص أو ملخص مستند ليتم بناء الحقيبة التعليمية والفلاش كارد منه.'
+        });
+      }
+
+      const studyPack = await generateStudyPackWithGemini(assistantAiClient, {
+        subjectCode,
+        subjectNameAr,
+        topic,
+        sourceContext,
+        flashcardsCount: Number(req.body?.flashcardsCount) || 6,
+        quizCount: Number(req.body?.quizCount) || 4,
+        exercisesCount: Number(req.body?.exercisesCount) || 3
+      });
+
+      return res.json({ ok: true, studyPack });
+    } catch (err: any) {
+      const mapped = classifyGeminiRouteError(err);
+      return res.status(mapped.status).json({
+        ok: false,
+        code: mapped.code,
+        error: mapped.error
       });
     }
   });

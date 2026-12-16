@@ -17,16 +17,20 @@ import {
   Info,
   Sliders,
   Check,
-  X
+  X,
+  HardDrive
 } from 'lucide-react';
 import { nativeDesktop } from '../services/nativeDesktopBridge';
 import type { ApiKeyStatus, ApiKeyTestResult, ModelConfig } from '../../electron/types';
 import { resilientAudio } from '../services/resilientAudioService';
+import { StudentBackupRestoreCard } from './StudentBackupRestoreCard';
 
 interface SecureApiKeyModalProps {
   isOpen: boolean;
   onClose: () => void;
   onKeyUpdated?: () => void;
+  initialTab?: 'key' | 'model' | 'privacy' | 'backup';
+  onBackupRestored?: () => void;
 }
 
 export const MODEL_VALIDATION_REGEX = /^[A-Za-z0-9._-]{3,80}$/;
@@ -34,9 +38,11 @@ export const MODEL_VALIDATION_REGEX = /^[A-Za-z0-9._-]{3,80}$/;
 export const SecureApiKeyModal: React.FC<SecureApiKeyModalProps> = ({
   isOpen,
   onClose,
-  onKeyUpdated
+  onKeyUpdated,
+  initialTab = 'key',
+  onBackupRestored
 }) => {
-  const [activeTab, setActiveTab] = useState<'key' | 'model' | 'privacy'>('key');
+  const [activeTab, setActiveTab] = useState<'key' | 'model' | 'privacy' | 'backup'>(initialTab);
 
   // Key state
   const [apiKeyInput, setApiKeyInput] = useState('');
@@ -74,12 +80,13 @@ export const SecureApiKeyModal: React.FC<SecureApiKeyModalProps> = ({
 
   useEffect(() => {
     if (isOpen) {
+      setActiveTab(initialTab);
       fetchStatus();
       setTestResult(null);
       setStatusMessage(null);
       setModelStatusMessage(null);
     }
-  }, [isOpen]);
+  }, [isOpen, initialTab]);
 
   if (!isOpen) return null;
 
@@ -200,7 +207,7 @@ export const SecureApiKeyModal: React.FC<SecureApiKeyModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white border border-slate-200 rounded-2xl max-w-xl w-full shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      <div className="bg-white border border-slate-200 rounded-2xl max-w-2xl w-full max-h-[90vh] shadow-2xl overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-150">
         {/* Header */}
         <div className="p-5 border-b border-slate-100 bg-slate-50 flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -252,7 +259,7 @@ export const SecureApiKeyModal: React.FC<SecureApiKeyModalProps> = ({
 
           <button
             onClick={() => setActiveTab('privacy')}
-            className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+            className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap ${
               activeTab === 'privacy'
                 ? 'bg-white text-blue-700 shadow-xs'
                 : 'text-slate-600 hover:text-slate-900'
@@ -261,10 +268,22 @@ export const SecureApiKeyModal: React.FC<SecureApiKeyModalProps> = ({
             <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
             <span>تنبيه الخصوصية</span>
           </button>
+
+          <button
+            onClick={() => setActiveTab('backup')}
+            className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap ${
+              activeTab === 'backup'
+                ? 'bg-white text-blue-700 shadow-xs'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <HardDrive className="w-3.5 h-3.5 text-blue-600" />
+            <span>النسخ الاحتياطي (JSON)</span>
+          </button>
         </div>
 
         {/* Modal Body */}
-        <div className="p-6 space-y-5">
+        <div className="p-6 space-y-5 overflow-y-auto flex-1">
           {/* TAB 1: API Key & Encryption */}
           {activeTab === 'key' && (
             <div className="space-y-4">
@@ -573,6 +592,11 @@ export const SecureApiKeyModal: React.FC<SecureApiKeyModalProps> = ({
                 </p>
               </div>
             </div>
+          )}
+
+          {/* TAB 4: Student JSON Backup & Restore */}
+          {activeTab === 'backup' && (
+            <StudentBackupRestoreCard onBackupRestored={onBackupRestored} />
           )}
         </div>
 

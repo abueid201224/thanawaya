@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
   body {
@@ -6,17 +7,35 @@
     font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans Arabic', 'Cairo', sans-serif;
   }
 
-  /* Native Windows Light Theme KaTeX and math formula surfaces */
+  /* Theme-adaptive KaTeX styling and RTL/LTR bidirectional isolation */
   .katex {
-    color: #0f172a !important;
+    color: inherit;
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+  .katex * {
+    color: inherit;
   }
   .katex-display {
+    margin: 0.4rem 0;
     padding: 0.5rem 0.75rem;
-    background-color: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 0.75rem;
+    max-width: 100%;
     overflow-x: auto;
     overflow-y: hidden;
+    direction: ltr;
+    unicode-bidi: isolate;
+    text-align: center;
+  }
+  .math-bidi-isolate {
+    direction: ltr;
+    unicode-bidi: isolate;
+    max-width: 100%;
+  }
+  .math-block-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
   }
 }
 
@@ -42,12 +61,12 @@
     print-color-adjust: exact !important;
   }
 
-  /* 1. Global Reset & Print Canvas */
+  /* 1. Global Reset & Print Canvas (High-contrast ink on white paper) */
   html, body {
     background: #ffffff !important;
     color: #0f172a !important;
     font-size: 10.5pt !important;
-    line-height: 1.4 !important;
+    line-height: 1.45 !important;
     width: 100% !important;
     min-width: 100% !important;
     height: auto !important;
@@ -58,10 +77,52 @@
     print-color-adjust: exact !important;
   }
 
-  /* 2. Hide all non-printable application chrome */
+  main {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+
+  /* Ensure any dark-mode UI card printed directly switches to crisp ink-saving white surface */
+  main :not(.booklet-print-container):not(.booklet-print-container *) {
+    box-shadow: none !important;
+  }
+
+  main [class*="bg-slate-9"]:not(.booklet-print-container):not(.booklet-print-container *),
+  main [class*="bg-slate-8"]:not(.booklet-print-container):not(.booklet-print-container *),
+  main [class*="from-blue-9"]:not(.booklet-print-container):not(.booklet-print-container *),
+  main [class*="from-emerald-9"]:not(.booklet-print-container):not(.booklet-print-container *),
+  main [class*="from-purple-9"]:not(.booklet-print-container):not(.booklet-print-container *),
+  main [class*="from-indigo-9"]:not(.booklet-print-container):not(.booklet-print-container *) {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+  }
+
+  main [class*="text-white"]:not(.booklet-print-container):not(.booklet-print-container *),
+  main [class*="text-slate-1"]:not(.booklet-print-container):not(.booklet-print-container *),
+  main [class*="text-slate-2"]:not(.booklet-print-container):not(.booklet-print-container *),
+  main [class*="text-slate-3"]:not(.booklet-print-container):not(.booklet-print-container *),
+  main [class*="text-slate-4"]:not(.booklet-print-container):not(.booklet-print-container *),
+  main [class*="text-amber-3"]:not(.booklet-print-container):not(.booklet-print-container *),
+  main [class*="text-emerald-3"]:not(.booklet-print-container):not(.booklet-print-container *),
+  main [class*="text-blue-2"]:not(.booklet-print-container):not(.booklet-print-container *),
+  main [class*="text-blue-3"]:not(.booklet-print-container):not(.booklet-print-container *),
+  main [class*="text-indigo-3"]:not(.booklet-print-container):not(.booklet-print-container *) {
+    color: #0f172a !important;
+  }
+
+  /* 2. Hide all non-printable application chrome, bars, buttons, and modals */
   nav, aside, header, footer, button, input, select, textarea,
-  .no-print, .selection-popup-menu, .annotations-drawer,
-  .floating-toolbar, .app-sidebar, .app-navbar, .modal-backdrop {
+  [role="dialog"], [aria-modal="true"], [role="status"],
+  .fixed.inset-0, .no-print, .selection-popup-menu, .annotations-drawer,
+  .floating-toolbar, .app-sidebar, .app-navbar, .modal-backdrop,
+  [data-no-print="true"] {
     display: none !important;
     visibility: hidden !important;
   }
@@ -91,7 +152,7 @@
     break-inside: avoid !important;
     background: #ffffff !important;
     color: #0f172a !important;
-    border: 2px solid #065f46 !important; /* Ministry Emerald */
+    border: 2px solid #065f46 !important;
     border-radius: 8px !important;
     padding: 12mm 12mm 14mm 12mm !important;
     margin-bottom: 15mm !important;
@@ -229,20 +290,25 @@
     margin-bottom: 2mm !important;
   }
 
-  /* 9. KaTeX Formula Boxes */
+  /* 9. KaTeX Formula Boxes (Crisp ink-saving white surface + #0f172a ink) */
   .print-formula-box {
-    background-color: #f0fdf4 !important;
-    border: 1.5px solid #10b981 !important;
+    background-color: #ffffff !important;
+    border: 1.5px solid #065f46 !important;
     border-radius: 6px !important;
     padding: 2.5mm 3mm !important;
     margin: 2.5mm 0 !important;
     text-align: center !important;
+    direction: ltr !important;
+    unicode-bidi: isolate !important;
     page-break-inside: avoid !important;
+    break-inside: avoid !important;
   }
 
-  .print-math-latex, .katex {
-    color: #064e3b !important;
-    font-size: 1.05em !important;
+  .print-math-latex, .katex, .math-rendered, .math-bidi-isolate {
+    color: #0f172a !important;
+    direction: ltr !important;
+    unicode-bidi: isolate !important;
+    font-size: 1.03em !important;
   }
   .katex * {
     color: inherit !important;
@@ -250,56 +316,60 @@
 
   .print-section-desc {
     font-size: 8.5pt !important;
-    color: #334155 !important;
+    color: #1e293b !important;
     line-height: 1.45 !important;
     margin-bottom: 1.5mm !important;
   }
 
   .print-bullet-list {
     font-size: 8pt !important;
-    color: #1e293b !important;
+    color: #0f172a !important;
     padding-right: 4mm !important;
     margin: 1.5mm 0 !important;
-    line-height: 1.4 !important;
+    line-height: 1.45 !important;
     list-style-type: square !important;
   }
 
   .print-rule-box {
-    background-color: #fffbeb !important;
-    border: 1px solid #fcd34d !important;
-    border-right: 3.5px solid #d97706 !important;
+    background-color: #ffffff !important;
+    border: 1px solid #94a3b8 !important;
+    border-right: 3.5px solid #b45309 !important;
     border-radius: 6px !important;
     padding: 2mm 3mm !important;
     margin: 2.5mm 0 !important;
     page-break-inside: avoid !important;
+    break-inside: avoid !important;
   }
 
   .print-rule-title {
     font-size: 8pt !important;
     font-weight: bold !important;
-    color: #92400e !important;
+    color: #0f172a !important;
   }
 
   .print-rule-formula {
     text-align: center !important;
     margin: 1.5mm 0 !important;
+    direction: ltr !important;
+    unicode-bidi: isolate !important;
   }
 
   .print-rule-notes {
     font-size: 7.5pt !important;
-    color: #78350f !important;
+    color: #1e293b !important;
   }
 
   .print-exam-alert {
-    background-color: #fff1f2 !important;
-    border: 1px solid #fecdd3 !important;
-    border-right: 3.5px solid #e11d48 !important;
+    background-color: #ffffff !important;
+    border: 1px solid #fda4af !important;
+    border-right: 3.5px solid #be123c !important;
     border-radius: 6px !important;
     padding: 2mm 3mm !important;
     font-size: 8pt !important;
-    color: #9f1239 !important;
+    color: #881337 !important;
     margin: 2mm 0 !important;
     page-break-inside: avoid !important;
+    break-inside: avoid !important;
   }
 
   .alert-badge {
@@ -313,12 +383,13 @@
     padding-top: 2.5mm !important;
     border-top: 1px dashed #cbd5e1 !important;
     page-break-inside: avoid !important;
+    break-inside: avoid !important;
   }
 
   .print-sticky-notes-header {
     font-size: 8pt !important;
     font-weight: bold !important;
-    color: #b45309 !important;
+    color: #78350f !important;
     margin-bottom: 2mm !important;
   }
 
@@ -329,24 +400,25 @@
   }
 
   .print-sticky-card {
-    background-color: #fefce8 !important;
-    border: 1px solid #fde047 !important;
-    border-right: 3px solid #eab308 !important;
+    background-color: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    border-right: 3px solid #b45309 !important;
     border-radius: 4px !important;
     padding: 2mm 3mm !important;
     font-size: 7.5pt !important;
-    color: #713f12 !important;
+    color: #0f172a !important;
     page-break-inside: avoid !important;
+    break-inside: avoid !important;
   }
 
   .note-card-tag {
     font-weight: bold !important;
-    color: #854d0e !important;
+    color: #0f172a !important;
     margin-bottom: 1mm !important;
   }
 
   .note-card-content {
-    line-height: 1.35 !important;
+    line-height: 1.4 !important;
   }
 
   /* 11. Printed Highlights */
@@ -354,11 +426,12 @@
     margin-top: 3mm !important;
     font-size: 8pt !important;
     page-break-inside: avoid !important;
+    break-inside: avoid !important;
   }
 
   .print-highlights-header {
     font-weight: bold !important;
-    color: #047857 !important;
+    color: #064e3b !important;
     margin-bottom: 1.5mm !important;
   }
 
@@ -375,11 +448,11 @@
     font-family: monospace !important;
   }
 
-  .hl-yellow { background-color: #fef08a !important; border: 1px solid #fde047 !important; color: #713f12 !important; }
-  .hl-emerald { background-color: #a7f3d0 !important; border: 1px solid #6ee7b7 !important; color: #064e3b !important; }
-  .hl-cyan { background-color: #bae6fd !important; border: 1px solid #7dd3fc !important; color: #075985 !important; }
-  .hl-pink { background-color: #fbcfe8 !important; border: 1px solid #f472b6 !important; color: #831843 !important; }
-  .hl-amber { background-color: #fed7aa !important; border: 1px solid #fb923c !important; color: #7c2d12 !important; }
+  .hl-yellow { background-color: #fef9c3 !important; border: 1px solid #eab308 !important; color: #0f172a !important; }
+  .hl-emerald { background-color: #d1fae5 !important; border: 1px solid #10b981 !important; color: #0f172a !important; }
+  .hl-cyan { background-color: #e0f2fe !important; border: 1px solid #0ea5e9 !important; color: #0f172a !important; }
+  .hl-pink { background-color: #fce7f3 !important; border: 1px solid #ec4899 !important; color: #0f172a !important; }
+  .hl-amber { background-color: #ffedd5 !important; border: 1px solid #f97316 !important; color: #0f172a !important; }
 
   /* 12. Standardized A4 Footer */
   .print-page-footer {
@@ -393,17 +466,23 @@
     border-top: 1px solid #cbd5e1 !important;
     padding-top: 1.5mm !important;
     font-size: 7pt !important;
-    color: #64748b !important;
+    color: #334155 !important;
   }
 
   .barcode-sim {
     font-family: monospace !important;
     letter-spacing: 2px !important;
     font-weight: bold !important;
-    color: #334155 !important;
+    color: #0f172a !important;
   }
 
   /* 13. Page-break utilities & Math Boundary Protectors */
+  .booklet-print-page-flow {
+    page-break-inside: auto !important;
+    break-inside: auto !important;
+    min-height: auto !important;
+  }
+
   .print-cards-grid {
     display: grid !important;
     grid-template-columns: repeat(2, 1fr) !important;
@@ -411,10 +490,13 @@
   }
 
   .print-card-item {
-    border: 1px solid #cbd5e1 !important;
+    border: 1px solid #94a3b8 !important;
     border-radius: 6px !important;
     padding: 3mm !important;
     background: #ffffff !important;
+    color: #0f172a !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
   }
 
   .card-top-row {
@@ -434,23 +516,27 @@
 
   .card-desc, .card-tip {
     font-size: 8pt !important;
-    color: #1e293b !important;
-    line-height: 1.4 !important;
+    color: #0f172a !important;
+    line-height: 1.45 !important;
     margin-top: 1.5mm !important;
   }
 
   .print-card-notes {
     margin-top: 2mm !important;
     padding: 2mm !important;
-    background: #fefce8 !important;
-    border: 1px solid #fde047 !important;
+    background: #ffffff !important;
+    border: 1px solid #94a3b8 !important;
+    border-right: 3px solid #b45309 !important;
     border-radius: 4px !important;
     font-size: 7.5pt !important;
-    color: #713f12 !important;
+    color: #0f172a !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
   }
 
   .print-card-notes-title {
     font-weight: 700 !important;
+    color: #0f172a !important;
     margin-bottom: 1mm !important;
   }
 
@@ -471,6 +557,8 @@
   .print-sticky-notes-container,
   .print-section-item,
   .print-highlights-container,
+  .print-card-item,
+  .print-card-notes,
   .rule-card,
   .sticky-note,
   .math-block,
@@ -480,4 +568,5 @@
     break-inside: avoid !important;
   }
 }
+
 

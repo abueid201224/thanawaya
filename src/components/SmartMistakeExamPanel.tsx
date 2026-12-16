@@ -298,7 +298,7 @@ export const SmartMistakeExamPanel: React.FC<SmartMistakeExamPanelProps> = ({
                 <span>{formatTimer(secondsLeft)}</span>
               </div>
             ) : (
-              <span className="text-xs text-slate-400 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2">
+              <span className="text-xs text-slate-300 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2">
                 وضع مفتوح بدون مؤقت
               </span>
             )}
@@ -313,15 +313,15 @@ export const SmartMistakeExamPanel: React.FC<SmartMistakeExamPanelProps> = ({
             const isCorrect =
               examSubmitted && answers[item.question.id] === item.question.correctKey;
 
-            let navClass = 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white';
+            let navClass = 'bg-slate-950 border-slate-700 text-slate-300 hover:text-white';
             if (examSubmitted) {
               navClass = isCorrect
-                ? 'bg-emerald-950/60 border-emerald-500 text-emerald-300 font-bold'
-                : 'bg-rose-950/60 border-rose-500 text-rose-300 font-bold';
+                ? 'bg-emerald-950/80 border-emerald-400 text-emerald-200 font-bold'
+                : 'bg-rose-950/80 border-rose-400 text-rose-200 font-bold';
             } else if (isCurrent) {
-              navClass = 'bg-blue-600 border-blue-500 text-white font-bold';
+              navClass = 'bg-blue-600 border-blue-400 text-white font-bold';
             } else if (isAnswered) {
-              navClass = 'bg-slate-800 border-slate-600 text-white font-semibold';
+              navClass = 'bg-slate-800 border-slate-500 text-white font-semibold';
             }
 
             return (
@@ -329,7 +329,7 @@ export const SmartMistakeExamPanel: React.FC<SmartMistakeExamPanelProps> = ({
                 key={item.question.id}
                 type="button"
                 onClick={() => setCurrentIdx(idx)}
-                className={`min-h-[40px] min-w-[40px] px-3 rounded-xl border text-xs font-mono tabular-nums transition-colors cursor-pointer ${navClass}`}
+                className={`min-h-[40px] min-w-[40px] px-3 rounded-xl border text-xs font-mono tabular-nums transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 ${navClass}`}
               >
                 {idx + 1}
               </button>
@@ -339,10 +339,10 @@ export const SmartMistakeExamPanel: React.FC<SmartMistakeExamPanelProps> = ({
 
         {/* Post-Submit Summary Banner */}
         {examSubmitted && resultBreakdown && (
-          <div className="p-5 rounded-2xl bg-slate-950 border border-slate-800 space-y-4">
+          <div className="p-5 rounded-2xl bg-slate-950 border border-slate-700 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <div className="text-xs text-slate-400">نتيجة الاختبار التجريبي الذكي</div>
+                <div className="text-xs text-slate-300">نتيجة الاختبار التجريبي الذكي</div>
                 <div className="text-2xl font-bold text-white tabular-nums mt-0.5">
                   {resultBreakdown.correctCount} من {resultBreakdown.totalQuestions} (
                   {resultBreakdown.percentage}%)
@@ -402,16 +402,19 @@ export const SmartMistakeExamPanel: React.FC<SmartMistakeExamPanelProps> = ({
 
         {/* Active Question Card */}
         {currentItem && (
-          <div className="p-5 lg:p-6 rounded-2xl bg-slate-950 border border-slate-800 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+          <div
+            data-printable-card="true"
+            className="p-5 lg:p-6 rounded-2xl bg-slate-950 border border-slate-700 space-y-4 avoid-page-break"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
               <div className="flex flex-wrap items-center gap-2 font-semibold">
-                <span className="text-blue-400 font-bold">سؤال {safeIdx + 1}</span>
+                <span className="text-blue-300 font-bold">سؤال {safeIdx + 1}</span>
                 <span>·</span>
-                <span className="text-slate-200">{currentItem.subjectNameAr}</span>
+                <span className="text-slate-100">{currentItem.subjectNameAr}</span>
                 <span>·</span>
                 <span>{currentItem.question.targetedLearningOutcome}</span>
               </div>
-              <span className="text-amber-300 font-semibold">
+              <span className="text-amber-200 font-semibold">
                 {currentItem.selectionReasonAr}
               </span>
             </div>
@@ -632,43 +635,43 @@ export const SmartMistakeExamPanel: React.FC<SmartMistakeExamPanelProps> = ({
   return (
     <div className="space-y-6">
       {/* Live Student Mistake Profile Across All Subjects */}
-      <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-5 shadow-xl">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+      <div className="bg-slate-900 border border-slate-700 rounded-3xl p-6 space-y-5 shadow-xl">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-700">
           <div className="space-y-1">
-            <div className="text-xs font-bold text-emerald-400 flex items-center gap-1.5">
+            <div className="text-xs font-bold text-emerald-300 flex items-center gap-1.5">
               <Target className="w-4 h-4" />
               <span>مولّد الاختبارات التجريبية الذكية من أخطائك</span>
             </div>
             <h3 className="text-xl font-bold text-white">
               تحليل الأخطاء المتراكمة عبر جميع المواد
             </h3>
-            <p className="text-xs text-slate-300 leading-relaxed max-w-2xl">
+            <p className="text-xs text-slate-200 leading-relaxed max-w-2xl">
               يرتّب المولّد الأسئلة تلقائياً بإعطاء الأولوية القصوى للأخطاء المفاهيمية غير المتقنة والأخطاء المستحقة للمراجعة المتباعدة، مع إمكانية تعزيز الفروع الأضعف بأسئلة مراجَعة إضافية.
             </p>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs tabular-nums shrink-0">
-            <div className="p-3 rounded-2xl bg-slate-950 border border-slate-800">
-              <div className="text-slate-400">أخطاء غير متقنة</div>
-              <div className="text-lg font-bold text-rose-400 font-mono mt-0.5">
+            <div className="p-3 rounded-2xl bg-slate-950 border border-slate-700">
+              <div className="text-slate-300">أخطاء غير متقنة</div>
+              <div className="text-lg font-bold text-rose-300 font-mono mt-0.5">
                 {profile.unresolvedMistakes}
               </div>
             </div>
-            <div className="p-3 rounded-2xl bg-slate-950 border border-slate-800">
-              <div className="text-slate-400">مستحقة الآن</div>
-              <div className="text-lg font-bold text-amber-300 font-mono mt-0.5">
+            <div className="p-3 rounded-2xl bg-slate-950 border border-slate-700">
+              <div className="text-slate-300">مستحقة الآن</div>
+              <div className="text-lg font-bold text-amber-200 font-mono mt-0.5">
                 {profile.dueMistakes}
               </div>
             </div>
-            <div className="p-3 rounded-2xl bg-slate-950 border border-slate-800">
-              <div className="text-slate-400">محاولات خاطئة</div>
-              <div className="text-lg font-bold text-blue-400 font-mono mt-0.5">
+            <div className="p-3 rounded-2xl bg-slate-950 border border-slate-700">
+              <div className="text-slate-300">محاولات خاطئة</div>
+              <div className="text-lg font-bold text-blue-300 font-mono mt-0.5">
                 {profile.wrongAttemptsCount}
               </div>
             </div>
-            <div className="p-3 rounded-2xl bg-slate-950 border border-slate-800">
-              <div className="text-slate-400">بنك الأسئلة المراجَع</div>
-              <div className="text-lg font-bold text-emerald-400 font-mono mt-0.5">
+            <div className="p-3 rounded-2xl bg-slate-950 border border-slate-700">
+              <div className="text-slate-300">بنك الأسئلة المراجَع</div>
+              <div className="text-lg font-bold text-emerald-300 font-mono mt-0.5">
                 {profile.totalReviewedQuestions}
               </div>
             </div>
@@ -678,17 +681,17 @@ export const SmartMistakeExamPanel: React.FC<SmartMistakeExamPanelProps> = ({
         {/* Subject Matrix (All Subjects) */}
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <label className="text-xs font-bold text-slate-200 flex items-center gap-1.5">
-              <BookOpen className="w-4 h-4 text-blue-400" />
+            <label className="text-xs font-bold text-slate-100 flex items-center gap-1.5">
+              <BookOpen className="w-4 h-4 text-blue-300" />
               <span>نطاق المواد المشمولة في الاختبار:</span>
             </label>
             <button
               type="button"
               onClick={() => toggleSubject('ALL')}
-              className={`min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer whitespace-nowrap ${
+              className={`min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
                 isAllSubjectsSelected
-                  ? 'bg-emerald-600 border-emerald-500 text-white'
-                  : 'bg-slate-950 border-slate-800 text-slate-300 hover:text-white'
+                  ? 'bg-emerald-600 border-emerald-400 text-white'
+                  : 'bg-slate-950 border-slate-700 text-slate-200 hover:text-white'
               }`}
             >
               جميع المواد ({ALL_MATH_COPILOT_SUBJECTS.length})
@@ -703,29 +706,29 @@ export const SmartMistakeExamPanel: React.FC<SmartMistakeExamPanelProps> = ({
                   key={sub.subjectCode}
                   type="button"
                   onClick={() => toggleSubject(sub.subjectCode)}
-                  className={`min-h-[68px] p-3.5 rounded-2xl border text-right transition-all cursor-pointer flex flex-col justify-between gap-1.5 ${
+                  className={`min-h-[68px] p-3.5 rounded-2xl border text-right transition-all cursor-pointer flex flex-col justify-between gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 ${
                     isSelected
-                      ? 'bg-blue-950/60 border-blue-500 text-white'
+                      ? 'bg-blue-950 border-blue-400 text-white'
                       : isAllSubjectsSelected
-                      ? 'bg-slate-950/90 border-emerald-800/50 text-slate-200 hover:border-emerald-500/60'
-                      : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200 hover:border-slate-700'
+                      ? 'bg-slate-950 border-emerald-500/50 text-slate-100 hover:border-emerald-400'
+                      : 'bg-slate-950 border-slate-700 text-slate-300 hover:text-white hover:border-slate-500'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-bold text-sm">{sub.subjectNameAr}</span>
+                    <span className="font-bold text-sm text-white">{sub.subjectNameAr}</span>
                     <span
                       className={`font-mono font-bold ${
-                        sub.unresolvedMistakes > 0 ? 'text-rose-400' : 'text-slate-400'
+                        sub.unresolvedMistakes > 0 ? 'text-rose-300' : 'text-slate-300'
                       }`}
                     >
                       {sub.unresolvedMistakes} غير متقن
                     </span>
                   </div>
-                  <div className="text-[11px] text-slate-400 flex items-center justify-between gap-2">
+                  <div className="text-[11px] text-slate-300 flex items-center justify-between gap-2">
                     <span>
                       محاولات خاطئة: {sub.wrongAttempts} · إجمالي الأخطاء: {sub.totalMistakes}
                     </span>
-                    <span className="text-slate-500">
+                    <span className="text-slate-300">
                       {sub.availableReviewedQuestions > 0
                         ? `${sub.availableReviewedQuestions} سؤال مراجَع`
                         : 'قيد المراجعة الفنية'}
@@ -738,10 +741,10 @@ export const SmartMistakeExamPanel: React.FC<SmartMistakeExamPanelProps> = ({
         </div>
 
         {/* Scope & Error Root Cause Filters */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 pt-4 border-t border-slate-800 text-xs">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 pt-4 border-t border-slate-700 text-xs">
           <div className="space-y-3">
-            <div className="font-bold text-slate-200 flex items-center gap-1.5">
-              <SlidersHorizontal className="w-4 h-4 text-amber-400" />
+            <div className="font-bold text-slate-100 flex items-center gap-1.5">
+              <SlidersHorizontal className="w-4 h-4 text-amber-300" />
               <span>أسلوب اختيار الأسئلة:</span>
             </div>
 
@@ -749,14 +752,14 @@ export const SmartMistakeExamPanel: React.FC<SmartMistakeExamPanelProps> = ({
               <button
                 type="button"
                 onClick={() => setScope('mistakes_plus_reinforcement')}
-                className={`min-h-[64px] p-3.5 rounded-2xl border text-right cursor-pointer transition-all ${
+                className={`min-h-[64px] p-3.5 rounded-2xl border text-right cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
                   scope === 'mistakes_plus_reinforcement'
-                    ? 'bg-emerald-950/50 border-emerald-500 text-white'
-                    : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700'
+                    ? 'bg-emerald-950 border-emerald-400 text-white'
+                    : 'bg-slate-950 border-slate-700 text-slate-200 hover:border-slate-500'
                 }`}
               >
                 <div className="font-bold">أخطائي + تعزيز النقاط الضعيفة</div>
-                <div className="text-[11px] text-slate-400 mt-1">
+                <div className="text-[11px] text-slate-300 mt-1">
                   يبدأ بأخطائك الأعلى خطورة ثم يكمل من الفروع الأضعف.
                 </div>
               </button>
@@ -764,32 +767,32 @@ export const SmartMistakeExamPanel: React.FC<SmartMistakeExamPanelProps> = ({
               <button
                 type="button"
                 onClick={() => setScope('mistakes_only')}
-                className={`min-h-[64px] p-3.5 rounded-2xl border text-right cursor-pointer transition-all ${
+                className={`min-h-[64px] p-3.5 rounded-2xl border text-right cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
                   scope === 'mistakes_only'
-                    ? 'bg-emerald-950/50 border-emerald-500 text-white'
-                    : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700'
+                    ? 'bg-emerald-950 border-emerald-400 text-white'
+                    : 'bg-slate-950 border-slate-700 text-slate-200 hover:border-slate-500'
                 }`}
               >
                 <div className="font-bold">أخطائي السابقة فقط</div>
-                <div className="text-[11px] text-slate-400 mt-1">
+                <div className="text-[11px] text-slate-300 mt-1">
                   يختبرك حصرياً في المسائل التي أخطأت فيها سابقاً.
                 </div>
               </button>
             </div>
 
-            <label className="flex items-center gap-2.5 text-slate-300 pt-1 cursor-pointer">
+            <label className="flex items-center gap-2.5 text-slate-200 pt-1 cursor-pointer">
               <input
                 type="checkbox"
                 checked={includeResolved}
                 onChange={(e) => setIncludeResolved(e.target.checked)}
-                className="w-4 h-4 rounded border-slate-700 bg-slate-950 text-emerald-600"
+                className="w-4 h-4 rounded border-slate-500 bg-slate-950 text-emerald-500"
               />
               <span>تضمين الأخطاء المكتملة سابقاً للتحقق من ثبات الإتقان</span>
             </label>
           </div>
 
           <div className="space-y-3">
-            <div className="font-bold text-slate-200">
+            <div className="font-bold text-slate-100">
               التركيز على أسباب أخطاء محددة (اختياري — اتركه فارغاً ليشمل الكل):
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 tabular-nums">
@@ -800,14 +803,14 @@ export const SmartMistakeExamPanel: React.FC<SmartMistakeExamPanelProps> = ({
                     key={err.errorType}
                     type="button"
                     onClick={() => toggleErrorType(err.errorType)}
-                    className={`min-h-[42px] px-3 py-2 rounded-xl border text-right flex items-center justify-between gap-2 cursor-pointer transition-all ${
+                    className={`min-h-[42px] px-3 py-2 rounded-xl border text-right flex items-center justify-between gap-2 cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 ${
                       active
-                        ? 'bg-blue-600/25 border-blue-500 text-white font-bold'
-                        : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700'
+                        ? 'bg-blue-600/35 border-blue-400 text-white font-bold'
+                        : 'bg-slate-950 border-slate-700 text-slate-200 hover:border-slate-500'
                     }`}
                   >
                     <span className="truncate">{err.label}</span>
-                    <span className="font-mono text-slate-400 shrink-0">{err.count}</span>
+                    <span className="font-mono text-slate-300 shrink-0">{err.count}</span>
                   </button>
                 );
               })}

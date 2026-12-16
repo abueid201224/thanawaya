@@ -1,6 +1,12 @@
 import React, { useState } from 'react';
 import katex from 'katex';
-import { Copy, Check, AlertCircle } from 'lucide-react';
+import { Copy, Check } from 'lucide-react';
+import {
+  cleanLatexForCopy,
+  splitMixedMathSegments
+} from '../services/mathTextFormat';
+
+export { cleanLatexForCopy, splitMixedMathSegments };
 
 interface MathRendererProps {
   latex: string;
@@ -15,10 +21,12 @@ export const MathRenderer: React.FC<MathRendererProps> = ({
 }) => {
   const [copied, setCopied] = useState(false);
 
+  const normalizedLatex = React.useMemo(() => cleanLatexForCopy(latex), [latex]);
+
   // Attempt strict rendering first to catch syntax errors
   const renderResult = React.useMemo<{ html: string | null; error: boolean }>(() => {
     try {
-      const rendered = katex.renderToString(latex, {
+      const rendered = katex.renderToString(normalizedLatex, {
         displayMode: block,
         throwOnError: true,
         strict: false
@@ -27,12 +35,11 @@ export const MathRenderer: React.FC<MathRendererProps> = ({
     } catch {
       // Fallback attempt with non-throwing mode
       try {
-        const softRendered = katex.renderToString(latex, {
+        const softRendered = katex.renderToString(normalizedLatex, {
           displayMode: block,
           throwOnError: false,
           strict: false
         });
-        // If KaTeX wrapped in error class, treat as error fallback
         if (softRendered.includes('katex-error')) {
           return { html: null, error: true };
         }
@@ -41,37 +48,37 @@ export const MathRenderer: React.FC<MathRendererProps> = ({
         return { html: null, error: true };
       }
     }
-  }, [latex, block]);
+  }, [normalizedLatex, block]);
 
   const handleCopyLatex = (e: React.MouseEvent) => {
     e.stopPropagation();
-    navigator.clipboard.writeText(latex);
+    navigator.clipboard.writeText(normalizedLatex);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
 
-  // Graceful Fallback if KaTeX rendering fails: Show text formula + Copy LaTeX button
+  // Graceful Fallback if KaTeX rendering fails: Show clean LTR formula + Copy LaTeX button
   if (renderResult.error || !renderResult.html) {
     return (
       <span
-        className={`inline-flex items-center gap-2 p-1.5 px-2.5 rounded-lg bg-amber-950/30 border border-amber-600/40 text-amber-200 text-xs font-mono my-1 ${
-          block ? 'w-full justify-between' : 'inline-flex'
+        className={`math-bidi-isolate items-center gap-2 p-1.5 px-2.5 rounded-lg bg-amber-950/80 border border-amber-500/50 text-amber-100 text-xs font-mono my-1 ${
+          block ? 'w-full flex justify-between overflow-x-auto' : 'inline-flex'
         } ${className}`}
         dir="ltr"
         title="تعذر تصيير المعادلة برمجياً - يتم عرض النص القياسي مع إمكانية النسخ"
       >
         <span className="truncate max-w-xs sm:max-w-md select-all text-left">
-          {latex}
+          {normalizedLatex}
         </span>
         <button
           onClick={handleCopyLatex}
           type="button"
-          className="px-2 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 hover:text-white border border-amber-500/30 text-[10px] font-sans font-bold flex items-center gap-1 transition-all shrink-0 cursor-pointer"
+          className="px-2 py-0.5 rounded bg-amber-500/25 hover:bg-amber-500/40 text-amber-100 border border-amber-400/50 text-[10px] font-sans font-bold flex items-center gap-1 transition-all shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
           title="نسخ كود LaTeX إلى الحافظة"
         >
           {copied ? (
             <>
-              <Check className="w-3 h-3 text-emerald-400" />
+              <Check className="w-3 h-3 text-emerald-300" />
               <span>تم النسخ</span>
             </>
           ) : (
@@ -88,38 +95,67 @@ export const MathRenderer: React.FC<MathRendererProps> = ({
   return (
     <span
       dir="ltr"
-      aria-label={latex}
-      className={`math-rendered max-w-full overflow-x-auto align-middle ${block ? 'my-2 block text-center' : 'inline-block'} ${className}`}
+      aria-label={normalizedLatex}
+      className={`math-rendered math-bidi-isolate ${
+        block ? 'math-block-scroll my-2 block text-center' : 'inline-block align-middle'
+      } ${className}`}
       dangerouslySetInnerHTML={{ __html: renderResult.html }}
     />
   );
 };
 
+interface MixedTextRendererProps {
+  text: string;
+  className?: string;
+  inline?: boolean;
+}
+
 /**
- * Helper component that renders Arabic text containing inline math formatted with $...$ or $$...$$
+ * Renders Arabic RTL text containing $...$, $$...$$, or inline Latin mathematical expressions
+ * while strictly isolating LTR math segments so brackets, signs, and units never flip.
  */
-export const MixedTextRenderer: React.FC<{ text: string; className?: string }> = ({
+export const MixedTextRenderer: React.FC<MixedTextRendererProps> = ({
   text,
-  className = ''
+  className = '',
+  inline = false
 }) => {
-  // Split on $$...$$ (block) and $...$ (inline)
   const parts = React.useMemo(() => {
-    const regex = /(\$\$[\s\S]+?\$\$|\$[^\$]+?\$)/g;
-    const tokens = text.split(regex);
+    const tokens = splitMixedMathSegments(text);
     return tokens.map((token, i) => {
-      if (token.startsWith('$$') && token.endsWith('$$')) {
-        const formula = token.slice(2, -2).trim();
-        return <MathRenderer key={i} latex={formula} block={true} />;
-      } else if (token.startsWith('$') && token.endsWith('$')) {
-        const formula = token.slice(1, -1).trim();
-        return <MathRenderer key={i} latex={formula} block={false} />;
-      } else {
-        return <span key={i}>{token}</span>;
+      if (token.kind === 'display_latex') {
+        return <MathRenderer key={i} latex={token.value} block={true} />;
       }
+      if (token.kind === 'inline_latex') {
+        return <MathRenderer key={i} latex={token.value} block={false} />;
+      }
+      if (token.kind === 'ltr_fragment') {
+        return (
+          <span
+            key={i}
+            dir="ltr"
+            className="math-bidi-isolate font-mono text-[0.94em] mx-0.5"
+          >
+            {token.value}
+          </span>
+        );
+      }
+      return <span key={i}>{token.value}</span>;
     });
   }, [text]);
 
+  const useInlineTag = inline || className.split(/\s+/).includes('inline');
+  if (useInlineTag) {
+    return <span className={`leading-relaxed ${className}`}>{parts}</span>;
+  }
+
   return <div className={`leading-relaxed ${className}`}>{parts}</div>;
 };
+
+/**
+ * Semantic alias for MixedTextRenderer enforcing RTL/LTR bidirectional isolation.
+ */
+export const MathText: React.FC<MixedTextRendererProps> = (props) => (
+  <MixedTextRenderer {...props} />
+);
 
 export default MathRenderer;

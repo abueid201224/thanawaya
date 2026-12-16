@@ -6,7 +6,7 @@ import {
   AlertTriangle,
   BookOpen
 } from 'lucide-react';
-import { MathRenderer } from './MathRenderer';
+import { MathRenderer, MixedTextRenderer } from './MathRenderer';
 import { studyPersistenceService } from '../services/studyPersistenceService';
 
 interface RubricStep {
@@ -184,13 +184,13 @@ export const HandwrittenEssayGraderView: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Question + Student Notes */}
         <div className="lg:col-span-5 space-y-4">
-          <div className="p-5 rounded-2xl bg-white border border-slate-200 space-y-3 shadow-xs">
+          <div className="p-5 rounded-2xl bg-white border border-slate-200 space-y-3 shadow-xs avoid-page-break" data-printable-card="true">
             <div className="flex items-center justify-between text-xs text-slate-600">
               <span className="font-bold text-blue-700">{activeProblem.subjectAr}</span>
               <span className="tabular-nums font-bold">{activeProblem.totalMarks} درجات مقالية</span>
             </div>
             <h3 className="text-sm font-bold text-slate-900 leading-relaxed">
-              {activeProblem.questionPrompt}
+              <MixedTextRenderer text={activeProblem.questionPrompt} inline />
             </h3>
           </div>
 
@@ -227,7 +227,8 @@ export const HandwrittenEssayGraderView: React.FC = () => {
               return (
                 <div
                   key={idx}
-                  className={`p-5 rounded-2xl border space-y-3 shadow-xs transition-colors ${
+                  data-printable-card="true"
+                  className={`p-5 rounded-2xl border space-y-3 shadow-xs transition-colors avoid-page-break ${
                     isChecked
                       ? 'bg-emerald-50/40 border-emerald-400'
                       : 'bg-white border-slate-200'
@@ -238,7 +239,7 @@ export const HandwrittenEssayGraderView: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => toggleStep(idx)}
-                      className={`min-h-[40px] px-3.5 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+                      className={`min-h-[40px] px-3.5 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
                         isChecked
                           ? 'bg-emerald-700 text-white border-emerald-700'
                           : 'bg-slate-50 text-slate-800 border-slate-300 hover:bg-slate-100'
@@ -258,20 +259,22 @@ export const HandwrittenEssayGraderView: React.FC = () => {
                     </button>
                   </div>
 
-                  <p className="text-xs text-slate-700 leading-relaxed">
-                    {step.verificationChecklist}
-                  </p>
+                  <div className="text-xs text-slate-700 leading-relaxed">
+                    <MixedTextRenderer text={step.verificationChecklist} inline />
+                  </div>
 
                   <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
                     <div className="text-[11px] font-bold text-blue-800">المرجع الرياضي للخطوة:</div>
-                    <div className="py-1">
+                    <div className="py-1 overflow-x-auto">
                       <MathRenderer latex={step.officialAnswerModel} block={true} />
                     </div>
                   </div>
 
                   <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 flex items-start gap-2">
                     <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
-                    <span>تنبيه شائع: {step.commonPitfall}</span>
+                    <span>
+                      تنبيه شائع: <MixedTextRenderer text={step.commonPitfall} inline />
+                    </span>
                   </div>
                 </div>
               );

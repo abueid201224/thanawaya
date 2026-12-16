@@ -59,7 +59,7 @@ export const DailyPlannerView: React.FC<DailyPlannerViewProps> = ({
 
   // Handle Timer Countdown
   React.useEffect(() => {
-    let interval: any = null;
+    let interval: ReturnType<typeof setInterval> | null = null;
     if (isTimerRunning && timerSeconds > 0) {
       interval = setInterval(() => {
         setTimerSeconds((prev) => prev - 1);
@@ -70,7 +70,9 @@ export const DailyPlannerView: React.FC<DailyPlannerViewProps> = ({
         onOpenBreakGuide();
       }
     }
-    return () => clearInterval(interval);
+    return () => {
+      if (interval) clearInterval(interval);
+    };
   }, [isTimerRunning, timerSeconds, timerMode, onOpenBreakGuide]);
 
   const formatTimer = (totalSecs: number) => {
@@ -184,70 +186,72 @@ export const DailyPlannerView: React.FC<DailyPlannerViewProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Top Banner: Daily Routine & AI Priority Overview */}
-      <div className="rounded-3xl bg-gradient-to-r from-blue-950/70 via-slate-900 to-indigo-950/60 border border-blue-800/40 p-6 lg:p-7 relative overflow-hidden shadow-2xl">
+      {/* Top Banner: Daily Routine & Priority Overview */}
+      <div className="rounded-3xl bg-slate-900 border border-slate-700 p-6 lg:p-7 relative overflow-hidden shadow-xl">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
           <div className="space-y-3 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 text-blue-300 text-xs font-semibold border border-blue-500/30">
-              <Sparkles className="w-3.5 h-3.5 text-blue-400" />
-              المخطط الدراسي اليومي الذكي • معدل وفق أهدافك الدراسية
+            <div className="flex items-center gap-2 text-blue-200 text-xs font-semibold">
+              <Sparkles className="w-4 h-4 text-blue-300 shrink-0" />
+              <span>المخطط الدراسي اليومي الذكي • معدل وفق أهدافك الدراسية</span>
             </div>
             <h2 className="text-2xl lg:text-3xl font-bold text-white tracking-tight">
               جدولك اليومي للدراسة والمذاكرة والتدريب
             </h2>
-            <p className="text-slate-300 text-sm leading-relaxed">
+            <p className="text-slate-200 text-sm leading-relaxed">
               تم توزيع الجلسات اليومية بين الفهم والتدريب العملي والاستراحات الموجهة. المعلم الذكي يواكب تقدمك ويقترح لك الأولوية في كل حصة لتغطية النقاط التي لا يخلو منها الامتحان.
             </p>
 
             {/* Quick stats in banner */}
-            <div className="flex flex-wrap items-center gap-4 pt-1">
-              <div className="flex items-center gap-2 text-xs bg-slate-900/80 px-3 py-1.5 rounded-xl border border-slate-700/60">
-                <Target className="w-4 h-4 text-emerald-400" />
-                <span className="text-slate-400">إنجاز اليوم:</span>
-                <span className="font-bold text-emerald-400 font-mono">
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <div className="flex items-center gap-2 text-xs bg-slate-950 px-3.5 py-2 rounded-xl border border-slate-700 tabular-nums">
+                <Target className="w-4 h-4 text-emerald-300 shrink-0" />
+                <span className="text-slate-300">إنجاز اليوم:</span>
+                <span className="font-bold text-emerald-300 font-mono">
                   {completedCount} من {schedule.length} مهام ({progressPercent}%)
                 </span>
               </div>
 
-              <div className="flex items-center gap-2 text-xs bg-slate-900/80 px-3 py-1.5 rounded-xl border border-slate-700/60">
-                <Clock className="w-4 h-4 text-blue-400" />
-                <span className="text-slate-400">إجمالي الساعات المجدولة:</span>
-                <span className="font-bold text-blue-400 font-mono">٦ ساعات و ٣٠ دقيقة</span>
+              <div className="flex items-center gap-2 text-xs bg-slate-950 px-3.5 py-2 rounded-xl border border-slate-700 tabular-nums">
+                <Clock className="w-4 h-4 text-blue-300 shrink-0" />
+                <span className="text-slate-300">إجمالي الساعات المجدولة:</span>
+                <span className="font-bold text-blue-200 font-mono">٦ ساعات و ٣٠ دقيقة</span>
               </div>
             </div>
           </div>
 
           {/* Pomodoro Timer Widget */}
-          <div className="bg-slate-900/90 border border-slate-700/70 rounded-2xl p-5 min-w-[290px] shadow-2xl space-y-4">
-            <div className="flex items-center justify-between">
+          <div className="bg-slate-950 border border-slate-700 rounded-2xl p-5 min-w-[290px] shadow-xl space-y-4">
+            <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Clock className="w-4 h-4 text-amber-400" />
+                <Clock className="w-4 h-4 text-amber-300 shrink-0" />
                 <span className="text-xs font-bold text-white">
                   {timerMode === 'study' ? 'جلسة تركيز ومذاكرة (بومودورو)' : 'استراحة نشطة موجهة'}
                 </span>
               </div>
               <button
+                type="button"
                 onClick={() => {
                   setTimerMode(timerMode === 'study' ? 'break' : 'study');
                   setTimerSeconds(timerMode === 'study' ? 10 * 60 : 50 * 60);
                   setIsTimerRunning(false);
                 }}
-                className="text-[10px] text-blue-400 hover:underline cursor-pointer"
+                className="text-xs font-semibold text-blue-300 hover:text-blue-200 hover:underline cursor-pointer rounded px-1.5 py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
               >
                 تبديل لل{timerMode === 'study' ? 'استراحة' : 'مذاكرة'}
               </button>
             </div>
 
             {/* Timer Display */}
-            <div className="text-center py-2 bg-slate-950 rounded-xl border border-slate-800 font-mono text-3xl font-extrabold tracking-wider text-amber-400">
+            <div className="text-center py-2.5 bg-slate-900 rounded-xl border border-slate-600 font-mono tabular-nums text-3xl font-extrabold tracking-wider text-amber-200">
               {formatTimer(timerSeconds)}
             </div>
 
             {/* Timer Controls */}
             <div className="flex items-center gap-2 justify-center">
               <button
+                type="button"
                 onClick={() => setIsTimerRunning(!isTimerRunning)}
-                className={`px-5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all shadow-md cursor-pointer ${
+                className={`min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all shadow-md cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
                   isTimerRunning
                     ? 'bg-amber-600 hover:bg-amber-500 text-white'
                     : 'bg-emerald-600 hover:bg-emerald-500 text-white'
@@ -258,19 +262,22 @@ export const DailyPlannerView: React.FC<DailyPlannerViewProps> = ({
               </button>
 
               <button
+                type="button"
                 onClick={() => {
                   setIsTimerRunning(false);
                   setTimerSeconds(timerMode === 'study' ? 50 * 60 : 10 * 60);
                 }}
-                className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition-all cursor-pointer"
+                className="min-h-[40px] min-w-[40px] p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600 transition-all cursor-pointer flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
                 title="إعادة ضبط المؤقت"
+                aria-label="إعادة ضبط المؤقت"
               >
                 <RotateCcw className="w-4 h-4" />
               </button>
 
               <button
+                type="button"
                 onClick={onOpenBreakGuide}
-                className="px-3 py-2 rounded-xl bg-purple-950/60 border border-purple-500/30 text-purple-300 hover:bg-purple-900/40 text-xs font-medium transition-all cursor-pointer flex items-center gap-1"
+                className="min-h-[40px] px-3 py-2 rounded-xl bg-purple-900/70 border border-purple-400/50 text-purple-100 hover:bg-purple-800 text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-300"
                 title="فتح كبسولة نصائح الاستراحة وتحفيز فاينمان"
               >
                 <Coffee className="w-3.5 h-3.5" />
@@ -281,26 +288,30 @@ export const DailyPlannerView: React.FC<DailyPlannerViewProps> = ({
         </div>
       </div>
 
-      {/* Schedule Actions & Add Slot Button */}
+      {/* Schedule Actions & Add Slot Button (on light workspace background) */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-2">
-          <Calendar className="w-5 h-5 text-blue-400" />
-          <h3 className="text-lg font-bold text-white">جدول مهام اليوم الدراسي التفاعلي</h3>
-          <span className="text-xs text-slate-400 font-mono">({schedule.length} حصص وفترات)</span>
+          <Calendar className="w-5 h-5 text-blue-700 shrink-0" />
+          <h3 className="text-lg font-bold text-slate-900">جدول مهام اليوم الدراسي التفاعلي</h3>
+          <span className="text-xs text-slate-600 font-mono font-semibold tabular-nums">
+            ({schedule.length} حصص وفترات)
+          </span>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 no-print">
           <button
+            type="button"
             onClick={handleTriggerDynamicReschedule}
-            className="bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/40 px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-sm"
+            className="min-h-[40px] bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-300 px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
           >
-            <RefreshCw className="w-3.5 h-3.5 text-indigo-400" />
+            <RefreshCw className="w-3.5 h-3.5 text-indigo-700" />
             <span>إعادة الجدولة الذكية (Dynamic Re-scheduling)</span>
           </button>
 
           <button
+            type="button"
             onClick={handleOpenAddModal}
-            className="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all shadow-md shadow-blue-600/30 cursor-pointer"
+            className="min-h-[40px] bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all shadow-md shadow-blue-600/25 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
           >
             <Plus className="w-4 h-4" />
             <span>إضافة حصة أو تدريب جديد</span>
@@ -310,75 +321,92 @@ export const DailyPlannerView: React.FC<DailyPlannerViewProps> = ({
 
       {/* Schedule Slots List */}
       <div className="space-y-3.5">
-        {schedule.map((slot, index) => {
+        {schedule.map((slot) => {
           const isBreak = slot.slotType === 'break';
+
+          const cardSurfaceClass = slot.isCompleted
+            ? 'bg-emerald-50/80 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-700 shadow-xs'
+            : isBreak
+            ? 'bg-purple-50/80 dark:bg-purple-950/40 border-purple-300 dark:border-purple-700 shadow-xs'
+            : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 hover:border-blue-500 dark:hover:border-blue-400 shadow-sm';
+
+          const slotTypeLabel =
+            slot.slotType === 'study'
+              ? 'مذاكرة ومفاهيم'
+              : slot.slotType === 'practice'
+              ? 'تدريب وحل مسائل'
+              : slot.slotType === 'revision'
+              ? 'مراجعة ختامية'
+              : 'راحة وتنفس';
 
           return (
             <div
               key={slot.id}
-              className={`rounded-2xl border transition-all p-4 lg:p-5 relative ${
-                slot.isCompleted
-                  ? 'bg-slate-900/40 border-slate-800/80 opacity-80'
-                  : isBreak
-                  ? 'bg-purple-950/20 border-purple-800/40 shadow-sm'
-                  : 'bg-slate-900/80 border-slate-800 hover:border-slate-700 shadow-lg'
-              }`}
+              data-printable-card="true"
+              className={`rounded-2xl border transition-colors p-4 lg:p-5 relative avoid-page-break ${cardSurfaceClass}`}
             >
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 {/* Left Block: Checkbox, Time, Title */}
-                <div className="flex items-start gap-3.5 flex-1">
+                <div className="flex items-start gap-3.5 flex-1 min-w-0">
                   {/* Completion Toggle */}
                   <button
+                    type="button"
                     onClick={() => handleToggleSlotCompleted(slot.id)}
-                    className={`mt-1 w-6 h-6 rounded-lg border flex items-center justify-center transition-all cursor-pointer ${
+                    aria-label={slot.isCompleted ? `إلغاء إكمال ${slot.topic}` : `تحديد ${slot.topic} كمكتمل`}
+                    className={`mt-1 w-7 h-7 rounded-lg border-2 flex items-center justify-center transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
                       slot.isCompleted
-                        ? 'bg-emerald-600 border-emerald-500 text-white'
-                        : 'border-slate-600 hover:border-blue-400 text-transparent'
+                        ? 'bg-emerald-700 border-emerald-700 text-white'
+                        : 'bg-white dark:bg-slate-950 border-slate-500 dark:border-slate-500 hover:border-blue-600 text-transparent'
                     }`}
                     title={slot.isCompleted ? 'إلغاء الإكمال' : 'تحديد كمكتمل'}
                   >
                     <Check className="w-4 h-4 stroke-[3]" />
                   </button>
 
-                  <div className="space-y-1.5 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      {/* Time Badge */}
-                      <span className="font-mono text-xs font-bold px-2.5 py-0.5 rounded-lg bg-slate-800 text-blue-400 border border-slate-700">
+                  <div className="space-y-2 flex-1 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2.5 text-xs">
+                      {/* Time Window Indicator (WCAG AAA high contrast) */}
+                      <span
+                        dir="ltr"
+                        className="font-mono font-bold px-2.5 py-1 rounded-lg bg-slate-900 text-white dark:bg-slate-950 dark:text-blue-200 border border-slate-800 dark:border-slate-600 tabular-nums shrink-0"
+                      >
                         {slot.timeStart} - {slot.timeEnd}
                       </span>
 
-                      {/* Subject Badge */}
-                      <span
-                        className={`text-xs px-2.5 py-0.5 rounded-lg font-semibold ${
-                          isBreak
-                            ? 'bg-purple-500/20 text-purple-300 border border-purple-500/30'
-                            : 'bg-blue-500/10 text-blue-400 border border-blue-500/20'
-                        }`}
-                      >
-                        {slot.subjectNameAr}
-                      </span>
+                      {/* Clean unboxed metadata (Subject · Type) */}
+                      <div className="flex flex-wrap items-center gap-1.5 font-bold text-slate-800 dark:text-slate-100">
+                        <span className={isBreak ? 'text-purple-900 dark:text-purple-200' : 'text-blue-900 dark:text-blue-200'}>
+                          {slot.subjectNameAr}
+                        </span>
+                        <span aria-hidden="true" className="text-slate-500">·</span>
+                        <span className="text-slate-700 dark:text-slate-300 font-semibold">
+                          {slotTypeLabel}
+                        </span>
+                      </div>
 
-                      {/* Slot Type */}
-                      <span className="text-[11px] px-2 py-0.5 rounded bg-slate-800/70 text-slate-300">
-                        {slot.slotType === 'study' && '📖 مذاكرة ومفاهيم'}
-                        {slot.slotType === 'practice' && '✏️ تدريب وحل مسائل'}
-                        {slot.slotType === 'revision' && '🔄 مراجعة ختامية'}
-                        {slot.slotType === 'break' && '☕ راحة وتنفس'}
-                      </span>
+                      {/* Completion Dual-Coded State */}
+                      {slot.isCompleted && (
+                        <span className="inline-flex items-center gap-1 font-bold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-950 border border-emerald-400 dark:bg-emerald-900/70 dark:text-emerald-100 dark:border-emerald-500">
+                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-800 dark:text-emerald-200 shrink-0" />
+                          <span>تم الإنجاز</span>
+                        </span>
+                      )}
 
-                      {/* Priority */}
-                      {slot.priority === 'critical' && (
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-400 border border-rose-500/30 flex items-center gap-1">
-                          <Zap className="w-3 h-3" />
-                          أهمية قصوى
+                      {/* Priority State */}
+                      {slot.priority === 'critical' && !slot.isCompleted && (
+                        <span className="inline-flex items-center gap-1 font-bold px-2.5 py-1 rounded-lg bg-rose-100 text-rose-950 border border-rose-300 dark:bg-rose-950 dark:text-rose-100 dark:border-rose-500/70">
+                          <Zap className="w-3.5 h-3.5 text-rose-700 dark:text-rose-200 shrink-0" />
+                          <span>أهمية قصوى</span>
                         </span>
                       )}
                     </div>
 
                     {/* Topic Title */}
                     <h4
-                      className={`text-base font-bold ${
-                        slot.isCompleted ? 'text-slate-400 line-through' : 'text-white'
+                      className={`text-base font-bold leading-snug ${
+                        slot.isCompleted
+                          ? 'text-slate-700 dark:text-slate-300 line-through'
+                          : 'text-slate-900 dark:text-white'
                       }`}
                     >
                       {slot.topic}
@@ -386,10 +414,10 @@ export const DailyPlannerView: React.FC<DailyPlannerViewProps> = ({
 
                     {/* AI Dynamic Priority Reason */}
                     {slot.aiPriorityReason && (
-                      <div className="flex items-start gap-1.5 text-xs text-indigo-300 bg-indigo-950/30 border border-indigo-800/30 rounded-xl p-2.5 mt-1.5 leading-relaxed">
-                        <Sparkles className="w-4 h-4 text-indigo-400 shrink-0 mt-0.5" />
+                      <div className="flex items-start gap-2 text-xs text-indigo-950 dark:text-indigo-100 bg-indigo-50 dark:bg-indigo-950 border border-indigo-200 dark:border-indigo-700/80 rounded-xl p-3 mt-1.5 leading-relaxed">
+                        <Sparkles className="w-4 h-4 text-indigo-700 dark:text-indigo-200 shrink-0 mt-0.5" />
                         <div>
-                          <span className="font-semibold">توجيه الأولوية الذكي: </span>
+                          <span className="font-bold">توجيه الأولوية الذكي: </span>
                           <span>{slot.aiPriorityReason}</span>
                         </div>
                       </div>
@@ -398,40 +426,46 @@ export const DailyPlannerView: React.FC<DailyPlannerViewProps> = ({
                 </div>
 
                 {/* Right Block: Action Buttons */}
-                <div className="flex items-center flex-wrap gap-2 mr-9 lg:mr-0">
+                <div className="flex items-center flex-wrap gap-2 mr-10 lg:mr-0 no-print shrink-0">
                   {!isBreak && (
                     <button
+                      type="button"
                       onClick={() => onSelectSlotForTutor(slot)}
-                      className="px-3.5 py-1.5 rounded-xl bg-blue-600/20 hover:bg-blue-600 text-blue-300 hover:text-white border border-blue-500/30 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+                      className="min-h-[40px] px-3.5 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white border border-blue-800 text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-1"
                       title="بدء استشارة ومذاكرة هذا الدرس مع المعلم الذكي"
                     >
-                      <BookOpen className="w-3.5 h-3.5" />
+                      <BookOpen className="w-3.5 h-3.5 shrink-0" />
                       <span>شرح الدرس الذكي</span>
                     </button>
                   )}
 
                   {isBreak && (
                     <button
+                      type="button"
                       onClick={onOpenBreakGuide}
-                      className="px-3.5 py-1.5 rounded-xl bg-purple-600/20 hover:bg-purple-600 text-purple-300 hover:text-white border border-purple-500/30 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+                      className="min-h-[40px] px-3.5 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-white border border-purple-800 text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-600 focus-visible:ring-offset-1"
                     >
-                      <Coffee className="w-3.5 h-3.5" />
+                      <Coffee className="w-3.5 h-3.5 shrink-0" />
                       <span>نصائح الراحة والتحفيز</span>
                     </button>
                   )}
 
                   <button
+                    type="button"
                     onClick={() => handleOpenEditModal(slot)}
-                    className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition-all cursor-pointer"
+                    className="min-h-[40px] min-w-[40px] p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-600 transition-colors cursor-pointer flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
                     title="تعديل توقيت أو بيانات الحصة"
+                    aria-label="تعديل توقيت أو بيانات الحصة"
                   >
                     <Edit2 className="w-3.5 h-3.5" />
                   </button>
 
                   <button
+                    type="button"
                     onClick={() => handleDeleteSlot(slot.id)}
-                    className="p-2 rounded-xl bg-slate-800 hover:bg-rose-950/60 text-slate-400 hover:text-rose-400 transition-all cursor-pointer"
+                    className="min-h-[40px] min-w-[40px] p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-rose-100 dark:hover:bg-rose-900 text-slate-800 dark:text-slate-100 hover:text-rose-900 dark:hover:text-rose-100 border border-slate-300 dark:border-slate-600 hover:border-rose-400 transition-colors cursor-pointer flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600"
                     title="حذف هذه الحصة"
+                    aria-label="حذف هذه الحصة"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -463,34 +497,34 @@ export const DailyPlannerView: React.FC<DailyPlannerViewProps> = ({
               {/* Times */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-400 mb-1">وقت البدء (س:د)</label>
+                  <label className="block text-slate-200 font-semibold mb-1">وقت البدء (س:د)</label>
                   <input
                     type="time"
                     value={formTimeStart}
                     onChange={(e) => setFormTimeStart(e.target.value)}
                     required
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white font-mono"
+                    className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono focus:outline-none focus:border-blue-400"
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-400 mb-1">وقت الانتهاء (س:د)</label>
+                  <label className="block text-slate-200 font-semibold mb-1">وقت الانتهاء (س:د)</label>
                   <input
                     type="time"
                     value={formTimeEnd}
                     onChange={(e) => setFormTimeEnd(e.target.value)}
                     required
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white font-mono"
+                    className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono focus:outline-none focus:border-blue-400"
                   />
                 </div>
               </div>
 
               {/* Subject */}
               <div>
-                <label className="block text-slate-400 mb-1">المادة الدراسية</label>
+                <label className="block text-slate-200 font-semibold mb-1">المادة الدراسية</label>
                 <select
                   value={formSubjectCode}
                   onChange={(e) => setFormSubjectCode(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white"
+                  className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-blue-400"
                 >
                   <option value="CALCULUS">التفاضل والتكامل</option>
                   <option value="ALGEBRA_SOLID_GEO">الجبر والهندسة الفراغية</option>
@@ -505,25 +539,25 @@ export const DailyPlannerView: React.FC<DailyPlannerViewProps> = ({
 
               {/* Topic */}
               <div>
-                <label className="block text-slate-400 mb-1">عنوان الدرس / المهمة المستهدفة</label>
+                <label className="block text-slate-200 font-semibold mb-1">عنوان الدرس / المهمة المستهدفة</label>
                 <input
                   type="text"
                   value={formTopic}
                   onChange={(e) => setFormTopic(e.target.value)}
                   placeholder="مثلاً: حل مسائل المعدلات الزمنية على الدائرة والكرة"
                   required
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white"
+                  className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white placeholder-slate-400 focus:outline-none focus:border-blue-400"
                 />
               </div>
 
               {/* Type and Priority */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-400 mb-1">نوع الجلسة</label>
+                  <label className="block text-slate-200 font-semibold mb-1">نوع الجلسة</label>
                   <select
                     value={formSlotType}
                     onChange={(e) => setFormSlotType(e.target.value as SlotType)}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white"
+                    className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-blue-400"
                   >
                     <option value="study">مذاكرة وفهم مفاهيم</option>
                     <option value="practice">تدريب وحل مسائل</option>
@@ -532,11 +566,11 @@ export const DailyPlannerView: React.FC<DailyPlannerViewProps> = ({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-slate-400 mb-1">درجة الأولوية</label>
+                  <label className="block text-slate-200 font-semibold mb-1">درجة الأولوية</label>
                   <select
                     value={formPriority}
                     onChange={(e) => setFormPriority(e.target.value as PriorityLevel)}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white"
+                    className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-blue-400"
                   >
                     <option value="critical">أهمية قصوى (مؤكدة بالامتحان)</option>
                     <option value="high">مرتفعة</option>
@@ -547,27 +581,27 @@ export const DailyPlannerView: React.FC<DailyPlannerViewProps> = ({
 
               {/* AI Reason */}
               <div>
-                <label className="block text-slate-400 mb-1">سبب الأولوية أو ملاحظة شخصية</label>
+                <label className="block text-slate-200 font-semibold mb-1">سبب الأولوية أو ملاحظة شخصية</label>
                 <textarea
                   value={formAiReason}
                   onChange={(e) => setFormAiReason(e.target.value)}
                   placeholder="مثلاً: حل 5 مسائل امتحانات سابقة لتثبيت الفكرة"
                   rows={2}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white"
+                  className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white placeholder-slate-400 focus:outline-none focus:border-blue-400"
                 />
               </div>
 
-              <div className="flex justify-end gap-2 pt-2 border-t border-slate-800">
+              <div className="flex justify-end gap-2 pt-2 border-t border-slate-700">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700"
+                  className="min-h-[40px] px-4 py-2 rounded-xl bg-slate-800 text-slate-100 hover:bg-slate-700 font-semibold cursor-pointer"
                 >
                   إلغاء
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold"
+                  className="min-h-[40px] px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold cursor-pointer"
                 >
                   حفظ في الجدول
                 </button>
@@ -581,39 +615,41 @@ export const DailyPlannerView: React.FC<DailyPlannerViewProps> = ({
       {rescheduleResult && (
         <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
           <div className="bg-slate-900 border border-slate-700 rounded-3xl max-w-xl w-full p-6 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-700">
               <div className="flex items-center gap-2.5">
-                <div className="w-10 h-10 rounded-2xl bg-indigo-600/20 text-indigo-400 flex items-center justify-center border border-indigo-500/30">
-                  <RefreshCw className="w-5 h-5 text-indigo-400" />
+                <div className="w-10 h-10 rounded-2xl bg-indigo-900/70 text-indigo-200 flex items-center justify-center border border-indigo-400/50">
+                  <RefreshCw className="w-5 h-5 text-indigo-200" />
                 </div>
                 <div>
                   <h3 className="text-base font-bold text-white">محرك الجدولة الديناميكي (Dynamic Re-scheduling)</h3>
-                  <span className="text-xs text-indigo-300 font-mono">خوارزمية موازنة العبء الدراسي التلقائية</span>
+                  <span className="text-xs text-indigo-200 font-mono">خوارزمية موازنة العبء الدراسي التلقائية</span>
                 </div>
               </div>
               <button
+                type="button"
                 onClick={() => setRescheduleResult(null)}
-                className="p-1 rounded-lg text-slate-400 hover:text-white"
+                aria-label="إغلاق"
+                className="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             {/* Results stats */}
-            <div className="grid grid-cols-2 gap-3 text-xs">
-              <div className="p-3 bg-slate-950 rounded-xl border border-slate-800">
-                <span className="text-slate-400">الحصص التي أعيد توزيعها:</span>
+            <div className="grid grid-cols-2 gap-3 text-xs tabular-nums">
+              <div className="p-3 bg-slate-950 rounded-xl border border-slate-700">
+                <span className="text-slate-300">الحصص التي أعيد توزيعها:</span>
                 <div className="text-base font-bold text-white mt-0.5">{rescheduleResult.slotsModified} حصص غير مكتملة</div>
               </div>
-              <div className="p-3 bg-slate-950 rounded-xl border border-slate-800">
-                <span className="text-slate-400">فترة التطبيق المقترحة:</span>
-                <div className="text-base font-bold text-indigo-300 mt-0.5 font-mono">١٨:٠٠ إلى ٢٢:٣٠</div>
+              <div className="p-3 bg-slate-950 rounded-xl border border-slate-700">
+                <span className="text-slate-300">فترة التطبيق المقترحة:</span>
+                <div className="text-base font-bold text-indigo-200 mt-0.5 font-mono">١٨:٠٠ إلى ٢٢:٣٠</div>
               </div>
             </div>
 
             {/* Recovery strategy explanation */}
-            <div className="p-4 rounded-2xl bg-indigo-950/20 border border-indigo-800/40 text-xs text-slate-200 space-y-1.5 leading-relaxed">
-              <div className="font-bold text-indigo-300 flex items-center gap-1.5">
+            <div className="p-4 rounded-2xl bg-indigo-950 border border-indigo-700/70 text-xs text-slate-100 space-y-1.5 leading-relaxed">
+              <div className="font-bold text-indigo-200 flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>استراتيجية التعافي والتركيز الذكية:</span>
               </div>
@@ -623,8 +659,9 @@ export const DailyPlannerView: React.FC<DailyPlannerViewProps> = ({
             {/* Actions */}
             <div className="flex items-center justify-end gap-3 pt-2">
               <button
+                type="button"
                 onClick={() => setRescheduleResult(null)}
-                className="px-4 py-2 rounded-xl text-xs text-slate-400 hover:text-white cursor-pointer"
+                className="min-h-[40px] px-4 py-2 rounded-xl text-xs text-slate-200 hover:text-white bg-slate-800 hover:bg-slate-700 cursor-pointer font-semibold"
               >
                 إلغاء والاحتفاظ بالجدول الحالي
               </button>

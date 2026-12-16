@@ -67,6 +67,7 @@ import { UniversalDocumentExportModal } from './components/UniversalDocumentExpo
 import { ServiceDiagnosticsModal } from './components/ServiceDiagnosticsModal';
 import { SecureApiKeyModal } from './components/SecureApiKeyModal';
 import { PracticeAndMistakesView } from './components/PracticeAndMistakesView';
+import { ResearchNotebookAssistantView } from './components/ResearchNotebookAssistantView';
 import { SplashLoader } from './components/SplashLoader';
 import { nativeDesktop } from './services/nativeDesktopBridge';
 import { authService } from './services/authService';
@@ -144,9 +145,11 @@ export default function App() {
     loadJsonState<ScoutedOfficialResource[]>(STORAGE_KEYS.scouted, initialScoutedResources)
   );
 
-  // Skip assessment target & Exams view initial mode
+  // Skip assessment target, Exams view initial mode, focused concept card, & backup refresh token
   const [targetSkipUnit, setTargetSkipUnit] = useState<CurriculumUnit | null>(null);
-  const [examsInitialMode, setExamsInitialMode] = useState<'monthly' | 'smart_mistakes'>('monthly');
+  const [examsInitialMode, setExamsInitialMode] = useState<'monthly' | 'smart_mistakes' | 'speed_drills'>('monthly');
+  const [focusedConceptId, setFocusedConceptId] = useState<string | null>(null);
+  const [dataRevision, setDataRevision] = useState<number>(0);
 
   // Modals & Diagnostic/Export Suites
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
@@ -388,6 +391,79 @@ export default function App() {
     });
   };
 
+  const handleBackupRestored = () => {
+    const nextSchedule = loadJsonState<DailyScheduleSlot[]>(
+      STORAGE_KEYS.schedule,
+      initialDailySchedule
+    );
+    setSchedule(nextSchedule);
+    setActiveSlotForTutor(nextSchedule[0] || null);
+    studyPersistenceService.mirrorScheduleToStore(nextSchedule);
+
+    setLibraryItems(
+      loadJsonState<MultimediaLibraryItem[]>(STORAGE_KEYS.library, initialMultimediaLibrary)
+    );
+    setSubjectProgressList(
+      loadJsonState<SubjectProgress[]>(STORAGE_KEYS.progress, initialSubjectProgress)
+    );
+    setScoutedResources(
+      loadJsonState<ScoutedOfficialResource[]>(STORAGE_KEYS.scouted, initialScoutedResources)
+    );
+
+    const savedUnits = loadJsonState<
+      Array<{
+        id: string;
+        status: CurriculumUnit['status'];
+        skipExamScore?: number;
+        lastAssessmentDate?: string;
+        localResourcesCount: number;
+        lastUpdatedDate?: string;
+      }>
+    >(STORAGE_KEYS.units, []);
+    if (Array.isArray(savedUnits) && savedUnits.length > 0) {
+      const byId = new Map(savedUnits.map((item) => [item.id, item]));
+      setCurriculumUnits(
+        initialCurriculumUnits.map((unit) => {
+          const match = byId.get(unit.id);
+          return match
+            ? {
+                ...unit,
+                status: match.status,
+                skipExamScore: match.skipExamScore,
+                lastAssessmentDate: match.lastAssessmentDate,
+                localResourcesCount: match.localResourcesCount,
+                lastUpdatedDate: match.lastUpdatedDate ?? unit.lastUpdatedDate
+              }
+            : unit;
+        })
+      );
+    } else {
+      setCurriculumUnits(initialCurriculumUnits);
+    }
+
+    const savedExams = loadJsonState<
+      Array<{ id: string; isCompleted: boolean; scoreAwarded?: number }>
+    >(STORAGE_KEYS.exams, []);
+    if (Array.isArray(savedExams) && savedExams.length > 0) {
+      const byId = new Map(savedExams.map((item) => [item.id, item]));
+      setMonthlyExams(
+        initialMonthlyExams.map((exam) => {
+          const match = byId.get(exam.id);
+          return match
+            ? { ...exam, isCompleted: match.isCompleted, scoreAwarded: match.scoreAwarded }
+            : exam;
+        })
+      );
+    } else {
+      setMonthlyExams(initialMonthlyExams);
+    }
+
+    setDataRevision((prev) => prev + 1);
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('thanaweya-backup-restored'));
+    }
+  };
+
   // Register PWA Service Worker (production web runtime only, skipped in dev/preview & Electron desktop)
   React.useEffect(() => {
     if (
@@ -467,6 +543,7 @@ export default function App() {
       } else {
         const docMapping: Record<string, string> = {
           planner: 'doc_schedule_a4',
+          research_notebook: 'doc_exam_essentials_a4',
           curriculum: 'doc_calc_a4',
           skip_exam: 'doc_calc_a4',
           monthly_exams: 'doc_exam_essentials_a4',
@@ -583,10 +660,17 @@ export default function App() {
         {/* Collapsible Services Sidebar */}
         <SidebarNav
           activeService={activeService}
+          isSpeedDrillActive={activeService === 'monthly_exams' && examsInitialMode === 'speed_drills'}
           onSelectService={(srv) => {
             if (srv === 'monthly_exams') setExamsInitialMode('monthly');
             setActiveService(srv);
           }}
+          onSelectSpeedDrills={() => {
+            setExamsInitialMode('speed_drills');
+            setActiveService('monthly_exams');
+          }}
+          onOpenStudentAccount={() => setIsAuthModalOpen(true)}
+          onOpenApiKeySecurity={() => setIsApiKeyModalOpen(true)}
           isCollapsed={isSidebarCollapsed}
           onToggleCollapse={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
           userRole={user.role}
@@ -600,7 +684,7 @@ export default function App() {
         />
 
         {/* Focused Main Stage: ONLY THE ACTIVE SERVICE IS DISPLAYED */}
-        <main className="flex-1 p-4 lg:p-8 overflow-y-auto max-w-7xl mx-auto w-full transition-all">
+        <main className="flex-1 min-w-0 p-4 lg:p-8 overflow-y-auto max-w-7xl mx-auto w-full transition-all">
           {/* SERVICE 1: DAILY STUDY PLANNER */}
           {activeService === 'planner' && (
             <DailyPlannerView
@@ -614,11 +698,16 @@ export default function App() {
           {/* SERVICE 1.5: PRACTICE LOOP, MISTAKE NOTEBOOK & SPACED REPETITION */}
           {activeService === 'practice_hub' && (
             <PracticeAndMistakesView
+              key={`practice-${dataRevision}`}
               units={curriculumUnits}
               exams={getReviewedExamsForStudent(monthlyExams)}
               onOpenSmartMistakeExam={() => {
                 setExamsInitialMode('smart_mistakes');
                 setActiveService('monthly_exams');
+              }}
+              onOpenConceptCard={(conceptId) => {
+                setFocusedConceptId(conceptId);
+                setActiveService('concepts_booklet');
               }}
             />
           )}
@@ -645,6 +734,7 @@ export default function App() {
           {/* SERVICE 4: MONTHLY & MILESTONE EXAMS */}
           {activeService === 'monthly_exams' && (
             <MonthlyExamsView
+              key={`exams-${dataRevision}`}
               exams={getReviewedExamsForStudent(monthlyExams)}
               units={getReviewedUnitsForStudent(curriculumUnits)}
               initialMode={examsInitialMode}
@@ -656,6 +746,7 @@ export default function App() {
           {/* SERVICE 4.5: HEATMAP ANALYTICS & PREDICTIVE ASSESSMENT ENGINE */}
           {activeService === 'heatmap' && (
             <HeatmapAnalyticsView
+              key={`heatmap-${dataRevision}`}
               curriculumUnits={curriculumUnits}
               monthlyExams={monthlyExams}
               onTargetTopicForStudy={handleTargetTopicForStudy}
@@ -664,12 +755,24 @@ export default function App() {
 
           {/* SERVICE 4.6: OFFICIAL MINISTRY CONCEPT BOOKLET (كتيب المفاهيم الرسمي) */}
           {activeService === 'concepts_booklet' && (
-            <OfficialConceptBookletView />
+            <OfficialConceptBookletView
+              key={`booklet-${dataRevision}`}
+              initialFocusedConceptId={focusedConceptId}
+              onConsumeFocusedConcept={() => setFocusedConceptId(null)}
+            />
+          )}
+
+          {/* SERVICE 4.6b: SMART RESEARCH ASSISTANT & GEMINI NOTEBOOK FLASHCARDS */}
+          {activeService === 'research_notebook' && (
+            <ResearchNotebookAssistantView
+              key={`notebook-${dataRevision}`}
+              onOpenApiKeySettings={() => setIsApiKeyModalOpen(true)}
+            />
           )}
 
           {/* SERVICE 4.7: HANDWRITTEN ESSAY VISION GRADER (مصحح المقالي وخط اليد) */}
           {activeService === 'essay_grader' && (
-            <HandwrittenEssayGraderView />
+            <HandwrittenEssayGraderView key={`essay-${dataRevision}`} />
           )}
 
           {/* SERVICE 4.8: INTERACTIVE MATH & PHYSICS CANVAS (الراسم الهندسي والبياني) */}
@@ -767,6 +870,7 @@ export default function App() {
       <SecureApiKeyModal
         isOpen={isApiKeyModalOpen}
         onClose={() => setIsApiKeyModalOpen(false)}
+        onBackupRestored={handleBackupRestored}
       />
 
       {/* Break Motivation Modal */}
@@ -788,6 +892,7 @@ export default function App() {
             setVerifiedAdmin(false);
           }
         }}
+        onBackupRestored={handleBackupRestored}
       />
 
       {/* Offline Storage & PWA Sync Modal */}

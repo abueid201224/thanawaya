@@ -186,6 +186,9 @@ export interface MistakeEntry {
   errorType: MistakeErrorType;
   conceptualHint?: string;
   studentNote?: string;
+  linkedConceptId?: string;
+  linkedConceptTitle?: string;
+  targetedLearningOutcome?: string;
   reviewIntervalDays: SpacedReviewIntervalDays;
   reviewCount: number;
   nextReviewAt: string; // ISO date string

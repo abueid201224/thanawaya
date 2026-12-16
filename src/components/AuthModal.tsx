@@ -17,19 +17,22 @@ import {
   Clock,
   Sparkles,
   X,
-  ExternalLink
+  ExternalLink,
+  HardDrive
 } from 'lucide-react';
 import { UserProfile, UserRole } from '../types';
 import { authService, normalizePhoneDigits } from '../services/authService';
 import { isSupabaseConfigured, SUPABASE_CONFIG_ERROR_ARABIC } from '../services/supabaseClient';
 import { resilientAudio } from '../services/resilientAudioService';
+import { StudentBackupRestoreCard } from './StudentBackupRestoreCard';
 
 export interface AuthModalProps {
   isOpen: boolean;
   onClose: () => void;
   currentUser: UserProfile;
   onUpdateUser: (updatedUser: UserProfile) => void;
-  initialTab?: 'login' | 'register';
+  initialTab?: 'login' | 'register' | 'backup';
+  onBackupRestored?: () => void;
 }
 
 export const EGYPTIAN_GOVERNORATES = [
@@ -67,10 +70,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   onClose,
   currentUser,
   onUpdateUser,
-  initialTab = 'login'
+  initialTab = 'login',
+  onBackupRestored
 }) => {
-  // Tab State: remembered in localStorage
-  const [activeTab, setActiveTab] = useState<'login' | 'register'>(() => {
+  // Tab State: remembered in localStorage for login/register
+  const [activeTab, setActiveTab] = useState<'login' | 'register' | 'backup'>(() => {
+    if (initialTab === 'backup') return 'backup';
     try {
       const saved = localStorage.getItem('thanaweya_last_auth_tab');
       if (saved === 'login' || saved === 'register') return saved;
@@ -123,8 +128,18 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const regPasswordRef = useRef<HTMLInputElement>(null);
   const regPrivacyRef = useRef<HTMLInputElement>(null);
 
-  // Remember active tab preference
+  // Remember login/register tab preference and honor explicit initialTab when modal opens
   useEffect(() => {
+    if (isOpen && initialTab === 'backup') {
+      setViewState('form');
+      setActiveTab('backup');
+    } else if (isOpen && activeTab === 'backup' && initialTab !== 'backup') {
+      setActiveTab(initialTab);
+    }
+  }, [isOpen, initialTab]);
+
+  useEffect(() => {
+    if (activeTab === 'backup') return;
     try {
       localStorage.setItem('thanaweya_last_auth_tab', activeTab);
     } catch {
@@ -596,18 +611,42 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   setFieldErrors({});
                 }}
                 onKeyDown={(e) => {
-                  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-                    setActiveTab('login');
-                  }
+                  if (e.key === 'ArrowLeft') setActiveTab('backup');
+                  if (e.key === 'ArrowRight') setActiveTab('login');
                 }}
-                className={`flex-1 py-2.5 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer ${
+                className={`flex-1 py-2.5 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap ${
                   activeTab === 'register'
                     ? 'bg-white text-blue-700 shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 <User className="w-3.5 h-3.5" />
-                <span>إنشاء حساب طالب جديد</span>
+                <span>إنشاء حساب جديد</span>
+              </button>
+
+              <button
+                id="tab-backup"
+                role="tab"
+                aria-selected={activeTab === 'backup'}
+                aria-controls="panel-backup"
+                tabIndex={activeTab === 'backup' ? 0 : -1}
+                onClick={() => {
+                  setActiveTab('backup');
+                  setGeneralError(null);
+                  setFieldErrors({});
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'ArrowLeft') setActiveTab('login');
+                  if (e.key === 'ArrowRight') setActiveTab('register');
+                }}
+                className={`flex-1 py-2.5 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap ${
+                  activeTab === 'backup'
+                    ? 'bg-white text-blue-700 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                <HardDrive className="w-3.5 h-3.5" />
+                <span>النسخ الاحتياطي (JSON)</span>
               </button>
             </div>
 
@@ -1001,6 +1040,18 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   </button>
                 </div>
               </form>
+            )}
+
+            {/* Tab 3: JSON Backup & Restore Panel */}
+            {activeTab === 'backup' && (
+              <div
+                id="panel-backup"
+                role="tabpanel"
+                aria-labelledby="tab-backup"
+                className="p-6 animate-in fade-in"
+              >
+                <StudentBackupRestoreCard onBackupRestored={onBackupRestored} />
+              </div>
             )}
           </div>
         )}

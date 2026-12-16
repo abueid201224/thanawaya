@@ -13,7 +13,10 @@ import {
   ClipboardCheck,
   Check,
   Layers,
-  Zap
+  Zap,
+  Plus,
+  Sparkles,
+  ExternalLink
 } from 'lucide-react';
 import type {
   CurriculumUnit,
@@ -25,7 +28,7 @@ import type {
   PracticeQuestion,
   SpacedReviewIntervalDays
 } from '../types';
-import { MixedTextRenderer } from './MathRenderer';
+import { MathRenderer, MixedTextRenderer } from './MathRenderer';
 import {
   getReviewedUnitsForStudent,
   getSafeHintLadder,
@@ -37,6 +40,14 @@ import {
   generateInterleavedSession,
   studyPersistenceService
 } from '../services/studyPersistenceService';
+import {
+  ERROR_TAXONOMY_DEFINITIONS,
+  ORDERED_ERROR_TAXONOMY,
+  analyzeMistakeTaxonomyOverview,
+  inferMistakeErrorType,
+  resolveLinkedConceptForMistake,
+  sortMistakesByDiagnosticPriority
+} from '../services/errorTaxonomyService';
 import { CalculusSpeedDrillPanel } from './CalculusSpeedDrillPanel';
 
 interface PracticeAndMistakesViewProps {
@@ -44,7 +55,17 @@ interface PracticeAndMistakesViewProps {
   exams?: MonthlyExam[];
   onDataChanged?: () => void;
   onOpenSmartMistakeExam?: () => void;
+  onOpenConceptCard?: (conceptId: string) => void;
 }
+
+const MANUAL_SUBJECT_NAMES: Record<string, string> = {
+  CALCULUS: 'التفاضل والتكامل',
+  STATICS: 'الاستاتيكا',
+  DYNAMICS: 'الديناميكا',
+  ALGEBRA: 'الجبر',
+  SOLID_GEO: 'الهندسة الفراغية',
+  PHYSICS: 'الفيزياء'
+};
 
 type HubTab = 'practice' | 'interleaved' | 'speed_drill' | 'mistakes' | 'spaced' | 'test';
 
@@ -75,7 +96,8 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
   units,
   exams = [],
   onDataChanged,
-  onOpenSmartMistakeExam
+  onOpenSmartMistakeExam,
+  onOpenConceptCard
 }) => {
   const [activeTab, setActiveTab] = useState<HubTab>('practice');
 
@@ -143,6 +165,14 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
   const [editErrorType, setEditErrorType] = useState<MistakeErrorType>('FORMULA_SELECTION');
   const [editNoteText, setEditNoteText] = useState<string>('');
   const [notebookSaveMessage, setNotebookSaveMessage] = useState<string>('');
+  const [isManualFormOpen, setIsManualFormOpen] = useState<boolean>(false);
+  const [manualSubjectCode, setManualSubjectCode] = useState<string>('CALCULUS');
+  const [manualQuestionText, setManualQuestionText] = useState<string>('');
+  const [manualSelectedAnswer, setManualSelectedAnswer] = useState<string>('');
+  const [manualCorrectAnswer, setManualCorrectAnswer] = useState<string>('');
+  const [manualErrorType, setManualErrorType] = useState<MistakeErrorType>('CONCEPTUAL');
+  const [manualNote, setManualNote] = useState<string>('');
+  const [manualErrorMsg, setManualErrorMsg] = useState<string>('');
 
   // ============================
   // TAB 3: SPACED REPETITION STATE
@@ -247,6 +277,11 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
         setSaveErrorText(attemptRes.error || 'تعذر الحفظ المحلي');
       }
     } else {
+      const inferred = inferMistakeErrorType({
+        question: currentQuestion,
+        selectedKey: selectedOption
+      });
+      setSelectedErrorType(inferred);
       setLiveAnnouncement(
         'إجابة غير صحيحة. يمكنك استخدام التلميح المتدرج أو حفظ الخطأ في دفتر الأخطاء.'
       );
@@ -301,6 +336,33 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
     } else {
       setNotebookSaveMessage(res.error || 'تعذر التحديث');
     }
+  };
+
+  const handleSaveManualMistake = (e: React.FormEvent) => {
+    e.preventDefault();
+    setManualErrorMsg('');
+    const res = studyPersistenceService.captureManualMistake({
+      subjectCode: manualSubjectCode,
+      subjectNameAr: MANUAL_SUBJECT_NAMES[manualSubjectCode] || 'الرياضيات',
+      questionText: manualQuestionText,
+      selectedAnswerText: manualSelectedAnswer,
+      correctAnswerText: manualCorrectAnswer,
+      errorType: manualErrorType,
+      studentNote: manualNote
+    });
+
+    if (!res.ok) {
+      setManualErrorMsg(res.error || 'تعذر حفظ الخطأ اليدوي.');
+      return;
+    }
+
+    setManualQuestionText('');
+    setManualSelectedAnswer('');
+    setManualCorrectAnswer('');
+    setManualNote('');
+    setIsManualFormOpen(false);
+    setNotebookSaveMessage('تم حفظ الخطأ وتصنيفه في الدفتر');
+    refreshMistakes();
   };
 
   // Spaced Repetition logic
@@ -444,20 +506,24 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
     allReviewedQuestions.forEach(({ unit, question }) => {
       const chosen = testAnswers[question.id];
       if (chosen !== question.correctKey) {
+        const inferredErrorType = inferMistakeErrorType({
+          question,
+          selectedKey: chosen || 'غير مجاب'
+        });
         const res = studyPersistenceService.captureMistake({
           question,
           unitId: unit.id,
           subjectCode: unit.subjectCode,
           subjectNameAr: unit.subjectNameAr,
           selectedKey: chosen || 'غير مجاب',
-          errorType: 'FORMULA_SELECTION',
-          studentNote: 'أُضيف تلقائياً بعد تسليم وضع الاختبار'
+          errorType: inferredErrorType,
+          studentNote: `أُضيف تلقائياً بعد تسليم وضع الاختبار (${ERROR_TAXONOMY_DEFINITIONS[inferredErrorType].shortLabelAr})`
         });
         if (!res.ok) savedAll = false;
       }
     });
     refreshMistakes();
-    setTestSavedStatus(savedAll ? 'تم حفظ الأخطاء في دفتر الأخطاء' : 'تعذر حفظ بعض الأخطاء');
+    setTestSavedStatus(savedAll ? 'تم حفظ الأخطاء وتصنيفها تلقائياً في دفتر الأخطاء' : 'تعذر حفظ بعض الأخطاء');
   };
 
   const interleavedSession: InterleavedQuestionItem[] = useMemo(() => {
@@ -512,13 +578,14 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
       studyPersistenceService.recordSpacedReviewOutcome(dueMistakeId, isCorrect);
       setMistakes(studyPersistenceService.getMistakes());
     } else if (!isCorrect) {
+      const inferred = inferMistakeErrorType({ question, selectedKey: chosen });
       studyPersistenceService.captureMistake({
         question,
         unitId: unit.id,
         subjectCode: unit.subjectCode,
         subjectNameAr: unit.subjectNameAr,
         selectedKey: chosen,
-        errorType: 'CONCEPTUAL',
+        errorType: inferred,
         studentNote: 'سُجّل من جلسة التداخل المعرفي (50/30/20)'
       });
       setMistakes(studyPersistenceService.getMistakes());
@@ -529,18 +596,24 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
         ? attemptRes.ok
           ? 'إجابة صحيحة — تم تسجيل التقدم في الجلسة المتداخلة.'
           : 'إجابة صحيحة، لكن تعذر تأكيد الحفظ المحلي.'
-        : 'إجابة غير صحيحة — أُضيف/جُدول السؤال للمراجعة بعد 24 ساعة مع توجيه مفاهيمي.'
+        : 'إجابة غير صحيحة — أُضيف/جُدول السؤال للمراجعة المتباعدة مع ربطه بتصنيف الخطأ.'
     );
     onDataChanged?.();
   };
 
+  const taxonomyOverview = useMemo(
+    () => analyzeMistakeTaxonomyOverview(mistakes),
+    [mistakes]
+  );
+
   const filteredMistakes = useMemo(() => {
-    return mistakes.filter((m) => {
+    const filtered = mistakes.filter((m) => {
       if (!showResolvedMistakes && m.resolved) return false;
       if (filterSubject !== 'ALL' && m.subjectCode !== filterSubject) return false;
       if (filterErrorType !== 'ALL' && m.errorType !== filterErrorType) return false;
       return true;
     });
+    return sortMistakesByDiagnosticPriority(filtered);
   }, [mistakes, showResolvedMistakes, filterSubject, filterErrorType]);
 
   const formatTimer = (secs: number) => {
@@ -876,26 +949,31 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
                   {/* Mistake Capture prompt if wrong */}
                   {selectedOption !== currentQuestion.correctKey && (
                     <div className="p-3.5 rounded-xl bg-white border border-rose-200 space-y-3 text-xs text-slate-800">
-                      <div className="font-bold text-slate-900">
-                        سجّل هذا السؤال في دفتر الأخطاء وحدد سبب الخطأ للمراجعة المتباعدة:
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-bold text-slate-900">
+                          سجّل هذا السؤال في دفتر الأخطاء وحدد سبب الخطأ للمراجعة المتباعدة:
+                        </span>
+                        <span className="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-300 text-[11px] font-bold text-slate-800">
+                          اقتراح تشخيصي تلقائي: {ERROR_TAXONOMY_DEFINITIONS[selectedErrorType].shortLabelAr}
+                        </span>
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                          <label className="block text-slate-600 mb-1">تصنيف الخطأ:</label>
+                          <label className="block text-slate-700 font-semibold mb-1">تصنيف الخطأ (التصنيف الرباعي):</label>
                           <select
                             value={selectedErrorType}
                             onChange={(e) => setSelectedErrorType(e.target.value as MistakeErrorType)}
-                            className="w-full min-h-[40px] bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900"
+                            className="w-full min-h-[40px] bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 font-semibold"
                           >
-                            {Object.entries(MISTAKE_ERROR_LABELS).map(([k, label]) => (
-                              <option key={k} value={k}>
-                                {label}
+                            {ORDERED_ERROR_TAXONOMY.map((def) => (
+                              <option key={def.id} value={def.id}>
+                                {def.labelAr}
                               </option>
                             ))}
                           </select>
                         </div>
                         <div>
-                          <label className="block text-slate-600 mb-1">ملاحظتك المختصرة (اختياري):</label>
+                          <label className="block text-slate-700 font-semibold mb-1">ملاحظتك المختصرة (اختياري):</label>
                           <input
                             type="text"
                             value={mistakeNoteInput}
@@ -905,11 +983,10 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
                           />
                         </div>
                       </div>
-                      {selectedErrorType === 'CONCEPTUAL' && (
-                        <div className="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-amber-900">
-                          الأخطاء المفاهيمية تُجدول تلقائياً للمراجعة الأولى بعد 24 ساعة مع توليد توجيه مفاهيمي.
-                        </div>
-                      )}
+                      <div className={`p-2.5 rounded-lg border text-[11px] space-y-1 ${ERROR_TAXONOMY_DEFINITIONS[selectedErrorType].lightPanelClass}`}>
+                        <div className="font-bold">{ERROR_TAXONOMY_DEFINITIONS[selectedErrorType].priorityBadgeAr}</div>
+                        <div>{ERROR_TAXONOMY_DEFINITIONS[selectedErrorType].spacedRuleAr}</div>
+                      </div>
                       <button
                         type="button"
                         onClick={handleCapturePracticeMistake}
@@ -1128,11 +1205,219 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
       )}
 
       {/* ======================================================== */}
-      {/* TAB 2: MISTAKE NOTEBOOK (دفتر الأخطاء) */}
+      {/* TAB 2: MISTAKE NOTEBOOK (دفتر الأخطاء — التصنيف الرباعي) */}
       {/* ======================================================== */}
       {activeTab === 'mistakes' && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 space-y-5 shadow-xs">
-          {/* Filters */}
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 space-y-6 shadow-xs">
+          {/* 4-Category Cognitive Diagnostic Dashboard */}
+          <div className="rounded-2xl border border-slate-200 bg-slate-50/90 p-4 sm:p-5 space-y-4">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div className="space-y-1">
+                <div className="text-xs font-bold text-indigo-800 flex items-center gap-1.5">
+                  <Sparkles className="w-4 h-4 text-indigo-700" />
+                  <span>التشخيص الذكي لأسباب الأخطاء (التصنيف الرباعي المعتَمَد)</span>
+                </div>
+                <p className="text-xs text-slate-700 leading-relaxed">
+                  {taxonomyOverview.dominantCategory
+                    ? `السبب الأكثر تكراراً حالياً: ${taxonomyOverview.dominantCategory.shortLabelAr} · مستحق للمراجعة اليوم: ${taxonomyOverview.totalDue} · بطاقات مفاهيم مرتبطة: ${taxonomyOverview.linkedConceptsCount}`
+                    : 'سجّل أخطاءك من التدريبات أو يدوياً ليتم تحليل السبب الجذري وربطها ببطاقات كتيب المفاهيم.'}
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsManualFormOpen((v) => !v);
+                    setManualErrorMsg('');
+                  }}
+                  className="min-h-[40px] px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>{isManualFormOpen ? 'إغلاق نموذج الإضافة' : 'تسجيل خطأ جديد يدوياً'}</span>
+                </button>
+
+                {onOpenSmartMistakeExam && (
+                  <button
+                    type="button"
+                    onClick={onOpenSmartMistakeExam}
+                    className="min-h-[40px] px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold whitespace-nowrap cursor-pointer"
+                  >
+                    إنشاء اختبار ذكي من أخطائي
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* 4 Clickable Error Taxonomy Cards */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+              {taxonomyOverview.breakdown.map((item) => {
+                const isSelectedFilter = filterErrorType === item.definition.id;
+                return (
+                  <button
+                    key={item.definition.id}
+                    type="button"
+                    onClick={() =>
+                      setFilterErrorType((prev) =>
+                        prev === item.definition.id ? 'ALL' : item.definition.id
+                      )
+                    }
+                    className={`text-right p-3.5 rounded-xl border transition-all space-y-2 cursor-pointer flex flex-col justify-between ${
+                      isSelectedFilter
+                        ? 'bg-white border-blue-600 ring-2 ring-blue-600/20 shadow-xs'
+                        : 'bg-white border-slate-200 hover:border-slate-400'
+                    }`}
+                  >
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between gap-2 text-[11px]">
+                        <span
+                          className={`px-2 py-0.5 rounded-md border font-bold ${item.definition.lightBadgeClass}`}
+                        >
+                          {item.definition.priorityBadgeAr}
+                        </span>
+                        <span className="font-mono font-bold text-slate-900 tabular-nums text-sm">
+                          {item.unresolvedCount}
+                        </span>
+                      </div>
+                      <div className="text-xs font-bold text-slate-900 leading-snug">
+                        {item.definition.labelAr}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between text-[11px] text-slate-600 pt-1 border-t border-slate-100 tabular-nums">
+                      <span>النسبة من غير المتقن: {item.sharePercent}%</span>
+                      <span className="font-bold text-blue-700">
+                        {isSelectedFilter ? 'مُصفّى' : 'تصفية'}
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Manual Mistake Capture Panel */}
+          {isManualFormOpen && (
+            <form
+              onSubmit={handleSaveManualMistake}
+              className="rounded-2xl border border-blue-200 bg-blue-50/40 p-5 space-y-4 text-xs"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-sm font-bold text-slate-900">
+                  تسجيل خطأ خارجي أو مسألة كتاب المدرسة في دفتر الأخطاء
+                </h3>
+                <span className="text-[11px] font-semibold text-slate-600">
+                  يُربط تلقائياً بأقرب بطاقة قانون في كتيب المفاهيم
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div>
+                  <label className="block font-bold text-slate-800 mb-1">المادة / الفرع:</label>
+                  <select
+                    value={manualSubjectCode}
+                    onChange={(e) => setManualSubjectCode(e.target.value)}
+                    className="w-full min-h-[40px] bg-white border border-slate-300 rounded-xl px-3 py-2 text-slate-900 font-semibold"
+                  >
+                    {Object.entries(MANUAL_SUBJECT_NAMES).map(([code, name]) => (
+                      <option key={code} value={code}>
+                        {name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-800 mb-1">إجابتك أو خطؤك (اختياري):</label>
+                  <input
+                    type="text"
+                    value={manualSelectedAnswer}
+                    onChange={(e) => setManualSelectedAnswer(e.target.value)}
+                    placeholder="مثال: نسيت الضرب في مشتقة الزاوية"
+                    className="w-full min-h-[40px] bg-white border border-slate-300 rounded-xl px-3 py-2 text-slate-900"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-800 mb-1">الإجابة / الصيغة الصحيحة (اختياري):</label>
+                  <input
+                    type="text"
+                    value={manualCorrectAnswer}
+                    onChange={(e) => setManualCorrectAnswer(e.target.value)}
+                    placeholder="مثال: sec^2(2x) * 2"
+                    className="w-full min-h-[40px] bg-white border border-slate-300 rounded-xl px-3 py-2 text-slate-900"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-bold text-slate-800 mb-1">نص المسألة أو القانون الذي أخطأت فيه:</label>
+                <textarea
+                  rows={2}
+                  required
+                  value={manualQuestionText}
+                  onChange={(e) => setManualQuestionText(e.target.value)}
+                  placeholder="اكتب نص السؤال أو القانون (مثلاً: حساب الحجم الدوراني حول محور السينات أو اتزان جسم على مستوى مائل)..."
+                  className="w-full bg-white border border-slate-300 rounded-xl p-3 text-slate-900"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <label className="block font-bold text-slate-800">حدد سبب الخطأ (التصنيف الرباعي):</label>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                  {ORDERED_ERROR_TAXONOMY.map((def) => {
+                    const isPicked = manualErrorType === def.id;
+                    return (
+                      <button
+                        key={def.id}
+                        type="button"
+                        onClick={() => setManualErrorType(def.id)}
+                        className={`p-3 rounded-xl border text-right space-y-1 cursor-pointer transition-colors ${
+                          isPicked
+                            ? 'bg-white border-blue-600 ring-2 ring-blue-600/20'
+                            : 'bg-white/80 border-slate-200 hover:border-slate-400'
+                        }`}
+                      >
+                        <div className="font-bold text-slate-900">{def.labelAr}</div>
+                        <div className="text-[11px] text-slate-600">{def.diagnosticSummaryAr}</div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-bold text-slate-800 mb-1">ملاحظة التصحيح لنفسك (اختياري):</label>
+                <input
+                  type="text"
+                  value={manualNote}
+                  onChange={(e) => setManualNote(e.target.value)}
+                  placeholder="قاعدة ذهبية تتذكرها عند حل سؤال مشابه..."
+                  className="w-full min-h-[40px] bg-white border border-slate-300 rounded-xl px-3 py-2 text-slate-900"
+                />
+              </div>
+
+              {manualErrorMsg && (
+                <div className="text-rose-700 font-bold">{manualErrorMsg}</div>
+              )}
+
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="submit"
+                  className="min-h-[40px] px-5 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold cursor-pointer"
+                >
+                  حفظ الخطأ وجدولة مراجعته
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsManualFormOpen(false)}
+                  className="min-h-[40px] px-4 py-2 rounded-xl bg-white border border-slate-300 text-slate-800 font-bold cursor-pointer"
+                >
+                  إلغاء
+                </button>
+              </div>
+            </form>
+          )}
+
+          {/* Filters Bar */}
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-slate-100">
             <div className="flex flex-wrap items-center gap-2 text-xs">
               <span className="font-bold text-slate-700 flex items-center gap-1">
@@ -1161,9 +1446,9 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
                 className="min-h-[40px] bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900"
               >
                 <option value="ALL">جميع تصنيفات الأخطاء</option>
-                {Object.entries(MISTAKE_ERROR_LABELS).map(([k, label]) => (
-                  <option key={k} value={k}>
-                    {label}
+                {ORDERED_ERROR_TAXONOMY.map((def) => (
+                  <option key={def.id} value={def.id}>
+                    {def.labelAr}
                   </option>
                 ))}
               </select>
@@ -1181,23 +1466,12 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
               </button>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3">
-              {notebookSaveMessage && (
-                <span className="text-xs font-bold text-emerald-700 inline-flex items-center gap-1">
-                  <CheckCircle2 className="w-4 h-4" />
-                  <span>{notebookSaveMessage}</span>
-                </span>
-              )}
-              {onOpenSmartMistakeExam && (
-                <button
-                  type="button"
-                  onClick={onOpenSmartMistakeExam}
-                  className="min-h-[40px] px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold whitespace-nowrap cursor-pointer"
-                >
-                  إنشاء اختبار ذكي من أخطائي
-                </button>
-              )}
-            </div>
+            {notebookSaveMessage && (
+              <span className="text-xs font-bold text-emerald-700 inline-flex items-center gap-1">
+                <CheckCircle2 className="w-4 h-4" />
+                <span>{notebookSaveMessage}</span>
+              </span>
+            )}
           </div>
 
           {filteredMistakes.length === 0 ? (
@@ -1212,20 +1486,30 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
             <div className="space-y-4">
               {filteredMistakes.map((entry) => {
                 const isEditing = editingMistakeId === entry.id;
+                const taxonomyDef =
+                  ERROR_TAXONOMY_DEFINITIONS[entry.errorType] ||
+                  ERROR_TAXONOMY_DEFINITIONS.CONCEPTUAL;
+                const linkedConcept = resolveLinkedConceptForMistake(entry);
+                const isManualEntry = entry.unitId.startsWith('manual_');
+
                 return (
                   <div
                     key={entry.id}
-                    className="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-3"
+                    data-printable-card="true"
+                    className="p-4 sm:p-5 rounded-xl border border-slate-200 bg-slate-50 space-y-3 avoid-page-break"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                      <div className="flex items-center gap-2 font-bold text-slate-800">
+                      <div className="flex flex-wrap items-center gap-2 font-bold text-slate-900">
+                        <span className={`px-2.5 py-1 rounded-lg border text-[11px] font-bold ${taxonomyDef.lightBadgeClass}`}>
+                          {taxonomyDef.shortLabelAr}
+                        </span>
                         <span>{entry.subjectNameAr}</span>
-                        <span>•</span>
-                        <span>{MISTAKE_ERROR_LABELS[entry.errorType]}</span>
-                        <span>•</span>
-                        <span>v{entry.questionVersion}</span>
+                        <span aria-hidden="true" className="text-slate-400">·</span>
+                        <span className="text-slate-700 font-semibold">{taxonomyDef.priorityBadgeAr}</span>
+                        <span aria-hidden="true" className="text-slate-400">·</span>
+                        <span className="font-mono text-slate-600">v{entry.questionVersion}</span>
                       </div>
-                      <span className="inline-flex items-center gap-1 text-xs font-bold text-slate-700">
+                      <span className="inline-flex items-center gap-1 text-xs font-bold text-slate-700 tabular-nums">
                         {entry.resolved ? (
                           <>
                             <CheckCircle2 className="w-4 h-4 text-emerald-700" />
@@ -1240,13 +1524,13 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
                       </span>
                     </div>
 
-                    <div className="text-sm font-semibold text-slate-900">
+                    <div className="text-sm font-semibold text-slate-900 leading-relaxed">
                       <MixedTextRenderer text={entry.questionText} />
                     </div>
 
-                    <div className="text-xs text-slate-600">
-                      إجابتك المسجلة: <strong className="font-mono">{entry.selectedKey}</strong> • الإجابة الصحيحة:{' '}
-                      <strong className="font-mono text-emerald-800">{entry.correctKey}</strong>
+                    <div className="text-xs text-slate-700">
+                      إجابتك المسجلة: <strong className="font-mono" dir="ltr">{entry.selectedKey}</strong> • الإجابة الصحيحة:{' '}
+                      <strong className="font-mono text-emerald-800" dir="ltr">{entry.correctKey}</strong>
                     </div>
 
                     {entry.conceptualHint && !isEditing && (
@@ -1254,14 +1538,57 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
                         <Lightbulb className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
                         <div>
                           <span className="font-bold">توجيه مفاهيمي (مراجعة 24 ساعة): </span>
-                          <span>{entry.conceptualHint}</span>
+                          <MixedTextRenderer text={entry.conceptualHint} inline />
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Remediation Action */}
+                    {!isEditing && (
+                      <div className={`text-xs rounded-lg border p-2.5 ${taxonomyDef.lightPanelClass}`}>
+                        <span className="font-bold">خطة المعالجة المقترحة: </span>
+                        <span>{taxonomyDef.remediationActionAr}</span>
+                      </div>
+                    )}
+
+                    {/* Linked Official Concept Booklet Card Preview */}
+                    {linkedConcept && !isEditing && (
+                      <div className="rounded-xl border border-emerald-300 bg-white p-3.5 space-y-2.5 text-xs">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="space-y-0.5">
+                            <div className="text-[11px] font-bold text-emerald-800">
+                              بطاقة القانون المرتبطة في كتيب المفاهيم الرسمي · {linkedConcept.subjectNameAr}
+                            </div>
+                            <div className="font-bold text-slate-900">{linkedConcept.title}</div>
+                          </div>
+                          {onOpenConceptCard && (
+                            <button
+                              type="button"
+                              onClick={() => onOpenConceptCard(linkedConcept.id)}
+                              className="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                            >
+                              <ExternalLink className="w-3.5 h-3.5" />
+                              <span>فتح في كتيب المفاهيم</span>
+                            </button>
+                          )}
+                        </div>
+                        <div className="p-2.5 rounded-lg bg-slate-900 text-center overflow-x-auto">
+                          <MathRenderer
+                            latex={linkedConcept.latexFormula}
+                            block={true}
+                            className="text-sm text-emerald-300 font-bold"
+                          />
+                        </div>
+                        <div className="text-[11px] text-slate-700 leading-relaxed">
+                          <MixedTextRenderer text={linkedConcept.examTip} />
                         </div>
                       </div>
                     )}
 
                     {entry.studentNote && !isEditing && (
-                      <div className="text-xs bg-white border border-slate-200 rounded-lg p-2.5 text-slate-700">
-                        ملاحظتك: {entry.studentNote}
+                      <div className="text-xs bg-white border border-slate-200 rounded-lg p-2.5 text-slate-800">
+                        <span className="font-semibold">ملاحظتك: </span>
+                        <MixedTextRenderer text={entry.studentNote} inline />
                       </div>
                     )}
 
@@ -1273,9 +1600,9 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
                             onChange={(e) => setEditErrorType(e.target.value as MistakeErrorType)}
                             className="min-h-[40px] bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5"
                           >
-                            {Object.entries(MISTAKE_ERROR_LABELS).map(([k, label]) => (
-                              <option key={k} value={k}>
-                                {label}
+                            {ORDERED_ERROR_TAXONOMY.map((def) => (
+                              <option key={def.id} value={def.id}>
+                                {def.labelAr}
                               </option>
                             ))}
                           </select>
@@ -1306,14 +1633,16 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
                       </div>
                     ) : (
                       <div className="flex flex-wrap items-center gap-2 pt-1">
-                        <button
-                          type="button"
-                          onClick={() => handleJumpToQuestion(entry.unitId, entry.questionId)}
-                          className="min-h-[40px] px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
-                        >
-                          <ArrowLeft className="w-3.5 h-3.5" />
-                          <span>إعادة حل المسألة</span>
-                        </button>
+                        {!isManualEntry && (
+                          <button
+                            type="button"
+                            onClick={() => handleJumpToQuestion(entry.unitId, entry.questionId)}
+                            className="min-h-[40px] px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                          >
+                            <ArrowLeft className="w-3.5 h-3.5" />
+                            <span>إعادة حل المسألة</span>
+                          </button>
+                        )}
                         <button
                           type="button"
                           onClick={() => {
@@ -1394,7 +1723,8 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
                 return (
                   <div
                     key={card.id}
-                    className="p-4 rounded-xl border border-blue-200 bg-blue-50/40 space-y-3"
+                    data-printable-card="true"
+                    className="p-4 rounded-xl border border-blue-200 bg-blue-50/40 space-y-3 avoid-page-break"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-700">
                       <div className="flex items-center gap-2">
@@ -1410,7 +1740,7 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
                     {card.conceptualHint && (
                       <div className="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-950 flex items-start gap-2">
                         <Lightbulb className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
-                        <span>{card.conceptualHint}</span>
+                        <MixedTextRenderer text={card.conceptualHint} inline />
                       </div>
                     )}
                     <div className="text-sm font-bold text-slate-900">

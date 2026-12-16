@@ -8,6 +8,7 @@ import type {
   SpacedReviewIntervalDays,
   StudyAttempt
 } from '../types';
+import { matchConceptCardForMistake } from '../data/conceptBookletBank';
 import { offlineStorage } from './offlineStorage';
 
 const ATTEMPTS_KEY = 'thanaweya_study_attempts_v1';
@@ -44,10 +45,10 @@ function getDefaultStorage(): StorageBackend {
 }
 
 export const MISTAKE_ERROR_LABELS: Record<MistakeErrorType, string> = {
-  CONCEPTUAL: 'فهم مفاهيمي / إهمال شرط',
-  FORMULA_SELECTION: 'اختيار القانون أو القاعدة',
-  ALGEBRAIC_CALC: 'تبسيط جبري أو حسابي',
-  MISREAD_GIVENS: 'قراءة المعطيات / إشارة أو وحدة'
+  CONCEPTUAL: '1. خطأ مفاهيمي (فهم القانون أو شرط التطبيق)',
+  FORMULA_SELECTION: '2. خطأ اختيار القانون أو القاعدة المناسبة',
+  ALGEBRAIC_CALC: '3. خطأ تبسيط جبري أو حسابي',
+  MISREAD_GIVENS: '4. خطأ قراءة المعطيات أو الوحدات والإشارات'
 };
 
 const LEGACY_TO_CANONICAL_ERROR: Record<string, MistakeErrorType> = {
@@ -388,10 +389,21 @@ export class StudyPersistenceService {
   }
 
   private normalizeStoredMistake(m: MistakeEntry): MistakeEntry {
+    const errorType = normalizeMistakeErrorType(m.errorType);
+    const matchedConcept = m.linkedConceptId
+      ? undefined
+      : matchConceptCardForMistake({
+          subjectCode: m.subjectCode,
+          questionText: m.questionText,
+          targetedLearningOutcome: m.targetedLearningOutcome,
+          explanation: m.explanation
+        });
     return {
       ...m,
-      errorType: normalizeMistakeErrorType(m.errorType),
-      conceptualHint: m.conceptualHint || ''
+      errorType,
+      conceptualHint: m.conceptualHint || '',
+      linkedConceptId: m.linkedConceptId || matchedConcept?.id,
+      linkedConceptTitle: m.linkedConceptTitle || matchedConcept?.title
     };
   }
 
@@ -547,6 +559,12 @@ export class StudyPersistenceService {
       const normalizedErrorType = normalizeMistakeErrorType(input.errorType);
       const firstInterval: SpacedReviewIntervalDays =
         normalizedErrorType === 'CONCEPTUAL' ? 1 : (intervals[0] || 1);
+      const matchedConcept = matchConceptCardForMistake({
+        subjectCode: input.subjectCode,
+        questionText: input.question.questionText,
+        targetedLearningOutcome: input.question.targetedLearningOutcome,
+        explanation: input.question.explanation
+      });
       const conceptualHint =
         normalizedErrorType === 'CONCEPTUAL'
           ? generateConceptualScaffoldingHint({
@@ -554,6 +572,8 @@ export class StudyPersistenceService {
               question: input.question,
               explanation: input.question.explanation
             })
+          : normalizedErrorType === 'FORMULA_SELECTION' && matchedConcept
+          ? `توجيه اختيار القانون: راجع بطاقة «${matchedConcept.title}» في كتيب المفاهيم قبل التطبيق.`
           : '';
 
       const mistakes = this.getMistakes();
@@ -571,6 +591,11 @@ export class StudyPersistenceService {
           errorType: normalizedErrorType,
           conceptualHint: conceptualHint || mistakes[existingIndex].conceptualHint || '',
           studentNote: input.studentNote ?? mistakes[existingIndex].studentNote,
+          linkedConceptId: mistakes[existingIndex].linkedConceptId || matchedConcept?.id,
+          linkedConceptTitle: mistakes[existingIndex].linkedConceptTitle || matchedConcept?.title,
+          targetedLearningOutcome:
+            mistakes[existingIndex].targetedLearningOutcome ||
+            input.question.targetedLearningOutcome,
           reviewIntervalDays: firstInterval,
           nextReviewAt: computeNextReviewDate(firstInterval, nowDate),
           resolved: false,
@@ -593,6 +618,9 @@ export class StudyPersistenceService {
           errorType: normalizedErrorType,
           conceptualHint,
           studentNote: input.studentNote || '',
+          linkedConceptId: matchedConcept?.id,
+          linkedConceptTitle: matchedConcept?.title,
+          targetedLearningOutcome: input.question.targetedLearningOutcome,
           reviewIntervalDays: firstInterval,
           reviewCount: 0,
           nextReviewAt: computeNextReviewDate(firstInterval, nowDate),
@@ -622,6 +650,46 @@ export class StudyPersistenceService {
     }
   }
 
+  public captureManualMistake(input: {
+    subjectCode: string;
+    subjectNameAr: string;
+    questionText: string;
+    selectedAnswerText?: string;
+    correctAnswerText?: string;
+    explanation?: string;
+    errorType: AnyMistakeErrorType;
+    studentNote?: string;
+    now?: Date;
+  }): PersistenceResult<MistakeEntry> {
+    const trimmedQuestion = (input.questionText || '').trim();
+    if (!trimmedQuestion) {
+      return { ok: false, error: 'يرجى كتابة نص المسألة أو المفهوم الذي أخطأت فيه.' };
+    }
+    const stamp = (input.now || new Date()).getTime();
+    const syntheticQuestion: PracticeQuestion = {
+      id: `manual_${stamp}_${Math.random().toString(36).slice(2, 6)}`,
+      questionVersion: 1,
+      reviewStatus: 'reviewed',
+      questionNumber: 1,
+      questionText: trimmedQuestion,
+      options: [],
+      correctKey: (input.correctAnswerText || '').trim() || 'الإجابة الصحيحة',
+      explanation: (input.explanation || '').trim() || trimmedQuestion,
+      difficulty: 'B',
+      targetedLearningOutcome: 'خطأ مسجّل يدوياً من الطالب'
+    };
+    return this.captureMistake({
+      question: syntheticQuestion,
+      unitId: `manual_${input.subjectCode.toLowerCase()}`,
+      subjectCode: input.subjectCode,
+      subjectNameAr: input.subjectNameAr,
+      selectedKey: (input.selectedAnswerText || '').trim() || 'محاولة يدوية',
+      errorType: input.errorType,
+      studentNote: (input.studentNote || '').trim(),
+      now: input.now
+    });
+  }
+
   public updateMistakeClassification(
     mistakeId: string,
     errorType: AnyMistakeErrorType,
@@ -638,6 +706,14 @@ export class StudyPersistenceService {
       const normalizedErrorType = normalizeMistakeErrorType(errorType);
       const nowIso = now.toISOString();
       const existing = mistakes[idx];
+      const matchedConcept = existing.linkedConceptId
+        ? undefined
+        : matchConceptCardForMistake({
+            subjectCode: existing.subjectCode,
+            questionText: existing.questionText,
+            targetedLearningOutcome: existing.targetedLearningOutcome,
+            explanation: existing.explanation
+          });
       const nextHint =
         normalizedErrorType === 'CONCEPTUAL'
           ? (existing.conceptualHint ||
@@ -645,6 +721,9 @@ export class StudyPersistenceService {
                 subjectNameAr: existing.subjectNameAr,
                 explanation: existing.explanation
               }))
+          : normalizedErrorType === 'FORMULA_SELECTION' && matchedConcept
+          ? existing.conceptualHint ||
+            `توجيه اختيار القانون: راجع بطاقة «${matchedConcept.title}» في كتيب المفاهيم قبل التطبيق.`
           : existing.conceptualHint || '';
 
       mistakes[idx] = {
@@ -652,6 +731,8 @@ export class StudyPersistenceService {
         errorType: normalizedErrorType,
         conceptualHint: nextHint,
         studentNote: studentNote !== undefined ? studentNote : existing.studentNote,
+        linkedConceptId: existing.linkedConceptId || matchedConcept?.id,
+        linkedConceptTitle: existing.linkedConceptTitle || matchedConcept?.title,
         reviewIntervalDays:
           normalizedErrorType === 'CONCEPTUAL' ? 1 : existing.reviewIntervalDays,
         nextReviewAt:
