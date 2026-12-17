@@ -25,6 +25,7 @@ import { MathRenderer, MixedTextRenderer } from './MathRenderer';
 import { nativeDesktop } from '../services/nativeDesktopBridge';
 import {
   ASSISTANT_SUBJECT_OPTIONS,
+  FLASHCARDS_UPDATED_EVENT,
   analyzeUploadedDocument,
   buildSearchableCorpus,
   discoverOfficialSources,
@@ -45,10 +46,11 @@ import {
   type SubjectTrustedResourceDirectory
 } from '../services/researchAssistantService';
 
-type AssistantTab = 'sources_search' | 'doc_analyzer' | 'study_generator' | 'flashcards_notebook';
+export type AssistantTab = 'sources_search' | 'doc_analyzer' | 'study_generator' | 'flashcards_notebook';
 
-interface ResearchNotebookAssistantViewProps {
+export interface ResearchNotebookAssistantViewProps {
   onOpenApiKeySettings?: () => void;
+  initialTab?: AssistantTab;
 }
 
 const SUPPORTED_DOC_EXTENSIONS = ['.pdf', '.docx', '.xlsx', '.pptx'];
@@ -88,10 +90,17 @@ function formatSubjectName(code: AssistantSubjectCode): string {
 }
 
 export const ResearchNotebookAssistantView: React.FC<ResearchNotebookAssistantViewProps> = ({
-  onOpenApiKeySettings
+  onOpenApiKeySettings,
+  initialTab
 }) => {
-  const [activeTab, setActiveTab] = useState<AssistantTab>('sources_search');
+  const [activeTab, setActiveTab] = useState<AssistantTab>(initialTab || 'sources_search');
   const [selectedSubject, setSelectedSubject] = useState<AssistantSubjectCode>('ALL');
+
+  useEffect(() => {
+    if (initialTab) {
+      setActiveTab(initialTab);
+    }
+  }, [initialTab]);
 
   // Trusted sources & grounded search state
   const [trustedDirectory, setTrustedDirectory] = useState<SubjectTrustedResourceDirectory[]>([]);
@@ -154,6 +163,22 @@ export const ResearchNotebookAssistantView: React.FC<ResearchNotebookAssistantVi
   useEffect(() => {
     saveNotebookFlashcards(flashcards);
   }, [flashcards]);
+
+  // Sync flashcards when updated externally (e.g. from Practice & Mistake Notebook)
+  useEffect(() => {
+    const handleFlashcardsUpdated = () => {
+      const stored = loadNotebookFlashcards();
+      if (stored && stored.length > 0) {
+        setFlashcards(stored);
+      }
+    };
+    window.addEventListener(FLASHCARDS_UPDATED_EVENT, handleFlashcardsUpdated);
+    window.addEventListener('thanaweya-backup-restored', handleFlashcardsUpdated);
+    return () => {
+      window.removeEventListener(FLASHCARDS_UPDATED_EVENT, handleFlashcardsUpdated);
+      window.removeEventListener('thanaweya-backup-restored', handleFlashcardsUpdated);
+    };
+  }, []);
 
   useEffect(() => {
     saveAnalyzedDocuments(analyzedDocs);

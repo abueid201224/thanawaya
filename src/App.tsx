@@ -709,7 +709,10 @@ export default function App() {
                 setFocusedConceptId(conceptId);
                 setActiveService('concepts_booklet');
               }}
-              onOpenResearchNotebook={() => setActiveService('research_notebook')}
+              onOpenResearchNotebook={() => {
+                setNotebookInitialTab('flashcards_notebook');
+                setActiveService('research_notebook');
+              }}
               onOpenSpeedDrills={() => {
                 setExamsInitialMode('speed_drills');
                 setActiveService('monthly_exams');

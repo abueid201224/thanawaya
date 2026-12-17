@@ -14,6 +14,24 @@ interface MathRendererProps {
   className?: string;
 }
 
+function safeKatexRenderToString(latex: string, options: katex.KatexOptions): string {
+  const origWarn = console.warn;
+  console.warn = (...args: unknown[]) => {
+    if (
+      typeof args[0] === 'string' &&
+      (args[0].includes('No character metrics') || args[0].includes('LaTeX-incompatible input'))
+    ) {
+      return;
+    }
+    origWarn(...args);
+  };
+  try {
+    return katex.renderToString(latex, { ...options, strict: 'ignore' });
+  } finally {
+    console.warn = origWarn;
+  }
+}
+
 export const MathRenderer: React.FC<MathRendererProps> = ({
   latex,
   block = false,
@@ -26,19 +44,19 @@ export const MathRenderer: React.FC<MathRendererProps> = ({
   // Attempt strict rendering first to catch syntax errors
   const renderResult = React.useMemo<{ html: string | null; error: boolean }>(() => {
     try {
-      const rendered = katex.renderToString(normalizedLatex, {
+      const rendered = safeKatexRenderToString(normalizedLatex, {
         displayMode: block,
         throwOnError: true,
-        strict: false
+        strict: 'ignore'
       });
       return { html: rendered, error: false };
     } catch {
       // Fallback attempt with non-throwing mode
       try {
-        const softRendered = katex.renderToString(normalizedLatex, {
+        const softRendered = safeKatexRenderToString(normalizedLatex, {
           displayMode: block,
           throwOnError: false,
-          strict: false
+          strict: 'ignore'
         });
         if (softRendered.includes('katex-error')) {
           return { html: null, error: true };

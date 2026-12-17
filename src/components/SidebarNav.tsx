@@ -365,6 +365,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
                       <button
                         key={item.id}
                         type="button"
+                        data-sidebar-action={item.id}
                         onClick={() => handleItemClick(item.id)}
                         title={item.label}
                         aria-label={item.label}
@@ -395,6 +396,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
                 {/* Collapsible Group Header */}
                 <button
                   type="button"
+                  data-sidebar-group-toggle={group.id}
                   onClick={() => handleToggleGroup(group.id)}
                   aria-expanded={isGroupOpen}
                   aria-controls={`sidebar-group-panel-${group.id}`}
@@ -453,6 +455,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
                           <button
                             key={item.id}
                             type="button"
+                            data-sidebar-action={item.id}
                             tabIndex={isGroupOpen ? 0 : -1}
                             onClick={() => handleItemClick(item.id)}
                             className={`w-full min-h-[42px] text-right flex items-center gap-2.5 p-2 rounded-xl transition-colors cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
