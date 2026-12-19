@@ -78,7 +78,18 @@ npm run package:win
 مسار `windows-packaging` يعمل على `windows-latest` وينتج ملفات `.exe` كـ GitHub Actions Artifacts. لإنتاج ملفات موقّعة، أضف أسرار المستودع `WINDOWS_CSC_LINK` (مسار ملف الشهادة أو بيانات الشهادة بصيغة يدعمها electron-builder) و`WINDOWS_CSC_KEY_PASSWORD`. عند غيابها، يكمل بناء الـ Artifact كنسخة **غير موقعة** مع تحذير؛ لا تنشر هذه النسخة كتوزيعة موثوقة قبل مراجعة التوقيع وSmartScreen.
 
 ### حالة التحديث التلقائي
-بناء Windows ونشر ملفات GitHub Release لا يعني أن التحديث داخل التطبيق يعمل. خدمة الواجهة الحالية تستدعي `window.electronBridge`، بينما preload يعرّف `window.electronAPI`، ولا توجد قنوات updater مقابلة في `electron/main.ts` أو `electron/preload.ts`. لذلك لا يُعد التحديث التلقائي مفعلاً، ويلزم تنفيذ وربط IPC وموفر التحديث والتحقق من دورة تحديث موقعة قبل الإطلاق.
+تم ربط التحديث التلقائي عبر `electron-updater` و`electron-builder`:
+- تستخدم الواجهة `window.electronAPI.updates` حصراً؛ قناة `window.electronBridge` غير مستخدمة.
+- يطبّق main process فحص الإصدارات وتنزيل الحزمة وإعادة التشغيل والتثبيت عبر IPC موثّق بالحصول على الإطار الرئيسي فقط.
+- يعمل المسار لحزم NSIS المثبتة على Windows عند تشغيل نسخة packaged فقط.
+- النسخة المحمولة تفشل بإيجاز وتطلب التنزيل اليدوي؛ لا تُدعم الترقية داخل الملف القابل للتنقل.
+- الإعداد الافتراضي لا ينزّل الحزمة تلقائياً ولا يقبل prerelease أو downgrade؛ التثبيت يخرج فقط بقرار المستخدم.
+- واجهة الإعدادات تبين الإصدار والحالة والتقدم، وتتضمن أزرار للفحص والتنزيل وإعادة التشغيل والتثبيت.
+
+متطلبات الإطلاق:
+1. أنشئ GitHub Release لهدف تثبيت NSIS بالإصدارات الدلالية وملف `latest.yml`.
+2. نشّر ملفات NSIS وportable و`latest.yml` من `electron-builder.yml`؛ لا تنشر artifact unsigned إلا كنسخة معرّفة.
+3. لإجبار التحديثات، استخدم شهادة توقيع Code Signing وقم بتعليق/حذف نسخة portable من ترقية التطبيق.
 
 ---
 

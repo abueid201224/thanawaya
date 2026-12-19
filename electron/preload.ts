@@ -116,6 +116,21 @@ const api: ElectronAPIContract = {
     return ipcRenderer.invoke('app:get-embedded-server-url');
   },
 
+  updates: {
+    checkForUpdates: () => ipcRenderer.invoke('updates:check'),
+    downloadUpdate: () => ipcRenderer.invoke('updates:download'),
+    quitAndInstall: () => ipcRenderer.send('updates:quit-and-install'),
+    onUpdateStatus: (callback) => {
+      const listener = (_event: Electron.IpcRendererEvent, payload: unknown) => {
+        callback(payload as import('./types').UpdateStatusPayload);
+      };
+      ipcRenderer.on('updates:status', listener);
+      return () => {
+        ipcRenderer.removeListener('updates:status', listener);
+      };
+    }
+  },
+
   studyDb: {
     getSources: () => ipcRenderer.invoke('study:get-sources'),
     getCurriculum: () => ipcRenderer.invoke('study:get-curriculum'),

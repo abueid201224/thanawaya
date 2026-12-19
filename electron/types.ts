@@ -72,6 +72,37 @@ export interface ApiKeyTestResult {
   latencyMs?: number;
 }
 
+export interface UpdateInfo {
+  version: string;
+  releaseDate?: string;
+  releaseNotes?: string;
+  mandatory?: boolean;
+}
+
+export interface UpdateProgress {
+  percent: number;
+  bytesPerSecond: number;
+  transferred: number;
+  total: number;
+}
+
+export interface UpdateCheckResult {
+  available: boolean;
+  version?: string;
+  updateInfo?: UpdateInfo;
+  supported: boolean;
+  reason?: string;
+}
+
+export interface UpdateStatusPayload {
+  status: 'idle' | 'checking' | 'available' | 'not-available' | 'downloading' | 'downloaded' | 'error';
+  currentVersion?: string;
+  availableVersion?: string;
+  progress?: UpdateProgress;
+  error?: string;
+  updateInfo?: UpdateInfo;
+}
+
 export interface ElectronAPIContract {
   getSystemInfo: () => Promise<SystemInfo>;
   ensureDirectory: (dirPath: string) => Promise<DirectoryEnsureResult>;
@@ -94,6 +125,12 @@ export interface ElectronAPIContract {
   getModelConfig: () => Promise<ModelConfig>;
   saveModelConfig: (model: string) => Promise<{ success: boolean; currentModel: string; error?: string }>;
   getEmbeddedServerUrl: () => Promise<string>;
+  updates: {
+    checkForUpdates: () => Promise<UpdateCheckResult>;
+    downloadUpdate: () => Promise<{ success: boolean; error?: string }>;
+    quitAndInstall: () => void;
+    onUpdateStatus: (callback: (payload: UpdateStatusPayload) => void) => () => void;
+  };
   studyDb?: {
     getSources: () => Promise<{ ok: boolean; sources?: any[]; error?: string }>;
     getCurriculum: () => Promise<{ ok: boolean; units?: any[]; error?: string }>;
