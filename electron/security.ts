@@ -227,7 +227,12 @@ export async function safeWriteSandboxedFile(
     return {
       success: false,
       filePath: targetPath,
-      error: 'Access denied: Resolved parent directory escaped sandbox'
+      error: `Access denied: Resolved parent directory escaped sandbox (${JSON.stringify({
+        realParent,
+        allowedBases: allowedBases.map((base) =>
+          fs.existsSync(base) ? fs.realpathSync.native(base) : base
+        )
+      })})`
     };
   }
 
