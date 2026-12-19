@@ -21,6 +21,7 @@ import { ALLOWED_WRITE_EXTENSIONS, PROTECTED_FILENAMES } from './security';
 import { GoogleGenAI } from '@google/genai';
 import { startEmbeddedServer, RunningEmbeddedServer } from '../server/app';
 import { SqliteStudyStore, isValidSpacedIntervalTuple } from '../server/sqliteStore';
+import { autoUpdater } from 'electron-updater';
 import type {
   SystemInfo,
   FileWriteOptions,
@@ -29,7 +30,9 @@ import type {
   DirectoryListResult,
   DesktopPrintOptions,
   ApiKeyStatus,
-  ApiKeyTestResult
+  ApiKeyTestResult,
+  UpdateCheckResult,
+  UpdateStatusPayload
 } from './types';
 
 // Enforce single instance lock on Windows
@@ -43,6 +46,9 @@ let embeddedServer: RunningEmbeddedServer | null = null;
 let studyStore: SqliteStudyStore | null = null;
 let boundServerUrl: string = '';
 let isShuttingDown = false;
+let updateCheckInProgress = false;
+let updateDownloadInProgress = false;
+let updateDownloaded = false;
 
 const EXTENDED_FORBIDDEN_EXTENSIONS = new Set([
   ...BASE_FORBIDDEN_EXTENSIONS,
@@ -402,6 +408,77 @@ function setupShortcuts(): void {
   }
 }
 
+function sendUpdateStatus(payload: UpdateStatusPayload): void {
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  mainWindow.webContents.send('updates:status', {
+    currentVersion: app.getVersion(),
+    ...payload
+  });
+}
+
+function configureAutoUpdater(): void {
+  autoUpdater.autoDownload = false;
+  autoUpdater.autoInstallOnAppQuit = true;
+  autoUpdater.allowPrerelease = false;
+  autoUpdater.allowDowngrade = false;
+
+  autoUpdater.on('checking-for-update', () => {
+    sendUpdateStatus({ status: 'checking' });
+  });
+
+  autoUpdater.on('update-available', (updateInfo) => {
+    const releaseNotes = typeof updateInfo.releaseNotes === 'string'
+      ? updateInfo.releaseNotes
+      : updateInfo.releaseNotes?.map((item) => item.note).join('\n');
+    sendUpdateStatus({
+      status: 'available',
+      availableVersion: updateInfo.version,
+      updateInfo: {
+        version: updateInfo.version,
+        releaseDate: updateInfo.releaseDate,
+        releaseNotes
+      }
+    });
+  });
+
+  autoUpdater.on('update-not-available', (updateInfo) => {
+    sendUpdateStatus({
+      status: 'not-available',
+      availableVersion: updateInfo.version
+    });
+  });
+
+  autoUpdater.on('download-progress', (progress) => {
+    sendUpdateStatus({
+      status: 'downloading',
+      progress: {
+        percent: progress.percent,
+        bytesPerSecond: progress.bytesPerSecond,
+        transferred: progress.transferred,
+        total: progress.total
+      }
+    });
+  });
+
+  autoUpdater.on('update-downloaded', (updateInfo) => {
+    updateDownloadInProgress = false;
+    updateDownloaded = true;
+    sendUpdateStatus({
+      status: 'downloaded',
+      availableVersion: updateInfo.version,
+      updateInfo: { version: updateInfo.version, releaseDate: updateInfo.releaseDate }
+    });
+  });
+
+  autoUpdater.on('error', (error) => {
+    updateCheckInProgress = false;
+    updateDownloadInProgress = false;
+    const message = error instanceof Error ? error.message : String(error);
+    logToMainLog('Automatic update failed:', error);
+    sendUpdateStatus({ status: 'error', error: message });
+  });
+}
+
 /**
  * Register Secure IPC Handlers with isTrustedSender verification
  */
@@ -425,6 +502,105 @@ function setupIpcHandlers(): void {
   ipcMain.handle('app:get-embedded-server-url', (event): string => {
     if (!isTrustedSender(event)) throw new Error('Unauthorized IPC sender');
     return boundServerUrl;
+  });
+
+  // 2b. Secure automatic update commands
+  ipcMain.handle('updates:check', async (event): Promise<UpdateCheckResult> => {
+    if (!isTrustedSender(event)) throw new Error('Unauthorized IPC sender');
+
+    if (!app.isPackaged) {
+      return {
+        available: false,
+        supported: false,
+        reason: 'التحديث التلقائي متاح فقط في النسخة المثبتة والمعبأة.'
+      };
+    }
+    if (process.platform !== 'win32') {
+      return {
+        available: false,
+        supported: false,
+        reason: 'التحديث التلقائي مدعوم حالياً للحزمة المثبتة على Windows.'
+      };
+    }
+    if (process.env.PORTABLE_EXECUTABLE_DIR) {
+      return {
+        available: false,
+        supported: false,
+        reason: 'النسخة المحمولة لا تدعم التثبيت التلقائي؛ استخدم المثبت العادي للتحديث.'
+      };
+    }
+    if (updateCheckInProgress) {
+      return {
+        available: false,
+        supported: true,
+        reason: 'فحص التحديثات جارٍ بالفعل.'
+      };
+    }
+
+    updateCheckInProgress = true;
+    try {
+      sendUpdateStatus({ status: 'checking' });
+      const result = await autoUpdater.checkForUpdates();
+      const updateInfo = result?.updateInfo;
+      updateCheckInProgress = false;
+      if (!updateInfo) {
+        sendUpdateStatus({ status: 'not-available' });
+        return { available: false, supported: true };
+      }
+
+      const comparison = updateInfo.version !== app.getVersion();
+      if (comparison) {
+        sendUpdateStatus({
+          status: 'available',
+          availableVersion: updateInfo.version,
+          updateInfo: { version: updateInfo.version, releaseDate: updateInfo.releaseDate }
+        });
+      } else {
+        sendUpdateStatus({ status: 'not-available', availableVersion: updateInfo.version });
+      }
+      return {
+        available: comparison,
+        version: updateInfo.version,
+        updateInfo: { version: updateInfo.version, releaseDate: updateInfo.releaseDate },
+        supported: true
+      };
+    } catch (error: any) {
+      updateCheckInProgress = false;
+      const message = error?.message || 'فشل فحص التحديثات.';
+      sendUpdateStatus({ status: 'error', error: message });
+      return { available: false, supported: true, reason: message };
+    }
+  });
+
+  ipcMain.handle('updates:download', async (event): Promise<{ success: boolean; error?: string }> => {
+    if (!isTrustedSender(event)) throw new Error('Unauthorized IPC sender');
+    if (!app.isPackaged || process.platform !== 'win32' || process.env.PORTABLE_EXECUTABLE_DIR) {
+      return { success: false, error: 'التنزيل متاح فقط لحزمة Windows المثبتة.' };
+    }
+    if (updateDownloaded) {
+      return { success: true };
+    }
+    if (updateDownloadInProgress) {
+      return { success: false, error: 'تنزيل التحديث جارٍ بالفعل.' };
+    }
+
+    updateDownloadInProgress = true;
+    sendUpdateStatus({ status: 'downloading' });
+    try {
+      await autoUpdater.downloadUpdate();
+      return { success: true };
+    } catch (error: any) {
+      updateDownloadInProgress = false;
+      const message = error?.message || 'فشل تنزيل التحديث.';
+      sendUpdateStatus({ status: 'error', error: message });
+      return { success: false, error: message };
+    }
+  });
+
+  ipcMain.on('updates:quit-and-install', (event) => {
+    if (!isTrustedSender(event)) return;
+    if (!updateDownloaded) return;
+    autoUpdater.quitAndInstall();
   });
 
   // 3. Local Directory Ensure (Path Sandboxed)
@@ -1066,6 +1242,7 @@ if (gotTheLock) {
       boundServerUrl = '';
     }
 
+    configureAutoUpdater();
     createWindow();
 
     app.on('activate', () => {

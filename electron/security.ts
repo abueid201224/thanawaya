@@ -60,9 +60,19 @@ export function getAuthorizedSandboxBases(dirs: SandboxBaseDirs): string[] {
 }
 
 function hasTrailingSepContainment(target: string, base: string): boolean {
-  const normTarget = process.platform === 'win32' ? target.toLowerCase() : target;
-  const normBase = process.platform === 'win32' ? base.toLowerCase() : base;
-  return normTarget === normBase || normTarget.startsWith(normBase + path.sep);
+  const normalize = (value: string) => {
+    const withoutExtendedPrefix = process.platform === 'win32'
+      ? value.replace(/^\\\\\?\\UNC\\/i, '\\\\').replace(/^\\\\\?\\/, '')
+      : value;
+    const normalized = path.normalize(path.resolve(withoutExtendedPrefix));
+    return process.platform === 'win32' ? normalized.toLowerCase() : normalized;
+  };
+  const normalizedTarget = normalize(target);
+  const normalizedBase = normalize(base);
+  const relative = path.relative(normalizedBase, normalizedTarget);
+  if (relative === '') return true;
+  if (path.isAbsolute(relative) || relative === '..') return false;
+  return !relative.startsWith(`..${path.sep}`);
 }
 
 /**
@@ -207,9 +217,9 @@ export async function safeWriteSandboxedFile(
   }
 
   // Re-verify realpath after mkdir to eliminate TOCTOU symlink races
-  const realParent = await fs.promises.realpath(parentDir);
+  const realParent = fs.realpathSync.native(parentDir);
   const parentSafe = allowedBases.some((base) => {
-    const resolvedBase = fs.existsSync(base) ? fs.realpathSync(base) : base;
+    const resolvedBase = fs.existsSync(base) ? fs.realpathSync.native(base) : base;
     return hasTrailingSepContainment(realParent, resolvedBase);
   });
 

@@ -10,28 +10,112 @@ permissions:
   contents: read
 
 jobs:
-  test:
-    name: Lint + unit tests (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [windows-latest, ubuntu-latest]
+  preflight-check:
+    name: Preflight lockfile, packaging, audit and licenses
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22.x
-          cache: 'npm'
-      - name: Install dependencies
-        run: npm ci --no-audit --no-fund
-      - name: Typecheck renderer, Electron, and tests
-        run: npm run lint
-      - name: Unit tests
-        run: npm run test:unit
-      - name: Build renderer & Electron
+          cache: npm
+      - name: Clean install (reject lockfile drift)
+        run: npm ci --engine-strict --no-audit --no-fund
+      - name: Check lockfile, Electron and license metadata
+        run: npm run preflight:check
+      - name: Check the resolved Electron rebuild dependency tree
+        run: npm ls --all electron @electron/rebuild electron-rebuild
+      - name: Fail on critical dependency vulnerabilities
+        run: |
+          npm audit --audit-level=critical || {
+            echo "::error::Dependency audit failed. Review the npm audit output for critical vulnerabilities or registry errors."
+            exit 1
+          }
+
+  unit-and-build:
+    name: Lint, unit tests and build
+    runs-on: ubuntu-latest
+    needs: preflight-check
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+          cache: npm
+      - run: npm ci --engine-strict --no-audit --no-fund
+      - name: Typecheck and unit tests
+        run: npm test
+      - name: Build renderer and Electron
         run: npm run build:all
-      - name: Verify build security invariants
+      - name: Verify build invariants
         run: npm run verify-build
-      - name: E2E build contract tests
-        run: npm run test:e2e
+
+  e2e-playwright:
+    name: E2E Playwright Chromium
+    runs-on: ubuntu-latest
+    needs: preflight-check
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+          cache: npm
+      - run: npm ci --engine-strict --no-audit --no-fund
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Install Chromium and OS dependencies
+        run: npx playwright install --with-deps chromium
+      - name: Start local server and run student persona browser suite
+        run: npm run test:e2e:playwright
+
+  windows-packaging:
+    name: Windows x64 packaging
+    runs-on: windows-latest
+    needs: preflight-check
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+          cache: npm
+      - run: npm ci --engine-strict --no-audit --no-fund
+      - name: Typecheck, unit tests and build
+        run: |
+          npm test
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm run build:all
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm run verify-build
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        shell: pwsh
+      - name: Report code-signing status
+        shell: pwsh
+        env:
+          WINDOWS_CSC_LINK: ${{ secrets.WINDOWS_CSC_LINK }}
+          WINDOWS_CSC_KEY_PASSWORD: ${{ secrets.WINDOWS_CSC_KEY_PASSWORD }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:WINDOWS_CSC_LINK)) {
+            Write-Warning "No Windows signing certificate configured. The generated installers will be unsigned and may trigger SmartScreen."
+          } elseif ([string]::IsNullOrWhiteSpace($env:WINDOWS_CSC_KEY_PASSWORD)) {
+            Write-Error "::error::WINDOWS_CSC_KEY_PASSWORD is required when WINDOWS_CSC_LINK is configured."
+            exit 1
+          } else {
+            Write-Host "Windows signing certificate configured."
+          }
+      - name: Package Windows installer and portable executable
+        run: npx electron-builder --win --x64 --config electron-builder.yml --publish never
+        env:
+          CSC_LINK: ${{ secrets.WINDOWS_CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.WINDOWS_CSC_KEY_PASSWORD }}
+      - name: Upload Windows build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ThanaweyaAmmaMathCopilot-Windows-x64
+          path: |
+            release/*.exe
+            release/*.blockmap
+          if-no-files-found: error
+          retention-days: 14

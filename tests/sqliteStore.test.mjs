@@ -10,6 +10,33 @@ import {
   validateOfficialSource
 } from '../server/contentSchema.ts';
 
+function createTempDatabaseDir(t, prefix) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
+  const cleanups = [];
+  t.after(() => {
+    const errors = [];
+    for (const cleanup of cleanups.reverse()) {
+      try {
+        cleanup();
+      } catch (error) {
+        errors.push(error);
+      }
+    }
+    try {
+      fs.rmSync(dir, { recursive: true, force: true });
+    } catch (error) {
+      errors.push(error);
+    }
+    if (errors.length) {
+      throw new AggregateError(errors, `Failed to clean up temporary SQLite directory ${dir}`);
+    }
+  });
+  return {
+    dir,
+    addCleanup: (cleanup) => cleanups.push(cleanup)
+  };
+}
+
 test('MOE schema validation enforces trusted moe.gov.eg URLs and review metadata', () => {
   assert.equal(isTrustedMoeUrl('https://studentbooks.moe.gov.eg/books/Books-sec/'), true);
   assert.equal(isTrustedMoeUrl('https://ellibrary.moe.gov.eg/Books/Books-sec/'), true);
@@ -47,11 +74,11 @@ test('MOE schema validation enforces trusted moe.gov.eg URLs and review metadata
 });
 
 test('SqliteStudyStore seeds official MOE portals, filters unreviewed content, and persists across reopen', (t) => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'thanaweya-sqlite-'));
-  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const { dir, addCleanup } = createTempDatabaseDir(t, 'thanaweya-sqlite-');
   const dbPath = path.join(dir, 'study.sqlite');
 
   const store1 = new SqliteStudyStore(dbPath);
+  addCleanup(() => store1.close());
   const sources = store1.listOfficialSources();
   assert.equal(sources.length, 3);
   assert.ok(sources.some((s) => s.url === 'https://studentbooks.moe.gov.eg/books/Books-sec/'));
@@ -142,6 +169,7 @@ test('SqliteStudyStore seeds official MOE portals, filters unreviewed content, a
 
   // Reopen the SQLite file to verify persistence on disk
   const store2 = new SqliteStudyStore(dbPath);
+  addCleanup(() => store2.close());
   try {
     const curriculum = store2.getStudentApprovedCurriculum();
     assert.equal(curriculum.length, 1);
@@ -181,7 +209,7 @@ test('SqliteStudyStore seeds official MOE portals, filters unreviewed content, a
   }
 
   const store3 = new SqliteStudyStore(dbPath);
-  t.after(() => store3.close());
+  addCleanup(() => store3.close());
   const reloadedMistakes = store3.getMistakes();
   assert.equal(reloadedMistakes.length, 1);
   assert.equal(reloadedMistakes[0].errorType, 'MISREAD_GIVENS');
@@ -189,19 +217,18 @@ test('SqliteStudyStore seeds official MOE portals, filters unreviewed content, a
 });
 
 test('SqliteStudyStore enforces crash-safe pragmas and atomic transaction rollback for captureMistake & recordAttempt', (t) => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'thanaweya-sqlite-tx-'));
-  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const { dir, addCleanup } = createTempDatabaseDir(t, 'thanaweya-sqlite-tx-');
   const dbPath = path.join(dir, 'tx.sqlite');
 
   const store = new SqliteStudyStore(dbPath);
-  t.after(() => store.close());
+  addCleanup(() => store.close());
   assert.equal(store.isInTransaction(), false);
 
   const sqliteMod = /** @type {{ DatabaseSync: new (p: string) => { exec: (sql: string) => void; prepare: (sql: string) => { get: () => Record<string, unknown> }; close: () => void } }} */ (
     process.getBuiltinModule('node:sqlite')
   );
   const inspector = new sqliteMod.DatabaseSync(dbPath);
-  t.after(() => inspector.close());
+  addCleanup(() => inspector.close());
 
   const journalRow = inspector.prepare('PRAGMA journal_mode;').get();
   assert.equal(String(journalRow.journal_mode).toLowerCase(), 'wal');
@@ -316,11 +343,11 @@ test('SqliteStudyStore enforces crash-safe pragmas and atomic transaction rollba
 });
 
 test('SqliteStudyStore runs idempotent versioned migrations, creates composite indexes, and rotates 3 backups', (t) => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'thanaweya-sqlite-mig-'));
-  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const { dir, addCleanup } = createTempDatabaseDir(t, 'thanaweya-sqlite-mig-');
   const dbPath = path.join(dir, 'mig.sqlite');
 
   const store = new SqliteStudyStore(dbPath);
+  addCleanup(() => store.close());
   assert.ok(store.getSchemaVersion() >= 2);
   const migrations = store.getAppliedMigrations();
   assert.ok(migrations.some((m) => m.version === 1));
@@ -347,7 +374,7 @@ test('SqliteStudyStore runs idempotent versioned migrations, creates composite i
     process.getBuiltinModule('node:sqlite')
   );
   const inspector = new sqliteMod.DatabaseSync(dbPath);
-  t.after(() => inspector.close());
+  addCleanup(() => inspector.close());
 
   const mistakeIndexes = inspector.prepare('PRAGMA index_list(mistake_notebook);').all().map((r) => r.name);
   assert.ok(mistakeIndexes.includes('idx_mistakes_due_branch'));
@@ -368,13 +395,12 @@ test('SqliteStudyStore runs idempotent versioned migrations, creates composite i
   // Open latest backup to verify integrity and preserved student attempt
   const latestBackup = path.join(backupsDir, files[0]);
   const backupInspector = new SqliteStudyStore(latestBackup);
-  t.after(() => backupInspector.close());
+  addCleanup(() => backupInspector.close());
   assert.equal(backupInspector.getAttempts().length, 1);
 });
 
 test('SqliteStudyStore v3 migration upgrades legacy mistake rows, enforces CONCEPTUAL 24h review, and manages sync_outbox & schedules', (t) => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'thanaweya-sqlite-v3-'));
-  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const { dir, addCleanup } = createTempDatabaseDir(t, 'thanaweya-sqlite-v3-');
   const dbPath = path.join(dir, 'v3.sqlite');
 
   // Seed a v2-shaped database directly using node:sqlite before opening with SqliteStudyStore
@@ -382,6 +408,10 @@ test('SqliteStudyStore v3 migration upgrades legacy mistake rows, enforces CONCE
     process.getBuiltinModule('node:sqlite')
   );
   const legacyDb = new sqliteMod.DatabaseSync(dbPath);
+  let legacyDbOpen = true;
+  addCleanup(() => {
+    if (legacyDbOpen) legacyDb.close();
+  });
   legacyDb.exec(`
     CREATE TABLE schema_version (
       version INTEGER PRIMARY KEY,
@@ -479,9 +509,10 @@ test('SqliteStudyStore v3 migration upgrades legacy mistake rows, enforces CONCE
     );
   `);
   legacyDb.close();
+  legacyDbOpen = false;
 
   const store = new SqliteStudyStore(dbPath);
-  t.after(() => store.close());
+  addCleanup(() => store.close());
   assert.equal(store.getSchemaVersion(), 3);
 
   const migrated = store.getMistakes();

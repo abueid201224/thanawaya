@@ -51,13 +51,15 @@ class UpdateService {
   }
 
   private initDesktopListeners(): void {
-    if (typeof window !== 'undefined' && (window as any).electronBridge) {
-      const bridge = (window as any).electronBridge;
-      if (typeof bridge.onUpdateStatus === 'function') {
-        bridge.onUpdateStatus((eventData: Partial<UpdateState>) => {
-          this.updateState(eventData);
-        });
-      }
+    if (typeof window !== 'undefined' && window.electronAPI?.updates) {
+      window.electronAPI.updates.onUpdateStatus((eventData) => {
+        this.updateState(eventData);
+      });
+      void window.electronAPI.getSystemInfo()
+        .then((systemInfo) => {
+          this.updateState({ currentVersion: systemInfo.version });
+        })
+        .catch(() => {});
     }
   }
 
@@ -97,9 +99,9 @@ class UpdateService {
   public async checkForUpdates(): Promise<{ available: boolean; version?: string }> {
     this.updateState({ status: 'checking', error: undefined });
 
-    if (typeof window !== 'undefined' && (window as any).electronBridge?.checkForUpdates) {
+    if (typeof window !== 'undefined' && window.electronAPI?.updates) {
       try {
-        const result = await (window as any).electronBridge.checkForUpdates();
+        const result = await window.electronAPI.updates.checkForUpdates();
         if (result && result.available) {
           this.updateState({
             status: 'available',
@@ -108,7 +110,10 @@ class UpdateService {
           });
           return { available: true, version: result.version };
         } else {
-          this.updateState({ status: 'not-available' });
+          this.updateState({
+            status: 'not-available',
+            error: result?.reason
+          });
           return { available: false };
         }
       } catch (err: any) {
@@ -132,10 +137,14 @@ class UpdateService {
   public async downloadUpdate(): Promise<boolean> {
     if (this.state.status !== 'available') return false;
 
-    if (typeof window !== 'undefined' && (window as any).electronBridge?.downloadUpdate) {
+    if (typeof window !== 'undefined' && window.electronAPI?.updates) {
       this.updateState({ status: 'downloading', progress: { percent: 0, bytesPerSecond: 0, transferred: 0, total: 100 } });
       try {
-        await (window as any).electronBridge.downloadUpdate();
+        const result = await window.electronAPI.updates.downloadUpdate();
+        if (!result.success) {
+          this.updateState({ status: 'error', error: result.error || 'فشل تحميل حزمة التحديث' });
+          return false;
+        }
         return true;
       } catch (err: any) {
         this.updateState({ status: 'error', error: err?.message || 'فشل تحميل حزمة التحديث' });
@@ -154,8 +163,8 @@ class UpdateService {
    * Quit and install the downloaded update
    */
   public quitAndInstall(): void {
-    if (typeof window !== 'undefined' && (window as any).electronBridge?.quitAndInstall) {
-      (window as any).electronBridge.quitAndInstall();
+    if (typeof window !== 'undefined' && window.electronAPI?.updates) {
+      window.electronAPI.updates.quitAndInstall();
     } else {
       console.log('[UpdateService] quitAndInstall requested');
     }
