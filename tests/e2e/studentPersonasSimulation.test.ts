@@ -365,7 +365,7 @@ test.describe('Automated Virtual Cohort & UX Simulation Suite', () => {
     await page.waitForSelector('aside', { timeout: 10000 });
     await page.locator('text=لماذا تم اختيار هذه الأوقات؟').first().waitFor({ state: 'visible' });
     const editRoutineBtn = page.locator('button:has-text("تعديل بيانات يومي / إعادة التوليد")').first();
-    assert.ok(await editRoutineBtn.isVisible(), 'Edit routine / regenerate button must be visible');
+    await editRoutineBtn.waitFor({ state: 'visible', timeout: 10000 });
 
     // Reopen wizard modal from Daily Planner
     await editRoutineBtn.click();
