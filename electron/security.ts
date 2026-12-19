@@ -64,7 +64,8 @@ function hasTrailingSepContainment(target: string, base: string): boolean {
     const withoutExtendedPrefix = process.platform === 'win32'
       ? value.replace(/^\\\\\?\\UNC\\/i, '\\\\').replace(/^\\\\\?\\/, '')
       : value;
-    return path.normalize(path.resolve(withoutExtendedPrefix));
+    const normalized = path.normalize(path.resolve(withoutExtendedPrefix));
+    return process.platform === 'win32' ? normalized.toLowerCase() : normalized;
   };
   const normalizedTarget = normalize(target);
   const normalizedBase = normalize(base);
