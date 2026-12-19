@@ -2,7 +2,17 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { chromium, type Browser, type Page } from 'playwright';
 
-const APP_URL = 'http://127.0.0.1:3000';
+const APP_URL = process.env.E2E_APP_URL || 'http://127.0.0.1:3000';
+
+async function keepGeminiSetupModalClosed(page: Page) {
+  await page.route('**/api/key-status', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ isConfigured: true })
+    })
+  );
+}
 
 async function navigateToService(page: Page, actionId: string, groupId?: string) {
   const itemBtn = page.locator(`[data-sidebar-action="${actionId}"]`).first();
@@ -19,6 +29,7 @@ async function navigateToService(page: Page, actionId: string, groupId?: string)
 }
 
 async function markOnboardingCompleted(page: Page) {
+  await keepGeminiSetupModalClosed(page);
   await page.addInitScript(() => {
     window.localStorage.setItem(
       'thanaweya_onboarding_completed_v1',
@@ -301,6 +312,7 @@ test.describe('Automated Virtual Cohort & UX Simulation Suite', () => {
         if (msg.type() === 'error') consoleErrors.push(msg.text());
       });
 
+      await keepGeminiSetupModalClosed(page);
       await page.goto(APP_URL, { waitUntil: 'networkidle' });
       const startBtn = page.locator('button:has-text("ابدأ الآن وإعداد يومك الدراسي")').first();
       await startBtn.waitFor({ state: 'visible', timeout: 10000 });
@@ -321,6 +333,7 @@ test.describe('Automated Virtual Cohort & UX Simulation Suite', () => {
       if (msg.type() === 'error') consoleErrors.push(msg.text());
     });
 
+    await keepGeminiSetupModalClosed(page);
     await page.goto(APP_URL, { waitUntil: 'networkidle' });
     await page.locator('button:has-text("ابدأ الآن وإعداد يومك الدراسي")').first().click();
 
@@ -421,6 +434,7 @@ test.describe('Automated Virtual Cohort & UX Simulation Suite', () => {
       if (msg.type() === 'error') consoleErrors.push(msg.text());
     });
 
+    await keepGeminiSetupModalClosed(page);
     await page.goto(APP_URL, { waitUntil: 'networkidle' });
     await page.locator('button:has-text("ابدأ الآن وإعداد يومك الدراسي")').first().click();
     await page.locator('button:has-text("اختبار: تراكمات كبيرة + دروس متأخرة ليلاً")').first().click();
