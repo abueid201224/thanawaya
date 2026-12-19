@@ -219,7 +219,7 @@ export async function safeWriteSandboxedFile(
   // Re-verify realpath after mkdir to eliminate TOCTOU symlink races
   const realParent = fs.realpathSync.native(parentDir);
   const parentSafe = allowedBases.some((base) => {
-    const resolvedBase = fs.existsSync(base) ? fs.realpathSync(base) : base;
+    const resolvedBase = fs.existsSync(base) ? fs.realpathSync.native(base) : base;
     return hasTrailingSepContainment(realParent, resolvedBase);
   });
 
@@ -227,12 +227,7 @@ export async function safeWriteSandboxedFile(
     return {
       success: false,
       filePath: targetPath,
-      error: `Access denied: Resolved parent directory escaped sandbox (${JSON.stringify({
-        realParent,
-        allowedBases: allowedBases.map((base) =>
-          fs.existsSync(base) ? fs.realpathSync.native(base) : base
-        )
-      })})`
+      error: 'Access denied: Resolved parent directory escaped sandbox'
     };
   }
 
