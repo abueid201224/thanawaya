@@ -36,7 +36,10 @@ export const STUDENT_BACKUP_KEY_DEFINITIONS: BackupKeyDefinition[] = [
   { key: 'thanaweya_materials_wa_v2', labelAr: 'مواد الحصص المحفوظة', kind: 'array' },
   { key: 'thanaweya_sidebar_groups_v1', labelAr: 'تفضيلات طي وفتح مجموعات القائمة', kind: 'object' },
   { key: 'thanaweya_notebook_flashcards_v1', labelAr: 'بطاقات جيمناي نوتبوك (الفلاش كارد)', kind: 'array' },
-  { key: 'thanaweya_smart_remedial_rec_v1', labelAr: 'توصيات الموجه الذكي العلاجية', kind: 'array' }
+  { key: 'thanaweya_smart_remedial_rec_v1', labelAr: 'توصيات الموجه الذكي العلاجية', kind: 'array' },
+  { key: 'thanaweya_onboarding_completed_v1', labelAr: 'حالة إتمام إعداد اليوم الدراسي', kind: 'object' },
+  { key: 'thanaweya_onboarding_profile_v1', labelAr: 'بيانات روتين الطالب والدروس والتراكمات', kind: 'object' },
+  { key: 'thanaweya_onboarding_coaching_v1', labelAr: 'ملخص وتوجيهات الخطة الذكية', kind: 'object' }
 ];
 
 const KEY_DEFINITION_MAP = new Map<string, BackupKeyDefinition>(

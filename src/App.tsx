@@ -67,13 +67,23 @@ import { UniversalDocumentExportModal } from './components/UniversalDocumentExpo
 import { ServiceDiagnosticsModal } from './components/ServiceDiagnosticsModal';
 import { SecureApiKeyModal } from './components/SecureApiKeyModal';
 import { PracticeAndMistakesView } from './components/PracticeAndMistakesView';
-import { ResearchNotebookAssistantView } from './components/ResearchNotebookAssistantView';
+import { ResearchNotebookAssistantView, type AssistantTab } from './components/ResearchNotebookAssistantView';
 import { SplashLoader } from './components/SplashLoader';
 import { nativeDesktop } from './services/nativeDesktopBridge';
 import { authService } from './services/authService';
 import { getReviewedExamsForStudent, getReviewedUnitsForStudent } from './services/contentGate';
 import { studyPersistenceService } from './services/studyPersistenceService';
 import { hybridSyncService } from './services/hybridSyncService';
+import { OnboardingWizardView } from './components/OnboardingWizardView';
+import {
+  isOnboardingCompleted,
+  loadOnboardingProfile,
+  loadSmartCoachingPlan,
+  saveOnboardingResult,
+  skipOnboardingWithDefaults,
+  type OnboardingProfile,
+  type SmartCoachingPlan
+} from './services/onboardingScheduleService';
 
 const STORAGE_KEYS = {
   schedule: 'thanaweya_schedule_v1',
@@ -98,7 +108,12 @@ function loadJsonState<T>(key: string, fallback: T): T {
 export default function App() {
   // Navigation: Active Service Only (No clutter)
   const [activeService, setActiveService] = useState<ActiveNavService>('planner');
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return window.innerWidth < 1024;
+    }
+    return false;
+  });
 
   // App State
   const [user, setUser] = useState<UserProfile>(initialUser);
@@ -149,6 +164,18 @@ export default function App() {
   const [targetSkipUnit, setTargetSkipUnit] = useState<CurriculumUnit | null>(null);
   const [examsInitialMode, setExamsInitialMode] = useState<'monthly' | 'smart_mistakes' | 'speed_drills'>('monthly');
   const [focusedConceptId, setFocusedConceptId] = useState<string | null>(null);
+  const [notebookInitialTab, setNotebookInitialTab] = useState<AssistantTab>('sources_search');
+
+  // Auto-collapse sidebar on smaller screens on resize
+  React.useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth < 1024) {
+        setIsSidebarCollapsed(true);
+      }
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
   const [dataRevision, setDataRevision] = useState<number>(0);
 
   // Modals & Diagnostic/Export Suites
@@ -161,6 +188,16 @@ export default function App() {
   const [selectedExportDocId, setSelectedExportDocId] = useState<string | undefined>(undefined);
   const [activeVideoModal, setActiveVideoModal] = useState<MultimediaLibraryItem | null>(null);
   const [isCheckingSession, setIsCheckingSession] = useState(true);
+
+  // First-time Onboarding & Smart Coaching State (Local-First)
+  const [isOnboardingDone, setIsOnboardingDone] = useState<boolean>(() => isOnboardingCompleted());
+  const [onboardingProfile, setOnboardingProfile] = useState<OnboardingProfile>(() =>
+    loadOnboardingProfile()
+  );
+  const [coachingPlan, setCoachingPlan] = useState<SmartCoachingPlan | null>(() =>
+    loadSmartCoachingPlan()
+  );
+  const [isOnboardingModalOpen, setIsOnboardingModalOpen] = useState<boolean>(false);
 
   // Persist mutable curriculum/schedule/progress slices locally
   React.useEffect(() => {
@@ -458,6 +495,10 @@ export default function App() {
       setMonthlyExams(initialMonthlyExams);
     }
 
+    setIsOnboardingDone(isOnboardingCompleted());
+    setOnboardingProfile(loadOnboardingProfile());
+    setCoachingPlan(loadSmartCoachingPlan());
+
     setDataRevision((prev) => prev + 1);
     if (typeof window !== 'undefined') {
       window.dispatchEvent(new CustomEvent('thanaweya-backup-restored'));
@@ -534,6 +575,7 @@ export default function App() {
       setIsBreakModalOpen(false);
       setIsAuthModalOpen(false);
       setIsOfflineSyncModalOpen(false);
+      setIsOnboardingModalOpen(false);
       window.dispatchEvent(new CustomEvent('close-all-modals'));
     };
 
@@ -638,6 +680,36 @@ export default function App() {
     return <SplashLoader />;
   }
 
+  const handleOnboardingComplete = (result: {
+    profile: OnboardingProfile;
+    schedule: DailyScheduleSlot[];
+    coachingPlan: SmartCoachingPlan;
+  }) => {
+    saveOnboardingResult(result.profile, result.coachingPlan);
+    setOnboardingProfile(result.profile);
+    setCoachingPlan(result.coachingPlan);
+    handleUpdateSchedule(result.schedule);
+    setIsOnboardingDone(true);
+    setIsOnboardingModalOpen(false);
+    setActiveService('planner');
+  };
+
+  const handleOnboardingSkip = () => {
+    skipOnboardingWithDefaults();
+    setIsOnboardingDone(true);
+  };
+
+  if (!isOnboardingDone) {
+    return (
+      <OnboardingWizardView
+        initialStage="welcome"
+        initialProfile={onboardingProfile}
+        onComplete={handleOnboardingComplete}
+        onSkip={handleOnboardingSkip}
+      />
+    );
+  }
+
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-sans" dir="rtl">
       {/* Top Navbar */}
@@ -692,6 +764,9 @@ export default function App() {
               onUpdateSchedule={handleUpdateSchedule}
               onSelectSlotForTutor={handleSelectSlotForTutor}
               onOpenBreakGuide={() => setIsBreakModalOpen(true)}
+              coachingPlan={coachingPlan}
+              reminderPreferences={onboardingProfile.reminders}
+              onEditOnboarding={() => setIsOnboardingModalOpen(true)}
             />
           )}
 
@@ -774,6 +849,7 @@ export default function App() {
           {activeService === 'research_notebook' && (
             <ResearchNotebookAssistantView
               key={`notebook-${dataRevision}`}
+              initialTab={notebookInitialTab}
               onOpenApiKeySettings={() => setIsApiKeyModalOpen(true)}
             />
           )}
@@ -901,7 +977,19 @@ export default function App() {
           }
         }}
         onBackupRestored={handleBackupRestored}
+        onOpenOnboardingWizard={() => setIsOnboardingModalOpen(true)}
       />
+
+      {/* Re-openable Onboarding & Smart Schedule Generator Modal */}
+      {isOnboardingModalOpen && (
+        <OnboardingWizardView
+          isModal
+          initialStage="wizard"
+          initialProfile={onboardingProfile}
+          onComplete={handleOnboardingComplete}
+          onCancel={() => setIsOnboardingModalOpen(false)}
+        />
+      )}
 
       {/* Offline Storage & PWA Sync Modal */}
       <OfflineSyncModal

@@ -18,6 +18,20 @@ async function navigateToService(page: Page, actionId: string, groupId?: string)
   await page.waitForTimeout(400);
 }
 
+async function markOnboardingCompleted(page: Page) {
+  await page.addInitScript(() => {
+    window.localStorage.setItem(
+      'thanaweya_onboarding_completed_v1',
+      JSON.stringify({
+        completed: true,
+        skipped: true,
+        completedAt: '2026-12-18T00:00:00.000Z',
+        mode: 'default_skip'
+      })
+    );
+  });
+}
+
 test.describe('Automated Virtual Cohort & UX Simulation Suite', () => {
   let browser: Browser;
 
@@ -57,6 +71,7 @@ test.describe('Automated Virtual Cohort & UX Simulation Suite', () => {
         pageErrors.push(err.message);
       });
 
+      await markOnboardingCompleted(page);
       await page.goto(APP_URL, { waitUntil: 'networkidle' });
       await page.waitForSelector('aside', { timeout: 10000 });
 
@@ -95,6 +110,7 @@ test.describe('Automated Virtual Cohort & UX Simulation Suite', () => {
 
   test('Persona 1: Speed & Mastery (5-Min Speed Drills, Keyboard Answering, Scorecard & Bookmarking)', async () => {
     const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
+    await markOnboardingCompleted(page);
     await page.goto(APP_URL, { waitUntil: 'networkidle' });
     await page.waitForSelector('aside', { timeout: 10000 });
 
@@ -140,6 +156,7 @@ test.describe('Automated Virtual Cohort & UX Simulation Suite', () => {
 
   test('Persona 2: Mistake Taxonomy, Spaced Repetition Trigger & Flashcard Generation', async () => {
     const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
+    await markOnboardingCompleted(page);
     await page.goto(APP_URL, { waitUntil: 'networkidle' });
     await page.waitForSelector('aside', { timeout: 10000 });
 
@@ -193,6 +210,7 @@ test.describe('Automated Virtual Cohort & UX Simulation Suite', () => {
 
   test('Persona 3: Dynamic Re-scheduling & Pomodoro Timer Nav Persistence', async () => {
     const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
+    await markOnboardingCompleted(page);
     await page.goto(APP_URL, { waitUntil: 'networkidle' });
     await page.waitForSelector('aside', { timeout: 10000 });
 
@@ -238,6 +256,7 @@ test.describe('Automated Virtual Cohort & UX Simulation Suite', () => {
 
   test('Persona 4: Active Recall Formula Hiding, PDF/A4 Export & JSON Backup Verification', async () => {
     const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
+    await markOnboardingCompleted(page);
     await page.goto(APP_URL, { waitUntil: 'networkidle' });
     await page.waitForSelector('aside', { timeout: 10000 });
 
@@ -266,6 +285,151 @@ test.describe('Automated Virtual Cohort & UX Simulation Suite', () => {
     const exportBtn = page.locator('button:has-text("تصدير نسخة احتياطية")').first();
     assert.ok(await exportBtn.isVisible(), 'JSON backup export button must be present in Backup tab');
 
+    await page.close();
+  });
+
+  test('First-Time Onboarding Flow: Welcome Screen, 4-Step Wizard, Smart Coaching Card & Skip', async () => {
+    // A. Test Welcome Screen across mobile/tablet/desktop viewports for zero console errors & no overflow
+    for (const vp of [
+      { width: 375, height: 812 },
+      { width: 768, height: 1024 },
+      { width: 1366, height: 768 }
+    ]) {
+      const page = await browser.newPage({ viewport: vp });
+      const consoleErrors: string[] = [];
+      page.on('console', (msg) => {
+        if (msg.type() === 'error') consoleErrors.push(msg.text());
+      });
+
+      await page.goto(APP_URL, { waitUntil: 'networkidle' });
+      const startBtn = page.locator('button:has-text("ابدأ الآن وإعداد يومك الدراسي")').first();
+      await startBtn.waitFor({ state: 'visible', timeout: 10000 });
+      assert.equal(await page.locator('aside').count(), 0, 'Dashboard sidebar must not render before onboarding completes');
+
+      const hasOverflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 2
+      );
+      assert.equal(hasOverflow, false, `Welcome screen overflow at ${vp.width}x${vp.height}`);
+      assert.equal(consoleErrors.length, 0, `Welcome console errors: ${consoleErrors.join(' | ')}`);
+      await page.close();
+    }
+
+    // B. Complete full 4-step wizard flow and verify Coaching Card + Re-edit modal
+    const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
+    const consoleErrors: string[] = [];
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') consoleErrors.push(msg.text());
+    });
+
+    await page.goto(APP_URL, { waitUntil: 'networkidle' });
+    await page.locator('button:has-text("ابدأ الآن وإعداد يومك الدراسي")').first().click();
+
+    // Step 1 -> Step 2
+    await page.locator('text=روتين اليوم والنشاط الحيوي').first().waitFor({ state: 'visible' });
+    await page.locator('button:has-text("الصباحية")').first().click();
+    await page.locator('button:has-text("التالي")').first().click();
+
+    // Step 2: Add fixed lesson with commute
+    await page.locator('text=مواعيد الدروس والالتزامات الثابتة').first().waitFor({ state: 'visible' });
+    await page.locator('input[placeholder*="درس التفاضل"]').fill('درس الاستاتيكا');
+    await page.locator('button:has-text("إضافة هذا الالتزام للجدول")').first().click();
+    await page.locator('text=درس الاستاتيكا').first().waitFor({ state: 'visible' });
+    await page.locator('button:has-text("التالي")').first().click();
+
+    // Step 3: Subject progress & backlog
+    await page.locator('text=حالة المواد المقررة والتراكمات').first().waitFor({ state: 'visible' });
+    await page.locator('text=التفاضل والتكامل').first().waitFor({ state: 'visible' });
+    await page.locator('button:has-text("التالي")').first().click();
+
+    // Step 4: Coaching tone + test reminder + generate schedule
+    await page.locator('text=تفضيلات التنبيهات والتحفيز').first().waitFor({ state: 'visible' });
+    await page.locator('button:has-text("حماسي وتنافسي")').first().click();
+    await page.locator('button:has-text("معاينة تنبيه تجريبي الآن")').first().click();
+    await page.locator('text=تجربة تنبيه المذاكرة الذكي').first().waitFor({ state: 'visible' });
+    await page.locator('button:has-text("توليد جدولي الذكي الآن")').first().click();
+
+    // Verify Daily Planner + Smart Coaching Card appear
+    await page.waitForSelector('aside', { timeout: 10000 });
+    await page.locator('text=لماذا تم اختيار هذه الأوقات؟').first().waitFor({ state: 'visible' });
+    const editRoutineBtn = page.locator('button:has-text("تعديل بيانات يومي / إعادة التوليد")').first();
+    assert.ok(await editRoutineBtn.isVisible(), 'Edit routine / regenerate button must be visible');
+
+    // Reopen wizard modal from Daily Planner
+    await editRoutineBtn.click();
+    await page.locator('[role="dialog"] >> text=روتين اليوم والنشاط الحيوي').first().waitFor({ state: 'visible' });
+    assert.equal(consoleErrors.length, 0, `Wizard console errors: ${consoleErrors.join(' | ')}`);
+    await page.close();
+
+    // C. Verify Skip button opens dashboard directly
+    const skipPage = await browser.newPage({ viewport: { width: 1366, height: 768 } });
+    await skipPage.goto(APP_URL, { waitUntil: 'networkidle' });
+    await skipPage.locator('button:has-text("تخطي مؤقتاً واستخدام الجدول الافتراضي")').first().click();
+    await skipPage.waitForSelector('aside', { timeout: 10000 });
+    assert.ok(
+      await skipPage.locator('text=أنت تستخدم الجدول الافتراضي حالياً').first().isVisible(),
+      'Skipped onboarding should show customize prompt on Daily Planner'
+    );
+    await skipPage.close();
+  });
+
+  test('AI Tutor Zatoonah 2026/2027 Hub: Split +20 Onboarding, Track Selector, Schema, Flow & RAG', async () => {
+    const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
+    const consoleErrors: string[] = [];
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') consoleErrors.push(msg.text());
+    });
+
+    await markOnboardingCompleted(page);
+    await page.goto(APP_URL, { waitUntil: 'networkidle' });
+    await page.waitForSelector('aside', { timeout: 10000 });
+
+    await navigateToService(page, 'tutor', 'analytics_admin');
+    await page.locator('button:has-text("منصة زتونة 2026/2027")').first().click();
+    await page.locator('text=رقم موبايلك إيه؟').first().waitFor({ state: 'visible' });
+
+    // Step through +20 phone -> OTP -> Track selection
+    await page.locator('button:has-text("ابعتلي الكود على واتساب")').first().click();
+    await page.locator('text=اكتب كود واتساب اللي وصلك').first().waitFor({ state: 'visible' });
+    await page.locator('button:has-text("تأكيد ويلا نكمّل")').first().click();
+    await page.locator('text=أنت في شعبة إيه يا بطل؟').first().waitFor({ state: 'visible' });
+    await page.locator('button:has-text("علمي علوم")').first().click();
+    await page.locator('button:has-text("جهّزلي موادي وتحدياتي")').first().click();
+    await page.locator('text=تمام كده! حسابك جاهز لشعبة علمي علوم').first().waitFor({ state: 'visible' });
+
+    // Verify Schema, Flow, and Stack & RAG sub-tabs
+    await page.locator('button:has-text("هيكلة البيانات (DB Schema)")').first().click();
+    await page.locator('text=CREATE TABLE curriculum_chunks').first().waitFor({ state: 'visible' });
+
+    await page.locator('button:has-text("تدفق الشاشات (User Flow)")').first().click();
+    await page.locator('text=تدفق الشاشات من التسجيل برقم الموبايل المصري').first().waitFor({ state: 'visible' });
+
+    await page.locator('button:has-text("التقنيات وربط كتب الوزارة (RAG)")').first().click();
+    await page.locator('text=آلية ربط المساعد الذكي بكتب وزارة التربية والتعليم المصرية').first().waitFor({ state: 'visible' });
+
+    const hasOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 2
+    );
+    assert.equal(hasOverflow, false, 'Zatoonah Hub must not overflow horizontally at 1366x768');
+    assert.equal(consoleErrors.length, 0, `Zatoonah Hub console errors: ${consoleErrors.join(' | ')}`);
+    await page.close();
+  });
+
+  test('Onboarding Late-Night Heavy Backlog Stress-Test: Age-Matched Sleep Protection & Zero Stacking', async () => {
+    const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
+    const consoleErrors: string[] = [];
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') consoleErrors.push(msg.text());
+    });
+
+    await page.goto(APP_URL, { waitUntil: 'networkidle' });
+    await page.locator('button:has-text("ابدأ الآن وإعداد يومك الدراسي")').first().click();
+    await page.locator('button:has-text("اختبار: تراكمات كبيرة + دروس متأخرة ليلاً")').first().click();
+
+    await page.waitForSelector('aside', { timeout: 10000 });
+    await page.locator('text=تم التحقق: 0 تعارض · 0 تكديس').first().waitFor({ state: 'visible' });
+    await page.locator('text=تنبيه تعارض ليلي:').first().waitFor({ state: 'visible' });
+    await page.locator('text=النوم المحمي (عمر 17 سنة)').first().waitFor({ state: 'visible' });
+    assert.equal(consoleErrors.length, 0, `Stress test console errors: ${consoleErrors.join(' | ')}`);
     await page.close();
   });
 });

@@ -30,6 +30,7 @@ import { MathLatexToolbar } from './MathLatexToolbar';
 import { MathScanOcrModal } from './MathScanOcrModal';
 import { voiceAssistant } from '../services/voiceAssistant';
 import { offlineStorage } from '../services/offlineStorage';
+import { ZatoonahPlatformHub } from './ZatoonahPlatformHub';
 
 interface AiTutorScheduleViewProps {
   activeSlot: DailyScheduleSlot | null;
@@ -37,7 +38,7 @@ interface AiTutorScheduleViewProps {
   onOpenBreakGuide: () => void;
 }
 
-type TutorTab = 'card' | 'tutor' | 'resources';
+type TutorTab = 'card' | 'tutor' | 'resources' | 'zatoonah_hub';
 
 export const AiTutorScheduleView: React.FC<AiTutorScheduleViewProps> = ({
   activeSlot,
@@ -257,7 +258,7 @@ export const AiTutorScheduleView: React.FC<AiTutorScheduleViewProps> = ({
         </div>
 
         {/* 3 Tab Switchers */}
-        <div className="flex items-center gap-1.5 bg-slate-950 p-1.5 rounded-xl border border-slate-800 text-xs">
+        <div className="flex flex-wrap items-center gap-1.5 bg-slate-950 p-1.5 rounded-xl border border-slate-800 text-xs">
           <button
             onClick={() => setActiveTab('card')}
             className={`px-3 py-1.5 rounded-lg font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
@@ -292,6 +293,19 @@ export const AiTutorScheduleView: React.FC<AiTutorScheduleViewProps> = ({
           >
             <ShieldCheck className="w-3.5 h-3.5 text-purple-400" />
             <span>المصادر والمراجع الحكومية</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('zatoonah_hub')}
+            className={`px-3 py-1.5 rounded-lg font-bold transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
+              activeTab === 'zatoonah_hub'
+                ? 'bg-emerald-700 text-white border border-emerald-500/60 shadow-sm'
+                : 'text-emerald-300 hover:text-white hover:bg-emerald-900/40'
+            }`}
+          >
+            <Layers className="w-3.5 h-3.5 shrink-0" />
+            <span>منصة زتونة 2026/2027</span>
           </button>
         </div>
       </div>
@@ -726,6 +740,22 @@ export const AiTutorScheduleView: React.FC<AiTutorScheduleViewProps> = ({
             </div>
           </div>
         </div>
+      )}
+
+      {/* ============================================================== */}
+      {/* TAB 4: منصة زتونة 2026/2027 (Auth Preview, Schema, Flow & RAG) */}
+      {/* ============================================================== */}
+      {activeTab === 'zatoonah_hub' && (
+        <ZatoonahPlatformHub
+          onSendPromptToTutor={(prompt) => {
+            setActiveTab('tutor');
+            if (isOnline) {
+              void handleSendMessage(prompt);
+            } else {
+              setChatInput(prompt);
+            }
+          }}
+        />
       )}
 
       {/* Math Scan & Solve OCR Modal */}

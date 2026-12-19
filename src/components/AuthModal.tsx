@@ -33,6 +33,7 @@ export interface AuthModalProps {
   onUpdateUser: (updatedUser: UserProfile) => void;
   initialTab?: 'login' | 'register' | 'backup';
   onBackupRestored?: () => void;
+  onOpenOnboardingWizard?: () => void;
 }
 
 export const EGYPTIAN_GOVERNORATES = [
@@ -71,7 +72,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   currentUser,
   onUpdateUser,
   initialTab = 'login',
-  onBackupRestored
+  onBackupRestored,
+  onOpenOnboardingWizard
 }) => {
   // Tab State: remembered in localStorage for login/register
   const [activeTab, setActiveTab] = useState<'login' | 'register' | 'backup'>(() => {
@@ -1048,8 +1050,30 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 id="panel-backup"
                 role="tabpanel"
                 aria-labelledby="tab-backup"
-                className="p-6 animate-in fade-in"
+                className="p-6 space-y-4 animate-in fade-in"
               >
+                {onOpenOnboardingWizard && (
+                  <div className="p-4 rounded-xl border border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-3">
+                    <div className="space-y-0.5">
+                      <p className="text-xs font-bold text-slate-900">
+                        إعدادات الروتين والجدول الذكي
+                      </p>
+                      <p className="text-[11px] text-slate-600">
+                        عدّل مواعيد النوم والدروس والتراكمات والتنبيهات وأعد توليد يومك الدراسي.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onClose();
+                        onOpenOnboardingWizard();
+                      }}
+                      className="min-h-[38px] px-3.5 py-2 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold cursor-pointer whitespace-nowrap"
+                    >
+                      تعديل بيانات يومي
+                    </button>
+                  </div>
+                )}
                 <StudentBackupRestoreCard onBackupRestored={onBackupRestored} />
               </div>
             )}

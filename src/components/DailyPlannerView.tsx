@@ -28,24 +28,82 @@ import {
   markRemedialRecommendationApplied,
   type SmartRemedialRecommendation
 } from '../services/remedialRecommendationService';
+import { SmartCoachingBanner } from './SmartCoachingBanner';
+import type {
+  ReminderPreferences,
+  SmartCoachingPlan
+} from '../services/onboardingScheduleService';
 
 interface DailyPlannerViewProps {
   schedule: DailyScheduleSlot[];
   onUpdateSchedule: (newSchedule: DailyScheduleSlot[]) => void;
   onSelectSlotForTutor: (slot: DailyScheduleSlot) => void;
   onOpenBreakGuide: () => void;
+  coachingPlan?: SmartCoachingPlan | null;
+  reminderPreferences?: ReminderPreferences | null;
+  onEditOnboarding?: () => void;
+}
+
+const POMODORO_STORAGE_KEY = 'thanaweya_pomodoro_state_v1';
+
+interface StoredPomodoroState {
+  remainingSeconds: number;
+  isRunning: boolean;
+  mode: 'study' | 'break';
+  targetEndTimeMs?: number;
+}
+
+function loadSavedPomodoroState(): StoredPomodoroState {
+  if (typeof window === 'undefined') {
+    return { remainingSeconds: 50 * 60, isRunning: false, mode: 'study' };
+  }
+  try {
+    const raw = window.localStorage.getItem(POMODORO_STORAGE_KEY);
+    if (!raw) return { remainingSeconds: 50 * 60, isRunning: false, mode: 'study' };
+    const parsed = JSON.parse(raw) as StoredPomodoroState;
+    if (parsed.isRunning && parsed.targetEndTimeMs) {
+      const now = Date.now();
+      const diffSec = Math.max(0, Math.round((parsed.targetEndTimeMs - now) / 1000));
+      return {
+        remainingSeconds: diffSec,
+        isRunning: diffSec > 0,
+        mode: parsed.mode || 'study',
+        targetEndTimeMs: parsed.targetEndTimeMs
+      };
+    }
+    return {
+      remainingSeconds: typeof parsed.remainingSeconds === 'number' ? parsed.remainingSeconds : 50 * 60,
+      isRunning: false,
+      mode: parsed.mode || 'study'
+    };
+  } catch {
+    return { remainingSeconds: 50 * 60, isRunning: false, mode: 'study' };
+  }
+}
+
+function savePomodoroState(state: StoredPomodoroState) {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(POMODORO_STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // Ignore storage quota
+  }
 }
 
 export const DailyPlannerView: React.FC<DailyPlannerViewProps> = ({
   schedule,
   onUpdateSchedule,
   onSelectSlotForTutor,
-  onOpenBreakGuide
+  onOpenBreakGuide,
+  coachingPlan = null,
+  reminderPreferences = null,
+  onEditOnboarding
 }) => {
-  // Timer State for active study session
-  const [timerSeconds, setTimerSeconds] = useState(50 * 60); // 50 mins
-  const [isTimerRunning, setIsTimerRunning] = useState(false);
-  const [timerMode, setTimerMode] = useState<'study' | 'break'>('study');
+  // Persistent Timer State for active study session
+  const initialPomodoro = useMemo(() => loadSavedPomodoroState(), []);
+  const [timerSeconds, setTimerSeconds] = useState(initialPomodoro.remainingSeconds);
+  const [isTimerRunning, setIsTimerRunning] = useState(initialPomodoro.isRunning);
+  const [timerMode, setTimerMode] = useState<'study' | 'break'>(initialPomodoro.mode);
 
   // Dynamic Reschedule Modal / Notification State
   const [rescheduleResult, setRescheduleResult] = useState<DynamicRescheduleResult | null>(null);
@@ -85,6 +143,16 @@ export const DailyPlannerView: React.FC<DailyPlannerViewProps> = ({
     };
   }, []);
 
+  // Synchronize active timer state to localStorage whenever it changes
+  useEffect(() => {
+    savePomodoroState({
+      remainingSeconds: timerSeconds,
+      isRunning: isTimerRunning,
+      mode: timerMode,
+      targetEndTimeMs: isTimerRunning ? Date.now() + timerSeconds * 1000 : undefined
+    });
+  }, [timerSeconds, isTimerRunning, timerMode]);
+
   // Handle Timer Countdown cleanly with unmount cleanup and single-fire completion guard
   useEffect(() => {
     if (!isTimerRunning) {
@@ -93,6 +161,11 @@ export const DailyPlannerView: React.FC<DailyPlannerViewProps> = ({
 
     if (timerSeconds <= 0) {
       setIsTimerRunning(false);
+      savePomodoroState({
+        remainingSeconds: 0,
+        isRunning: false,
+        mode: timerMode
+      });
       if (!timerZeroTriggeredRef.current && timerMode === 'study') {
         timerZeroTriggeredRef.current = true;
         onOpenBreakGuide();
@@ -109,6 +182,43 @@ export const DailyPlannerView: React.FC<DailyPlannerViewProps> = ({
       clearInterval(interval);
     };
   }, [isTimerRunning, timerSeconds, timerMode, onOpenBreakGuide]);
+
+  const handleToggleTimer = () => {
+    const nextRunning = !isTimerRunning;
+    setIsTimerRunning(nextRunning);
+    savePomodoroState({
+      remainingSeconds: timerSeconds,
+      isRunning: nextRunning,
+      mode: timerMode,
+      targetEndTimeMs: nextRunning ? Date.now() + timerSeconds * 1000 : undefined
+    });
+  };
+
+  const handleToggleMode = () => {
+    const nextMode = timerMode === 'study' ? 'break' : 'study';
+    const nextSeconds = nextMode === 'study' ? 50 * 60 : 10 * 60;
+    setTimerMode(nextMode);
+    setTimerSeconds(nextSeconds);
+    setIsTimerRunning(false);
+    timerZeroTriggeredRef.current = false;
+    savePomodoroState({
+      remainingSeconds: nextSeconds,
+      isRunning: false,
+      mode: nextMode
+    });
+  };
+
+  const handleResetTimer = () => {
+    const defaultSeconds = timerMode === 'study' ? 50 * 60 : 10 * 60;
+    setIsTimerRunning(false);
+    timerZeroTriggeredRef.current = false;
+    setTimerSeconds(defaultSeconds);
+    savePomodoroState({
+      remainingSeconds: defaultSeconds,
+      isRunning: false,
+      mode: timerMode
+    });
+  };
 
   const formatTimer = (totalSecs: number) => {
     const mins = Math.floor(totalSecs / 60);
@@ -280,12 +390,7 @@ export const DailyPlannerView: React.FC<DailyPlannerViewProps> = ({
               </div>
               <button
                 type="button"
-                onClick={() => {
-                  setTimerMode(timerMode === 'study' ? 'break' : 'study');
-                  setTimerSeconds(timerMode === 'study' ? 10 * 60 : 50 * 60);
-                  setIsTimerRunning(false);
-                  timerZeroTriggeredRef.current = false;
-                }}
+                onClick={handleToggleMode}
                 className="text-xs font-semibold text-blue-300 hover:text-blue-200 hover:underline cursor-pointer rounded px-1.5 py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
               >
                 تبديل لل{timerMode === 'study' ? 'استراحة' : 'مذاكرة'}
@@ -301,7 +406,7 @@ export const DailyPlannerView: React.FC<DailyPlannerViewProps> = ({
             <div className="flex items-center gap-2 justify-center">
               <button
                 type="button"
-                onClick={() => setIsTimerRunning(!isTimerRunning)}
+                onClick={handleToggleTimer}
                 className={`min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all shadow-md cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
                   isTimerRunning
                     ? 'bg-amber-600 hover:bg-amber-500 text-white'
@@ -314,11 +419,7 @@ export const DailyPlannerView: React.FC<DailyPlannerViewProps> = ({
 
               <button
                 type="button"
-                onClick={() => {
-                  setIsTimerRunning(false);
-                  timerZeroTriggeredRef.current = false;
-                  setTimerSeconds(timerMode === 'study' ? 50 * 60 : 10 * 60);
-                }}
+                onClick={handleResetTimer}
                 className="min-h-[40px] min-w-[40px] p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600 transition-all cursor-pointer flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
                 title="إعادة ضبط المؤقت"
                 aria-label="إعادة ضبط المؤقت"
@@ -339,6 +440,16 @@ export const DailyPlannerView: React.FC<DailyPlannerViewProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Smart Onboarding Coaching Card & Re-generate Trigger */}
+      {onEditOnboarding && (
+        <SmartCoachingBanner
+          coachingPlan={coachingPlan}
+          reminderPreferences={reminderPreferences}
+          schedule={schedule}
+          onEditOnboarding={onEditOnboarding}
+        />
+      )}
 
       {/* Smart Coach 25-min Remedial Recommendation Banner (Linked from Speed Drills & Smart Exams) */}
       {(remedialRecommendations.length > 0 || remedialAddedNotice) && (
