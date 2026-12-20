@@ -210,28 +210,28 @@ export const InteractiveGrapherView: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Top Banner */}
-      <div className="rounded-3xl bg-gradient-to-r from-blue-950/70 via-slate-900 to-cyan-950/70 border border-blue-800/40 p-6 lg:p-7 shadow-2xl">
+      <div className="rounded-3xl bg-gradient-to-r from-blue-100 via-slate-100 to-cyan-100 border border-blue-300 p-6 lg:p-7 shadow-2xl">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 text-blue-300 text-xs font-semibold border border-blue-500/30">
-              <Compass className="w-3.5 h-3.5 text-blue-400" />
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-100 text-blue-900 text-xs font-semibold border border-blue-500/30">
+              <Compass className="w-3.5 h-3.5 text-blue-900" />
               الراسم الهندسي والبياني التفاعلي (Interactive Math & Physics Canvas)
             </div>
-            <h2 className="text-2xl lg:text-3xl font-bold text-white tracking-tight">
+            <h2 className="text-2xl lg:text-3xl font-bold text-slate-950 tracking-tight">
               محاكاة بصرية تفاعلية لمنحنيات التفاضل ومخططات القوى الحرة
             </h2>
-            <p className="text-slate-300 text-sm leading-relaxed">
+            <p className="text-slate-900 text-sm leading-relaxed">
               تحويل المفاهيم المجردة (النقاط الحرجة، المماسات، قوى الاحتكاك، وميل المستويات الخشنة) إلى محاكاة تفاعلية بصرية تساعد في الاستيعاب الهندسي السريع للمسائل الامتحانية.
             </p>
           </div>
 
-          <div className="flex items-center gap-2 bg-slate-950 p-1.5 rounded-2xl border border-slate-800 text-xs">
+          <div className="flex items-center gap-2 bg-slate-200 p-1.5 rounded-2xl border border-slate-300 text-xs">
             <button
               onClick={() => setGraphMode('calculus_curve')}
               className={`px-3 py-1.5 rounded-xl font-bold transition-all cursor-pointer ${
                 graphMode === 'calculus_curve'
                   ? 'bg-blue-600 text-white shadow-md'
-                  : 'text-slate-400 hover:text-white'
+                  : 'text-slate-800 hover:text-slate-950'
               }`}
             >
               منحنيات التفاضل والمماسات
@@ -240,8 +240,8 @@ export const InteractiveGrapherView: React.FC = () => {
               onClick={() => setGraphMode('statics_plane')}
               className={`px-3 py-1.5 rounded-xl font-bold transition-all cursor-pointer ${
                 graphMode === 'statics_plane'
-                  ? 'bg-cyan-600 text-white shadow-md'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-cyan-700 text-white shadow-md'
+                  : 'text-slate-800 hover:text-slate-950'
               }`}
             >
               الاستاتيكا: المستوى المائل والقوى
@@ -253,48 +253,48 @@ export const InteractiveGrapherView: React.FC = () => {
       {/* Main Canvas & Sliders Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Canvas Display */}
-        <div className="lg:col-span-8 p-4 bg-slate-900 border border-slate-800 rounded-3xl shadow-xl flex flex-col justify-between">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-800/80 text-xs">
-            <span className="font-bold text-white flex items-center gap-2">
-              <Activity className="w-4 h-4 text-cyan-400" />
+        <div className="lg:col-span-8 p-4 bg-slate-100 border border-slate-300 rounded-3xl shadow-xl flex flex-col justify-between">
+          <div className="flex items-center justify-between pb-3 border-b border-slate-300 text-xs">
+            <span className="font-bold text-slate-950 flex items-center gap-2">
+              <Activity className="w-4 h-4 text-cyan-950" />
               {graphMode === 'calculus_curve'
                 ? 'رسم الدالة التكعيبية والمماس عند النقطة س'
                 : 'مخطط الجسم الحر (Free Body Diagram) على المستوى الخشن'}
             </span>
-            <span className="font-mono text-slate-400 text-[11px]">مقياس رسم متناسب</span>
+            <span className="font-mono text-slate-800 text-[11px]">مقياس رسم متناسب</span>
           </div>
 
-          <div className="flex items-center justify-center py-3 bg-slate-950 rounded-2xl overflow-hidden border border-slate-800/60 my-2">
+          <div className="flex items-center justify-center py-3 bg-slate-200 rounded-2xl overflow-hidden border border-slate-300 my-2">
             <canvas ref={canvasRef} width={620} height={360} className="w-full h-auto max-w-[620px]" />
           </div>
 
-          <div className="pt-2 text-xs text-slate-400 flex items-center justify-between">
+          <div className="pt-2 text-xs text-slate-800 flex items-center justify-between">
             {graphMode === 'calculus_curve' ? (
               <div>
-                معادلة المماس: <span className="font-mono text-amber-300">ميل المماس = {(3 * paramA * Math.pow(tangentX, 2) + 2 * paramB * tangentX + paramC).toFixed(2)}</span>
+                معادلة المماس: <span className="font-mono text-amber-950">ميل المماس = {(3 * paramA * Math.pow(tangentX, 2) + 2 * paramB * tangentX + paramC).toFixed(2)}</span>
               </div>
             ) : (
               <div>
-                شديد الانزلاق: <span className="text-emerald-400 font-bold">ظا({planeAngle}°) = {Math.tan((planeAngle * Math.PI) / 180).toFixed(2)}</span> مقابل معامل الاحتكاك μ = {frictionCoeff}
+                شديد الانزلاق: <span className="text-emerald-950 font-bold">ظا({planeAngle}°) = {Math.tan((planeAngle * Math.PI) / 180).toFixed(2)}</span> مقابل معامل الاحتكاك μ = {frictionCoeff}
               </div>
             )}
-            <span className="text-[11px] text-slate-500">حسابات دقيقة فورية</span>
+            <span className="text-[11px] text-slate-800">حسابات دقيقة فورية</span>
           </div>
         </div>
 
         {/* Sliders Controls Side */}
-        <div className="lg:col-span-4 p-5 bg-slate-900 border border-slate-800 rounded-3xl shadow-xl space-y-5">
-          <div className="flex items-center gap-2 text-sm font-bold text-white border-b border-slate-800 pb-3">
-            <Sliders className="w-4 h-4 text-blue-400" />
+        <div className="lg:col-span-4 p-5 bg-slate-100 border border-slate-300 rounded-3xl shadow-xl space-y-5">
+          <div className="flex items-center gap-2 text-sm font-bold text-slate-950 border-b border-slate-300 pb-3">
+            <Sliders className="w-4 h-4 text-blue-900" />
             <span>لوحة التحكم وتعديل المتغيرات:</span>
           </div>
 
           {graphMode === 'calculus_curve' ? (
             <div className="space-y-4 text-xs">
               <div className="space-y-1.5">
-                <div className="flex justify-between text-slate-300">
+                <div className="flex justify-between text-slate-900">
                   <span>معامل الدرجة الثالثة (أ):</span>
-                  <span className="font-mono font-bold text-blue-400">{paramA}</span>
+                  <span className="font-mono font-bold text-blue-900">{paramA}</span>
                 </div>
                 <input
                   type="range"
@@ -308,9 +308,9 @@ export const InteractiveGrapherView: React.FC = () => {
               </div>
 
               <div className="space-y-1.5">
-                <div className="flex justify-between text-slate-300">
+                <div className="flex justify-between text-slate-900">
                   <span>معامل الدرجة الأولى (جـ):</span>
-                  <span className="font-mono font-bold text-blue-400">{paramC}</span>
+                  <span className="font-mono font-bold text-blue-900">{paramC}</span>
                 </div>
                 <input
                   type="range"
@@ -324,9 +324,9 @@ export const InteractiveGrapherView: React.FC = () => {
               </div>
 
               <div className="space-y-1.5">
-                <div className="flex justify-between text-slate-300">
+                <div className="flex justify-between text-slate-900">
                   <span>موضع نقطة المماس (س):</span>
-                  <span className="font-mono font-bold text-amber-400">{tangentX}</span>
+                  <span className="font-mono font-bold text-amber-950">{tangentX}</span>
                 </div>
                 <input
                   type="range"
@@ -339,17 +339,17 @@ export const InteractiveGrapherView: React.FC = () => {
                 />
               </div>
 
-              <div className="p-3 bg-slate-950 rounded-2xl border border-slate-800 text-[11px] text-slate-300 space-y-1 leading-relaxed">
-                <span className="font-bold text-amber-400">فائدة وزارية: </span>
+              <div className="p-3 bg-slate-200 rounded-2xl border border-slate-300 text-[11px] text-slate-900 space-y-1 leading-relaxed">
+                <span className="font-bold text-amber-950">فائدة وزارية: </span>
                 عندما يكون ميل المماس = 0، يكون المماس أفقياً وتكون النقطة حرجة (عظمى أو صغرى محلية).
               </div>
             </div>
           ) : (
             <div className="space-y-4 text-xs">
               <div className="space-y-1.5">
-                <div className="flex justify-between text-slate-300">
+                <div className="flex justify-between text-slate-900">
                   <span>زاوية ميل المستوى (هـ):</span>
-                  <span className="font-mono font-bold text-cyan-400">{planeAngle}°</span>
+                  <span className="font-mono font-bold text-cyan-950">{planeAngle}°</span>
                 </div>
                 <input
                   type="range"
@@ -363,9 +363,9 @@ export const InteractiveGrapherView: React.FC = () => {
               </div>
 
               <div className="space-y-1.5">
-                <div className="flex justify-between text-slate-300">
+                <div className="flex justify-between text-slate-900">
                   <span>معامل الاحتكاك السكوني (م_س):</span>
-                  <span className="font-mono font-bold text-rose-400">{frictionCoeff}</span>
+                  <span className="font-mono font-bold text-rose-900">{frictionCoeff}</span>
                 </div>
                 <input
                   type="range"
@@ -378,8 +378,8 @@ export const InteractiveGrapherView: React.FC = () => {
                 />
               </div>
 
-              <div className="p-3 bg-slate-950 rounded-2xl border border-slate-800 text-[11px] text-slate-300 space-y-1 leading-relaxed">
-                <span className="font-bold text-cyan-400">حالة الجسم: </span>
+              <div className="p-3 bg-slate-200 rounded-2xl border border-slate-300 text-[11px] text-slate-900 space-y-1 leading-relaxed">
+                <span className="font-bold text-cyan-950">حالة الجسم: </span>
                 {Math.tan((planeAngle * Math.PI) / 180) > frictionCoeff
                   ? '⚠️ الجسم ينزلق لأسفل لأن ظا(هـ) > م_س'
                   : '✅ الجسم متزن ومستقر على المستوى لأن ظا(هـ) ≤ م_س'}

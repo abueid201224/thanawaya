@@ -66,7 +66,7 @@ export const SmartCoachingBanner: React.FC<SmartCoachingBannerProps> = ({
     return (
       <section
         aria-label="إعداد جدولك الشخصي"
-        className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs"
+        className="rounded-2xl bg-[#f4f6fa] dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs"
       >
         <div className="space-y-1">
           <div className="flex items-center gap-2 text-sm font-extrabold text-slate-950 dark:text-white">
@@ -96,7 +96,7 @@ export const SmartCoachingBanner: React.FC<SmartCoachingBannerProps> = ({
   return (
     <section
       aria-label="بطاقة التوجيه الذكي"
-      className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 space-y-4 shadow-xs"
+      className="rounded-2xl bg-[#f4f6fa] dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 space-y-4 shadow-xs"
     >
       <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
         <div className="space-y-1.5 min-w-0">
@@ -135,7 +135,7 @@ export const SmartCoachingBanner: React.FC<SmartCoachingBannerProps> = ({
       {/* Unboxed Tabular Stats Strip */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 border-t border-slate-200 dark:border-slate-800">
         <div>
-          <span className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400">
+          <span className="block text-[11px] font-semibold text-slate-900 dark:text-slate-400">
             إجمالي المذاكرة
           </span>
           <span className="text-base font-extrabold text-slate-950 dark:text-white tabular-nums">
@@ -143,7 +143,7 @@ export const SmartCoachingBanner: React.FC<SmartCoachingBannerProps> = ({
           </span>
         </div>
         <div>
-          <span className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400">
+          <span className="block text-[11px] font-semibold text-slate-900 dark:text-slate-400">
             حصة التراكمات
           </span>
           <span className="text-base font-extrabold text-slate-950 dark:text-white tabular-nums">
@@ -151,7 +151,7 @@ export const SmartCoachingBanner: React.FC<SmartCoachingBannerProps> = ({
           </span>
         </div>
         <div>
-          <span className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400">
+          <span className="block text-[11px] font-semibold text-slate-900 dark:text-slate-400">
             مراجعة نشطة واستراحات
           </span>
           <span className="text-base font-extrabold text-slate-950 dark:text-white tabular-nums">
@@ -159,7 +159,7 @@ export const SmartCoachingBanner: React.FC<SmartCoachingBannerProps> = ({
           </span>
         </div>
         <div>
-          <span className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400">
+          <span className="block text-[11px] font-semibold text-slate-900 dark:text-slate-400">
             النوم المحمي {coachingPlan.studentAge ? `(عمر ${coachingPlan.studentAge} سنة)` : ''}
           </span>
           <span className="text-base font-extrabold text-slate-950 dark:text-white tabular-nums">
@@ -182,7 +182,7 @@ export const SmartCoachingBanner: React.FC<SmartCoachingBannerProps> = ({
         {typeof coachingPlan.deferredBacklogMinutes === 'number' &&
           coachingPlan.deferredBacklogMinutes > 0 && (
             <>
-              <span aria-hidden="true" className="text-slate-400">·</span>
+              <span aria-hidden="true" className="text-slate-800">·</span>
               <span className="text-slate-700 dark:text-slate-300">
                 تراكمات مؤجلة لأيام أخف: {coachingPlan.deferredBacklogMinutes} دقيقة
               </span>

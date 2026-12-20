@@ -32,8 +32,12 @@ win:
   icon: "installer-assets/icon.ico"
   artifactName: "ThanaweyaAmmaMathCopilot-Setup-${version}.${ext}"
   legalTrademarks: "Thanaweya Amma Math Copilot"
+  # Code signing is enforced dynamically in CI via -c.forceCodeSigning=true and
+  # -c.win.verifyUpdateCodeSignature=true when CSC_LINK and CSC_KEY_PASSWORD are set.
+  # When absent, builds still succeed and CI logs a Windows SmartScreen warning.
 
 nsis:
+  artifactName: "ThanaweyaAmmaMathCopilot-Setup-${version}.${ext}"
   oneClick: false
   language: "1025"
   allowToChangeInstallationDirectory: true
@@ -56,3 +60,4 @@ publish:
   - provider: "github"
     owner: "abueid201224"
     repo: "thanawaya"
+    releaseType: "release"

@@ -75,24 +75,24 @@ export const PasswordResetModal: React.FC<PasswordResetModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="reset-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-xs animate-in fade-in duration-200"
       dir="rtl"
     >
-      <div className="relative w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden text-right">
+      <div className="relative w-full max-w-md bg-[#f4f6fa] rounded-3xl shadow-2xl border border-slate-200 overflow-hidden text-right">
         {/* Header */}
-        <div className="bg-gradient-to-r from-blue-700 via-indigo-700 to-blue-800 p-6 text-white flex items-center justify-between">
+        <div className="bg-gradient-to-r from-blue-700 via-indigo-700 to-blue-100 p-6 text-white flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-white/10 flex items-center justify-center border border-white/20">
-              <Mail className="w-5 h-5 text-blue-200" />
+            <div className="w-10 h-10 rounded-2xl bg-white/10 flex items-center justify-center border border-slate-300">
+              <Mail className="w-5 h-5 text-blue-900" />
             </div>
             <div>
               <h2 id="reset-modal-title" className="text-lg font-bold">استعادة كلمة المرور</h2>
-              <p className="text-xs text-blue-100">إرسال رابط آمن إلى بريدك لإعادة التعيين</p>
+              <p className="text-xs text-blue-900">إرسال رابط آمن إلى بريدك لإعادة التعيين</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-xl bg-white/10 hover:bg-white/20 transition-all text-white cursor-pointer"
+            className="p-2 rounded-xl bg-white/10 hover:bg-white/20 transition-all text-slate-950 cursor-pointer"
             aria-label="إغلاق النافذة"
           >
             <X className="w-5 h-5" />
@@ -103,14 +103,14 @@ export const PasswordResetModal: React.FC<PasswordResetModalProps> = ({
         <div className="p-6 space-y-4">
           {error && (
             <div role="alert" className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 flex items-start gap-2.5 text-xs text-rose-800">
-              <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+              <AlertCircle className="w-4 h-4 text-rose-800 shrink-0 mt-0.5" />
               <span className="leading-relaxed">{error}</span>
             </div>
           )}
 
           {successMessage && (
             <div role="status" className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-start gap-2.5 text-xs text-emerald-800">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+              <CheckCircle2 className="w-4 h-4 text-emerald-800 shrink-0 mt-0.5" />
               <div className="space-y-1">
                 <p className="font-bold">{successMessage}</p>
                 <p className="text-[11px] text-emerald-700">افحص صندوق الوارد (أو الرسائل غير المرغوب فيها Spam) واتبع التعليمات.</p>
@@ -131,10 +131,10 @@ export const PasswordResetModal: React.FC<PasswordResetModalProps> = ({
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="name@example.com"
                   dir="ltr"
-                  className="w-full pl-3 pr-10 py-2.5 rounded-xl border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-100 text-sm text-slate-900 placeholder:text-slate-400 outline-hidden transition-all text-left"
+                  className="w-full pl-3 pr-10 py-2.5 rounded-xl border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-100 text-sm text-slate-900 placeholder:text-slate-800 outline-hidden transition-all text-left"
                   disabled={isLoading}
                 />
-                <Mail className="absolute right-3 top-3 w-4 h-4 text-slate-400 pointer-events-none" />
+                <Mail className="absolute right-3 top-3 w-4 h-4 text-slate-800 pointer-events-none" />
               </div>
             </div>
 
@@ -159,8 +159,8 @@ export const PasswordResetModal: React.FC<PasswordResetModalProps> = ({
             </button>
           </form>
 
-          <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center gap-2 text-[11px] text-slate-600">
-            <ShieldCheck className="w-4 h-4 text-blue-600 shrink-0" />
+          <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center gap-2 text-[11px] text-slate-900">
+            <ShieldCheck className="w-4 h-4 text-blue-800 shrink-0" />
             <span>نظام الحماية السحابي الموحد لطلاب ومدرسي الثانوية العامة.</span>
           </div>
         </div>
@@ -169,7 +169,7 @@ export const PasswordResetModal: React.FC<PasswordResetModalProps> = ({
         <div className="p-4 bg-slate-50 border-t border-slate-100 flex justify-end">
           <button
             onClick={onClose}
-            className="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-900 rounded-xl hover:bg-slate-200 transition-all cursor-pointer"
+            className="px-4 py-2 text-xs font-semibold text-slate-900 hover:text-slate-900 rounded-xl hover:bg-slate-200 transition-all cursor-pointer"
           >
             إغلاق
           </button>

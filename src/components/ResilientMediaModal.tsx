@@ -159,30 +159,30 @@ const ResilientMediaModalContent: React.FC<{
       ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/85 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="bg-slate-900 border border-slate-700/80 rounded-3xl max-w-4xl w-full overflow-hidden shadow-2xl flex flex-col max-h-[92vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/45 backdrop-blur-md animate-in fade-in duration-200">
+      <div className="bg-slate-100 border border-slate-300 rounded-3xl max-w-4xl w-full overflow-hidden shadow-2xl flex flex-col max-h-[92vh]">
         {/* Header */}
-        <div className="px-5 py-4 border-b border-slate-800 bg-slate-900/90 flex items-center justify-between gap-4">
+        <div className="px-5 py-4 border-b border-slate-300 bg-slate-100 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-2xl bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center text-indigo-400 shrink-0">
+            <div className="w-10 h-10 rounded-2xl bg-indigo-100 border border-indigo-500/30 flex items-center justify-center text-indigo-950 shrink-0">
               {item.fileType === 'printable_doc' ? (
-                <FileText className="w-5 h-5 text-purple-400" />
+                <FileText className="w-5 h-5 text-purple-950" />
               ) : item.fileType === 'audio' ? (
-                <Headphones className="w-5 h-5 text-emerald-400" />
+                <Headphones className="w-5 h-5 text-emerald-950" />
               ) : (
-                <Play className="w-5 h-5 text-blue-400" />
+                <Play className="w-5 h-5 text-blue-900" />
               )}
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-950 border border-indigo-500/30">
                   {item.subjectNameAr}
                 </span>
-                <span className="text-[11px] text-slate-400 font-medium truncate">
+                <span className="text-[11px] text-slate-800 font-medium truncate">
                   {item.sourceName}
                 </span>
               </div>
-              <h3 className="text-base font-bold text-white truncate mt-0.5">
+              <h3 className="text-base font-bold text-slate-950 truncate mt-0.5">
                 {item.title}
               </h3>
             </div>
@@ -193,8 +193,8 @@ const ResilientMediaModalContent: React.FC<{
               onClick={handleSpeakCapsule}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
                 isSpeakingAudio
-                  ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300 animate-pulse'
-                  : 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-300'
+                  ? 'bg-emerald-100 border-emerald-500 text-emerald-950 animate-pulse'
+                  : 'bg-slate-200 hover:bg-slate-300 border-slate-300 text-slate-900'
               }`}
               title="قراءة ملخص الدرس صوتياً"
             >
@@ -206,7 +206,7 @@ const ResilientMediaModalContent: React.FC<{
 
             <button
               onClick={onClose}
-              className="p-2 rounded-xl hover:bg-slate-800 text-slate-400 hover:text-white transition-colors cursor-pointer"
+              className="p-2 rounded-xl hover:bg-slate-300/80 text-slate-800 hover:text-slate-950 transition-colors cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -214,8 +214,8 @@ const ResilientMediaModalContent: React.FC<{
         </div>
 
         {/* View Mode Switcher */}
-        <div className="px-5 py-2.5 bg-slate-950/70 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-3 text-xs">
-          <div className="flex items-center gap-1.5 p-1 bg-slate-900 rounded-xl border border-slate-800">
+        <div className="px-5 py-2.5 bg-slate-200/70 border-b border-slate-300 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className="flex items-center gap-1.5 p-1 bg-slate-100 rounded-xl border border-slate-300">
             {item.fileType !== 'printable_doc' && (
               <button
                 onClick={() => {
@@ -225,7 +225,7 @@ const ResilientMediaModalContent: React.FC<{
                 className={`px-3 py-1 rounded-lg font-medium transition-all cursor-pointer ${
                   playerMode === 'direct_video'
                     ? 'bg-blue-600 text-white shadow-sm'
-                    : 'text-slate-400 hover:text-white'
+                    : 'text-slate-800 hover:text-slate-950'
                 }`}
               >
                 مشغل الفيديو المباشر
@@ -240,7 +240,7 @@ const ResilientMediaModalContent: React.FC<{
               className={`px-3 py-1 rounded-lg font-medium transition-all cursor-pointer ${
                 playerMode === 'embed_web'
                   ? 'bg-indigo-600 text-white shadow-sm'
-                  : 'text-slate-400 hover:text-white'
+                  : 'text-slate-800 hover:text-slate-950'
               }`}
             >
               مشاهد الويب / التضمين
@@ -251,7 +251,7 @@ const ResilientMediaModalContent: React.FC<{
               className={`px-3 py-1 rounded-lg font-medium transition-all cursor-pointer ${
                 playerMode === 'capsule_interactive'
                   ? 'bg-purple-600 text-white shadow-sm'
-                  : 'text-slate-400 hover:text-white'
+                  : 'text-slate-800 hover:text-slate-950'
               }`}
             >
               الكبسولة التفاعلية والشرائح
@@ -268,7 +268,7 @@ const ResilientMediaModalContent: React.FC<{
                     window.print();
                   }
                 }}
-                className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 font-semibold cursor-pointer"
+                className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-100 text-emerald-950 border border-emerald-500/30 font-semibold cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>تصدير PDF / طباعة A4</span>
@@ -279,7 +279,7 @@ const ResilientMediaModalContent: React.FC<{
               href={safeHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 font-medium cursor-pointer"
+              className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-900 border border-slate-300 font-medium cursor-pointer"
             >
               <ExternalLink className="w-3.5 h-3.5" />
               <span>فتح الرابط الأصلي</span>
@@ -289,14 +289,14 @@ const ResilientMediaModalContent: React.FC<{
 
         {/* Video Error Banner if any */}
         {videoError && (
-          <div className="px-5 py-2.5 bg-amber-950/40 border-b border-amber-800/50 flex items-center justify-between text-xs text-amber-300">
+          <div className="px-5 py-2.5 bg-amber-100 border-b border-amber-300 flex items-center justify-between text-xs text-amber-950">
             <div className="flex items-center gap-2">
-              <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
+              <AlertTriangle className="w-4 h-4 text-amber-950 shrink-0" />
               <span>{videoError}</span>
             </div>
             <button
               onClick={() => setVideoError(null)}
-              className="text-amber-400 hover:underline font-bold"
+              className="text-amber-950 hover:underline font-bold"
             >
               تجاهل
             </button>
@@ -304,10 +304,10 @@ const ResilientMediaModalContent: React.FC<{
         )}
 
         {/* Main Player Display Area */}
-        <div className="flex-1 overflow-y-auto bg-black flex flex-col justify-center items-center min-h-[320px] max-h-[58vh]">
+        <div className="flex-1 overflow-y-auto bg-slate-200 flex flex-col justify-center items-center min-h-[320px] max-h-[58vh]">
           {/* Mode 1: Direct Video */}
           {playerMode === 'direct_video' && (
-            <div className="relative w-full h-full aspect-video flex items-center justify-center bg-black">
+            <div className="relative w-full h-full aspect-video flex items-center justify-center bg-slate-200">
               <video
                 ref={videoRef}
                 src={item.url}
@@ -323,7 +323,7 @@ const ResilientMediaModalContent: React.FC<{
 
           {/* Mode 2: Web Embed / YouTube */}
           {playerMode === 'embed_web' && (
-            <div className="w-full h-full min-h-[360px] aspect-video bg-slate-950 flex flex-col">
+            <div className="w-full h-full min-h-[360px] aspect-video bg-slate-200 flex flex-col">
               <iframe
                 src={getEmbedUrl(item.url)}
                 title={item.title}
@@ -337,25 +337,25 @@ const ResilientMediaModalContent: React.FC<{
 
           {/* Mode 3: Capsule & Interactive Slides */}
           {playerMode === 'capsule_interactive' && (
-            <div className="w-full h-full p-6 bg-gradient-to-b from-slate-900 to-slate-950 text-white flex flex-col justify-between overflow-y-auto">
+            <div className="w-full h-full p-6 bg-gradient-to-b from-slate-100 to-slate-200 text-slate-950 flex flex-col justify-between overflow-y-auto">
               <div>
                 <div className="flex items-center justify-between gap-4 mb-4">
-                  <span className="text-xs text-purple-300 font-mono font-bold bg-purple-900/40 px-3 py-1 rounded-full border border-purple-500/30">
+                  <span className="text-xs text-purple-950 font-mono font-bold bg-purple-100 px-3 py-1 rounded-full border border-purple-500/30">
                     الشريحة {activeSlideIndex + 1} من {slides.length}
                   </span>
-                  <div className="flex items-center gap-1 text-slate-400 text-xs">
+                  <div className="flex items-center gap-1 text-slate-800 text-xs">
                     <span>كبسولة المراجعة المركزة</span>
                   </div>
                 </div>
 
-                <div className="bg-slate-950/80 border border-slate-800 rounded-2xl p-6 min-h-[160px] flex items-center justify-center text-center">
+                <div className="bg-slate-200/80 border border-slate-300 rounded-2xl p-6 min-h-[160px] flex items-center justify-center text-center">
                   <div className="space-y-3">
-                    <p className="text-base sm:text-lg font-medium text-slate-100 leading-relaxed max-w-xl">
+                    <p className="text-base sm:text-lg font-medium text-slate-950 leading-relaxed max-w-xl">
                       {slides[activeSlideIndex]}
                     </p>
                     {/* Render KaTeX if formula symbols detected */}
                     {slides[activeSlideIndex]?.includes('∫') || slides[activeSlideIndex]?.includes('Σ') || slides[activeSlideIndex]?.includes('=') ? (
-                      <div className="inline-block p-2 rounded-xl bg-slate-900 border border-slate-700/60 font-mono text-sm text-cyan-300 dir-ltr">
+                      <div className="inline-block p-2 rounded-xl bg-slate-100 border border-slate-300 font-mono text-sm text-cyan-950 dir-ltr">
                         {slides[activeSlideIndex]}
                       </div>
                     ) : null}
@@ -364,14 +364,14 @@ const ResilientMediaModalContent: React.FC<{
               </div>
 
               {/* Slide controls */}
-              <div className="flex items-center justify-between gap-4 mt-6 pt-4 border-t border-slate-800">
+              <div className="flex items-center justify-between gap-4 mt-6 pt-4 border-t border-slate-300">
                 <button
                   disabled={activeSlideIndex === 0}
                   onClick={() => {
                     setActiveSlideIndex((prev) => Math.max(0, prev - 1));
                     resilientAudio.playClickSound();
                   }}
-                  className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold text-slate-200 transition-all cursor-pointer"
+                  className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold text-slate-950 transition-all cursor-pointer"
                 >
                   <ChevronRight className="w-4 h-4" />
                   <span>الشريحة السابقة</span>
@@ -385,7 +385,7 @@ const ResilientMediaModalContent: React.FC<{
                       className={`w-2.5 h-2.5 rounded-full transition-all cursor-pointer ${
                         idx === activeSlideIndex
                           ? 'bg-purple-500 w-6'
-                          : 'bg-slate-700 hover:bg-slate-600'
+                          : 'bg-slate-300 hover:bg-slate-600'
                       }`}
                     />
                   ))}
@@ -408,10 +408,10 @@ const ResilientMediaModalContent: React.FC<{
         </div>
 
         {/* Footer info & speed controls */}
-        <div className="p-4 bg-slate-900 border-t border-slate-800 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-300">
+        <div className="p-4 bg-slate-100 border-t border-slate-300 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-900">
           <div className="flex items-center gap-3">
-            <span className="font-semibold text-white">السرعة:</span>
-            <div className="flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800 font-mono">
+            <span className="font-semibold text-slate-950">السرعة:</span>
+            <div className="flex items-center gap-1 bg-slate-200 p-1 rounded-xl border border-slate-300 font-mono">
               {[0.75, 1.0, 1.25, 1.5, 2.0].map((rate) => (
                 <button
                   key={rate}
@@ -419,7 +419,7 @@ const ResilientMediaModalContent: React.FC<{
                   className={`px-2 py-0.5 rounded-lg text-[11px] transition-all cursor-pointer ${
                     playbackSpeed === rate
                       ? 'bg-blue-600 text-white font-bold'
-                      : 'text-slate-400 hover:text-white'
+                      : 'text-slate-800 hover:text-slate-950'
                   }`}
                 >
                   {rate}x
@@ -428,11 +428,11 @@ const ResilientMediaModalContent: React.FC<{
             </div>
           </div>
 
-          <div className="flex items-center gap-4 text-slate-400">
-            <span>المدة أو الصفحات: <strong className="text-slate-200">{item.durationOrPages}</strong></span>
-            <span>التقييم: <strong className="text-amber-400">★ {item.rating}</strong></span>
+          <div className="flex items-center gap-4 text-slate-800">
+            <span>المدة أو الصفحات: <strong className="text-slate-950">{item.durationOrPages}</strong></span>
+            <span>التقييم: <strong className="text-amber-950">★ {item.rating}</strong></span>
             {item.isVerifiedByMinistry && (
-              <span className="text-emerald-400 font-semibold flex items-center gap-1">
+              <span className="text-emerald-950 font-semibold flex items-center gap-1">
                 <Check className="w-3.5 h-3.5" />
                 معتمد وزارياً
               </span>

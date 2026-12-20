@@ -347,58 +347,58 @@ export const DailyPlannerView: React.FC<DailyPlannerViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Top Banner: Daily Routine & Priority Overview */}
-      <div className="rounded-3xl bg-slate-900 border border-slate-700 p-6 lg:p-7 relative overflow-hidden shadow-xl">
+      <div className="rounded-3xl bg-slate-100 border border-slate-300 p-6 lg:p-7 relative overflow-hidden shadow-xl">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
           <div className="space-y-3 max-w-2xl">
-            <div className="flex items-center gap-2 text-blue-200 text-xs font-semibold">
-              <Sparkles className="w-4 h-4 text-blue-300 shrink-0" />
+            <div className="flex items-center gap-2 text-blue-900 text-xs font-semibold">
+              <Sparkles className="w-4 h-4 text-blue-900 shrink-0" />
               <span>المخطط الدراسي اليومي الذكي • معدل وفق أهدافك الدراسية</span>
             </div>
-            <h2 className="text-2xl lg:text-3xl font-bold text-white tracking-tight">
+            <h2 className="text-2xl lg:text-3xl font-bold text-slate-950 tracking-tight">
               جدولك اليومي للدراسة والمذاكرة والتدريب
             </h2>
-            <p className="text-slate-200 text-sm leading-relaxed">
+            <p className="text-slate-950 text-sm leading-relaxed">
               تم توزيع الجلسات اليومية بين الفهم والتدريب العملي والاستراحات الموجهة. المعلم الذكي يواكب تقدمك ويقترح لك الأولوية في كل حصة لتغطية النقاط التي لا يخلو منها الامتحان.
             </p>
 
             {/* Quick stats in banner */}
             <div className="flex flex-wrap items-center gap-3 pt-1">
-              <div className="flex items-center gap-2 text-xs bg-slate-950 px-3.5 py-2 rounded-xl border border-slate-700 tabular-nums">
-                <Target className="w-4 h-4 text-emerald-300 shrink-0" />
-                <span className="text-slate-200">إنجاز اليوم:</span>
-                <span className="font-bold text-emerald-300 font-mono">
+              <div className="flex items-center gap-2 text-xs bg-slate-200 px-3.5 py-2 rounded-xl border border-slate-300 tabular-nums">
+                <Target className="w-4 h-4 text-emerald-950 shrink-0" />
+                <span className="text-slate-950">إنجاز اليوم:</span>
+                <span className="font-bold text-emerald-950 font-mono">
                   {completedCount} من {schedule.length} مهام ({progressPercent}%)
                 </span>
               </div>
 
-              <div className="flex items-center gap-2 text-xs bg-slate-950 px-3.5 py-2 rounded-xl border border-slate-700 tabular-nums">
-                <Clock className="w-4 h-4 text-blue-300 shrink-0" />
-                <span className="text-slate-200">إجمالي الساعات المجدولة:</span>
-                <span className="font-bold text-blue-200 font-mono">٦ ساعات و ٣٠ دقيقة</span>
+              <div className="flex items-center gap-2 text-xs bg-slate-200 px-3.5 py-2 rounded-xl border border-slate-300 tabular-nums">
+                <Clock className="w-4 h-4 text-blue-900 shrink-0" />
+                <span className="text-slate-950">إجمالي الساعات المجدولة:</span>
+                <span className="font-bold text-blue-900 font-mono">٦ ساعات و ٣٠ دقيقة</span>
               </div>
             </div>
           </div>
 
           {/* Pomodoro Timer Widget */}
-          <div className="bg-slate-950 border border-slate-700 rounded-2xl p-5 min-w-[290px] shadow-xl space-y-4">
+          <div className="bg-slate-200 border border-slate-300 rounded-2xl p-5 min-w-[290px] shadow-xl space-y-4">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Clock className="w-4 h-4 text-amber-300 shrink-0" />
-                <span className="text-xs font-bold text-white">
+                <Clock className="w-4 h-4 text-amber-950 shrink-0" />
+                <span className="text-xs font-bold text-slate-950">
                   {timerMode === 'study' ? 'جلسة تركيز ومذاكرة (بومودورو)' : 'استراحة نشطة موجهة'}
                 </span>
               </div>
               <button
                 type="button"
                 onClick={handleToggleMode}
-                className="text-xs font-semibold text-blue-300 hover:text-blue-200 hover:underline cursor-pointer rounded px-1.5 py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+                className="text-xs font-semibold text-blue-900 hover:text-blue-900 hover:underline cursor-pointer rounded px-1.5 py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
               >
                 تبديل لل{timerMode === 'study' ? 'استراحة' : 'مذاكرة'}
               </button>
             </div>
 
             {/* Timer Display */}
-            <div className="text-center py-2.5 bg-slate-900 rounded-xl border border-slate-600 font-mono tabular-nums text-3xl font-extrabold tracking-wider text-amber-200">
+            <div className="text-center py-2.5 bg-slate-100 rounded-xl border border-slate-600 font-mono tabular-nums text-3xl font-extrabold tracking-wider text-amber-950">
               {formatTimer(timerSeconds)}
             </div>
 
@@ -409,8 +409,8 @@ export const DailyPlannerView: React.FC<DailyPlannerViewProps> = ({
                 onClick={handleToggleTimer}
                 className={`min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all shadow-md cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
                   isTimerRunning
-                    ? 'bg-amber-600 hover:bg-amber-500 text-white'
-                    : 'bg-emerald-600 hover:bg-emerald-500 text-white'
+                    ? 'bg-amber-700 hover:bg-amber-800 text-white'
+                    : 'bg-emerald-700 hover:bg-emerald-800 text-white'
                 }`}
               >
                 {isTimerRunning ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
@@ -420,7 +420,7 @@ export const DailyPlannerView: React.FC<DailyPlannerViewProps> = ({
               <button
                 type="button"
                 onClick={handleResetTimer}
-                className="min-h-[40px] min-w-[40px] p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600 transition-all cursor-pointer flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+                className="min-h-[40px] min-w-[40px] p-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-950 border border-slate-600 transition-all cursor-pointer flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
                 title="إعادة ضبط المؤقت"
                 aria-label="إعادة ضبط المؤقت"
               >
@@ -430,7 +430,7 @@ export const DailyPlannerView: React.FC<DailyPlannerViewProps> = ({
               <button
                 type="button"
                 onClick={onOpenBreakGuide}
-                className="min-h-[40px] px-3 py-2 rounded-xl bg-purple-900/70 border border-purple-400/50 text-purple-100 hover:bg-purple-800 text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-300"
+                className="min-h-[40px] px-3 py-2 rounded-xl bg-purple-100 border border-purple-400/50 text-purple-950 hover:bg-purple-100 text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-300"
                 title="فتح كبسولة نصائح الاستراحة وتحفيز فاينمان"
               >
                 <Coffee className="w-3.5 h-3.5" />
@@ -474,7 +474,7 @@ export const DailyPlannerView: React.FC<DailyPlannerViewProps> = ({
             {remedialRecommendations.map((rec) => (
               <div
                 key={rec.id}
-                className="rounded-xl bg-white dark:bg-slate-950 border border-amber-300 dark:border-slate-700 p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3"
+                className="rounded-xl bg-[#f4f6fa] dark:bg-slate-950 border border-amber-300 dark:border-slate-700 p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3"
               >
                 <div className="space-y-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -587,8 +587,8 @@ export const DailyPlannerView: React.FC<DailyPlannerViewProps> = ({
                     aria-label={slot.isCompleted ? `إلغاء إكمال ${slot.topic}` : `تحديد ${slot.topic} كمكتمل`}
                     className={`mt-1 w-7 h-7 rounded-lg border-2 flex items-center justify-center transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
                       slot.isCompleted
-                        ? 'bg-emerald-700 border-emerald-700 text-white'
-                        : 'bg-white dark:bg-slate-950 border-slate-500 dark:border-slate-500 hover:border-blue-600 text-transparent'
+                        ? 'bg-emerald-700 border-emerald-300 text-white'
+                        : 'bg-[#f4f6fa] dark:bg-slate-950 border-slate-500 dark:border-slate-500 hover:border-blue-600 text-transparent'
                     }`}
                     title={slot.isCompleted ? 'إلغاء الإكمال' : 'تحديد كمكتمل'}
                   >
@@ -600,7 +600,7 @@ export const DailyPlannerView: React.FC<DailyPlannerViewProps> = ({
                       {/* Time Window Indicator (WCAG AAA high contrast) */}
                       <span
                         dir="ltr"
-                        className="font-mono font-bold px-2.5 py-1 rounded-lg bg-slate-900 text-white dark:bg-slate-950 dark:text-blue-200 border border-slate-800 dark:border-slate-600 tabular-nums shrink-0"
+                        className="font-mono font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-950 dark:bg-slate-950 dark:text-blue-200 border border-slate-300 dark:border-slate-600 tabular-nums shrink-0"
                       >
                         {slot.timeStart} - {slot.timeEnd}
                       </span>
@@ -610,7 +610,7 @@ export const DailyPlannerView: React.FC<DailyPlannerViewProps> = ({
                         <span className={isBreak ? 'text-purple-950 dark:text-purple-200' : 'text-blue-950 dark:text-blue-200'}>
                           {slot.subjectNameAr}
                         </span>
-                        <span aria-hidden="true" className="text-slate-600 dark:text-slate-300">·</span>
+                        <span aria-hidden="true" className="text-slate-900 dark:text-slate-300">·</span>
                         <span className="text-slate-800 dark:text-slate-200 font-semibold">
                           {slotTypeLabel}
                         </span>
@@ -668,7 +668,7 @@ export const DailyPlannerView: React.FC<DailyPlannerViewProps> = ({
                     <button
                       type="button"
                       onClick={() => onSelectSlotForTutor(slot)}
-                      className="min-h-[40px] px-3.5 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white border border-blue-800 text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-1"
+                      className="min-h-[40px] px-3.5 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white border border-blue-300 text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-1"
                       title="بدء استشارة ومذاكرة هذا الدرس مع المعلم الذكي"
                     >
                       <BookOpen className="w-3.5 h-3.5 shrink-0" />
@@ -680,7 +680,7 @@ export const DailyPlannerView: React.FC<DailyPlannerViewProps> = ({
                     <button
                       type="button"
                       onClick={onOpenBreakGuide}
-                      className="min-h-[40px] px-3.5 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-white border border-purple-800 text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-600 focus-visible:ring-offset-1"
+                      className="min-h-[40px] px-3.5 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-white border border-purple-300 text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-600 focus-visible:ring-offset-1"
                     >
                       <Coffee className="w-3.5 h-3.5 shrink-0" />
                       <span>نصائح الراحة والتحفيز</span>
@@ -715,16 +715,16 @@ export const DailyPlannerView: React.FC<DailyPlannerViewProps> = ({
 
       {/* Add / Edit Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-700 rounded-3xl p-6 max-w-lg w-full shadow-2xl space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-800">
-              <h3 className="text-lg font-bold text-white flex items-center gap-2">
-                <Calendar className="w-5 h-5 text-blue-400" />
+        <div className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-slate-100 border border-slate-300 rounded-3xl p-6 max-w-lg w-full shadow-2xl space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-300">
+              <h3 className="text-lg font-bold text-slate-950 flex items-center gap-2">
+                <Calendar className="w-5 h-5 text-blue-900" />
                 <span>{editingSlotId ? 'تعديل موعد وحصة بالجدول' : 'إضافة حصة دراسية جديدة للجدول'}</span>
               </h3>
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="p-1 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white"
+                className="p-1 rounded-lg hover:bg-slate-300/80 text-slate-800 hover:text-slate-950"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -734,34 +734,34 @@ export const DailyPlannerView: React.FC<DailyPlannerViewProps> = ({
               {/* Times */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-200 font-semibold mb-1">وقت البدء (س:د)</label>
+                  <label className="block text-slate-950 font-semibold mb-1">وقت البدء (س:د)</label>
                   <input
                     type="time"
                     value={formTimeStart}
                     onChange={(e) => setFormTimeStart(e.target.value)}
                     required
-                    className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono focus:outline-none focus:border-blue-400"
+                    className="w-full bg-slate-200 border border-slate-300 rounded-xl px-3 py-2 text-slate-950 font-mono focus:outline-none focus:border-blue-400"
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-200 font-semibold mb-1">وقت الانتهاء (س:د)</label>
+                  <label className="block text-slate-950 font-semibold mb-1">وقت الانتهاء (س:د)</label>
                   <input
                     type="time"
                     value={formTimeEnd}
                     onChange={(e) => setFormTimeEnd(e.target.value)}
                     required
-                    className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono focus:outline-none focus:border-blue-400"
+                    className="w-full bg-slate-200 border border-slate-300 rounded-xl px-3 py-2 text-slate-950 font-mono focus:outline-none focus:border-blue-400"
                   />
                 </div>
               </div>
 
               {/* Subject */}
               <div>
-                <label className="block text-slate-200 font-semibold mb-1">المادة الدراسية</label>
+                <label className="block text-slate-950 font-semibold mb-1">المادة الدراسية</label>
                 <select
                   value={formSubjectCode}
                   onChange={(e) => setFormSubjectCode(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-blue-400"
+                  className="w-full bg-slate-200 border border-slate-300 rounded-xl px-3 py-2 text-slate-950 focus:outline-none focus:border-blue-400"
                 >
                   <option value="CALCULUS">التفاضل والتكامل</option>
                   <option value="ALGEBRA_SOLID_GEO">الجبر والهندسة الفراغية</option>
@@ -776,25 +776,25 @@ export const DailyPlannerView: React.FC<DailyPlannerViewProps> = ({
 
               {/* Topic */}
               <div>
-                <label className="block text-slate-200 font-semibold mb-1">عنوان الدرس / المهمة المستهدفة</label>
+                <label className="block text-slate-950 font-semibold mb-1">عنوان الدرس / المهمة المستهدفة</label>
                 <input
                   type="text"
                   value={formTopic}
                   onChange={(e) => setFormTopic(e.target.value)}
                   placeholder="مثلاً: حل مسائل المعدلات الزمنية على الدائرة والكرة"
                   required
-                  className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white placeholder-slate-400 focus:outline-none focus:border-blue-400"
+                  className="w-full bg-slate-200 border border-slate-300 rounded-xl px-3 py-2 text-slate-950 placeholder-slate-700 focus:outline-none focus:border-blue-400"
                 />
               </div>
 
               {/* Type and Priority */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-200 font-semibold mb-1">نوع الجلسة</label>
+                  <label className="block text-slate-950 font-semibold mb-1">نوع الجلسة</label>
                   <select
                     value={formSlotType}
                     onChange={(e) => setFormSlotType(e.target.value as SlotType)}
-                    className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-blue-400"
+                    className="w-full bg-slate-200 border border-slate-300 rounded-xl px-3 py-2 text-slate-950 focus:outline-none focus:border-blue-400"
                   >
                     <option value="study">مذاكرة وفهم مفاهيم</option>
                     <option value="practice">تدريب وحل مسائل</option>
@@ -803,11 +803,11 @@ export const DailyPlannerView: React.FC<DailyPlannerViewProps> = ({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-slate-200 font-semibold mb-1">درجة الأولوية</label>
+                  <label className="block text-slate-950 font-semibold mb-1">درجة الأولوية</label>
                   <select
                     value={formPriority}
                     onChange={(e) => setFormPriority(e.target.value as PriorityLevel)}
-                    className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-blue-400"
+                    className="w-full bg-slate-200 border border-slate-300 rounded-xl px-3 py-2 text-slate-950 focus:outline-none focus:border-blue-400"
                   >
                     <option value="critical">أهمية قصوى (مؤكدة بالامتحان)</option>
                     <option value="high">مرتفعة</option>
@@ -818,27 +818,27 @@ export const DailyPlannerView: React.FC<DailyPlannerViewProps> = ({
 
               {/* AI Reason */}
               <div>
-                <label className="block text-slate-200 font-semibold mb-1">سبب الأولوية أو ملاحظة شخصية</label>
+                <label className="block text-slate-950 font-semibold mb-1">سبب الأولوية أو ملاحظة شخصية</label>
                 <textarea
                   value={formAiReason}
                   onChange={(e) => setFormAiReason(e.target.value)}
                   placeholder="مثلاً: حل 5 مسائل امتحانات سابقة لتثبيت الفكرة"
                   rows={2}
-                  className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white placeholder-slate-400 focus:outline-none focus:border-blue-400"
+                  className="w-full bg-slate-200 border border-slate-300 rounded-xl px-3 py-2 text-slate-950 placeholder-slate-700 focus:outline-none focus:border-blue-400"
                 />
               </div>
 
-              <div className="flex justify-end gap-2 pt-2 border-t border-slate-700">
+              <div className="flex justify-end gap-2 pt-2 border-t border-slate-300">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="min-h-[40px] px-4 py-2 rounded-xl bg-slate-800 text-slate-100 hover:bg-slate-700 font-semibold cursor-pointer"
+                  className="min-h-[40px] px-4 py-2 rounded-xl bg-slate-200 text-slate-950 hover:bg-slate-300 font-semibold cursor-pointer"
                 >
                   إلغاء
                 </button>
                 <button
                   type="submit"
-                  className="min-h-[40px] px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold cursor-pointer"
+                  className="min-h-[40px] px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold cursor-pointer"
                 >
                   حفظ في الجدول
                 </button>
@@ -850,23 +850,23 @@ export const DailyPlannerView: React.FC<DailyPlannerViewProps> = ({
 
       {/* Dynamic Re-scheduling Confirmation Modal */}
       {rescheduleResult && (
-        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-700 rounded-3xl max-w-xl w-full p-6 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-700">
+        <div className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="bg-slate-100 border border-slate-300 rounded-3xl max-w-xl w-full p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-300">
               <div className="flex items-center gap-2.5">
-                <div className="w-10 h-10 rounded-2xl bg-indigo-900/70 text-indigo-200 flex items-center justify-center border border-indigo-400/50">
-                  <RefreshCw className="w-5 h-5 text-indigo-200" />
+                <div className="w-10 h-10 rounded-2xl bg-indigo-100 text-indigo-950 flex items-center justify-center border border-indigo-400/50">
+                  <RefreshCw className="w-5 h-5 text-indigo-950" />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-white">محرك الجدولة الديناميكي (Dynamic Re-scheduling)</h3>
-                  <span className="text-xs text-indigo-200 font-mono">خوارزمية موازنة العبء الدراسي التلقائية</span>
+                  <h3 className="text-base font-bold text-slate-950">محرك الجدولة الديناميكي (Dynamic Re-scheduling)</h3>
+                  <span className="text-xs text-indigo-950 font-mono">خوارزمية موازنة العبء الدراسي التلقائية</span>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setRescheduleResult(null)}
                 aria-label="إغلاق"
-                className="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 cursor-pointer"
+                className="p-1.5 rounded-lg text-slate-900 hover:text-slate-950 hover:bg-slate-300/80 cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -874,19 +874,19 @@ export const DailyPlannerView: React.FC<DailyPlannerViewProps> = ({
 
             {/* Results stats */}
             <div className="grid grid-cols-2 gap-3 text-xs tabular-nums">
-              <div className="p-3 bg-slate-950 rounded-xl border border-slate-700">
-                <span className="text-slate-300">الحصص التي أعيد توزيعها:</span>
-                <div className="text-base font-bold text-white mt-0.5">{rescheduleResult.slotsModified} حصص غير مكتملة</div>
+              <div className="p-3 bg-slate-200 rounded-xl border border-slate-300">
+                <span className="text-slate-900">الحصص التي أعيد توزيعها:</span>
+                <div className="text-base font-bold text-slate-950 mt-0.5">{rescheduleResult.slotsModified} حصص غير مكتملة</div>
               </div>
-              <div className="p-3 bg-slate-950 rounded-xl border border-slate-700">
-                <span className="text-slate-300">فترة التطبيق المقترحة:</span>
-                <div className="text-base font-bold text-indigo-200 mt-0.5 font-mono">١٨:٠٠ إلى ٢٢:٣٠</div>
+              <div className="p-3 bg-slate-200 rounded-xl border border-slate-300">
+                <span className="text-slate-900">فترة التطبيق المقترحة:</span>
+                <div className="text-base font-bold text-indigo-950 mt-0.5 font-mono">١٨:٠٠ إلى ٢٢:٣٠</div>
               </div>
             </div>
 
             {/* Recovery strategy explanation */}
-            <div className="p-4 rounded-2xl bg-indigo-950 border border-indigo-700/70 text-xs text-slate-100 space-y-1.5 leading-relaxed">
-              <div className="font-bold text-indigo-200 flex items-center gap-1.5">
+            <div className="p-4 rounded-2xl bg-indigo-100 border border-indigo-300 text-xs text-slate-950 space-y-1.5 leading-relaxed">
+              <div className="font-bold text-indigo-950 flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>استراتيجية التعافي والتركيز الذكية:</span>
               </div>
@@ -898,13 +898,13 @@ export const DailyPlannerView: React.FC<DailyPlannerViewProps> = ({
               <button
                 type="button"
                 onClick={() => setRescheduleResult(null)}
-                className="min-h-[40px] px-4 py-2 rounded-xl text-xs text-slate-200 hover:text-white bg-slate-800 hover:bg-slate-700 cursor-pointer font-semibold"
+                className="min-h-[40px] px-4 py-2 rounded-xl text-xs text-slate-950 hover:text-slate-950 bg-slate-200 hover:bg-slate-300 cursor-pointer font-semibold"
               >
                 إلغاء والاحتفاظ بالجدول الحالي
               </button>
               <button
                 onClick={handleApplyReschedule}
-                className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs flex items-center gap-2 shadow-lg shadow-indigo-600/30 cursor-pointer"
+                className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs flex items-center gap-2 shadow-lg shadow-indigo-600/30 cursor-pointer"
               >
                 <Check className="w-4 h-4" />
                 <span>اعتماد وتطبيق الجدول الموزع آلياً</span>

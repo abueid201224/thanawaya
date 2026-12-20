@@ -1,0 +1,147 @@
+name: Staged Auto-Update Release Test (1.0.0 -> 1.0.1)
+
+on:
+  workflow_dispatch:
+    inputs:
+      from_version:
+        description: 'Initial staged version'
+        required: false
+        default: '1.0.0'
+      to_version:
+        description: 'Target update version'
+        required: false
+        default: '1.0.1'
+      publish_draft_release:
+        description: 'Also publish v1.0.1 as a draft GitHub Release'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  staged-update:
+    name: Stage 1.0.0 -> 1.0.1 on windows-latest
+    runs-on: windows-latest
+
+    steps:
+      - name: 📥 Check out repository
+        uses: actions/checkout@v4
+
+      - name: ⚙️ Setup Node.js 22.x
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+          cache: 'npm'
+
+      - name: 📦 Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: 🔏 Detect Code Signing Credentials (CSC_LINK / CSC_KEY_PASSWORD)
+        id: signing
+        shell: pwsh
+        env:
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+        run: |
+          $hasLink = -not [string]::IsNullOrWhiteSpace($env:CSC_LINK)
+          $hasPass = -not [string]::IsNullOrWhiteSpace($env:CSC_KEY_PASSWORD)
+          if ($hasLink -and $hasPass) {
+            "signed=true" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+            "CSC_IDENTITY_AUTO_DISCOVERY=true" | Out-File -FilePath $env:GITHUB_ENV -Append
+            Write-Host "✅ سيتم توقيع إصداري الاختبار رقمياً."
+          } else {
+            "signed=false" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+            "CSC_IDENTITY_AUTO_DISCOVERY=false" | Out-File -FilePath $env:GITHUB_ENV -Append
+            Write-Host "::warning title=Unsigned Staged Build (SmartScreen)::لا توجد شهادة توقيع (CSC_LINK/CSC_KEY_PASSWORD). سيستمر اختبار التحديث المرحلي دون إيقاف البناء مع تحذير Windows SmartScreen للمستخدم النهائي."
+          }
+
+      - name: 🧪 Run Lint & Unit Tests (incl. Updater IPC/Mock Tests)
+        run: npm test
+
+      - name: 🏗️ Build Web & Electron
+        run: npm run build:all
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+
+      - name: 🛡️ Verify Build Invariants
+        run: node scripts/verify-build.mjs
+
+      - name: 📦 Stage Build A (${{ inputs.from_version || '1.0.0' }})
+        shell: pwsh
+        env:
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+        run: |
+          $fromVer = "${{ inputs.from_version || '1.0.0' }}"
+          $signFlags = if ("${{ steps.signing.outputs.signed }}" -eq "true") {
+            @("-c.forceCodeSigning=true", "-c.win.verifyUpdateCodeSignature=true")
+          } else {
+            @("-c.forceCodeSigning=false", "-c.win.verifyUpdateCodeSignature=false")
+          }
+          if (Test-Path release) { Remove-Item -Recurse -Force release }
+          if (Test-Path staged-artifacts/from) { Remove-Item -Recurse -Force staged-artifacts/from }
+          New-Item -ItemType Directory -Force -Path staged-artifacts/from | Out-Null
+
+          npm version $fromVer --no-git-tag-version --allow-same-version
+          npx electron-builder --win --x64 --config electron-builder.yml --publish never @signFlags
+          node scripts/verify-staged-release.mjs verify-artifacts --dir release --version $fromVer
+          Copy-Item -Path release/* -Destination staged-artifacts/from -Recurse -Force
+
+      - name: 📦 Stage Build B (${{ inputs.to_version || '1.0.1' }})
+        shell: pwsh
+        env:
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+        run: |
+          $toVer = "${{ inputs.to_version || '1.0.1' }}"
+          $signFlags = if ("${{ steps.signing.outputs.signed }}" -eq "true") {
+            @("-c.forceCodeSigning=true", "-c.win.verifyUpdateCodeSignature=true")
+          } else {
+            @("-c.forceCodeSigning=false", "-c.win.verifyUpdateCodeSignature=false")
+          }
+          if (Test-Path release) { Remove-Item -Recurse -Force release }
+          if (Test-Path staged-artifacts/to) { Remove-Item -Recurse -Force staged-artifacts/to }
+          New-Item -ItemType Directory -Force -Path staged-artifacts/to | Out-Null
+
+          npm version $toVer --no-git-tag-version --allow-same-version
+          npx electron-builder --win --x64 --config electron-builder.yml --publish never @signFlags
+          node scripts/verify-staged-release.mjs verify-artifacts --dir release --version $toVer
+          Copy-Item -Path release/* -Destination staged-artifacts/to -Recurse -Force
+
+      - name: 🔄 Verify Staged Auto-Update Feed & Lifecycle (1.0.0 -> 1.0.1)
+        shell: pwsh
+        run: |
+          $fromVer = "${{ inputs.from_version || '1.0.0' }}"
+          $toVer = "${{ inputs.to_version || '1.0.1' }}"
+          node scripts/verify-staged-release.mjs stage-feed --v1-dir staged-artifacts/from --v2-dir staged-artifacts/to --from-version $fromVer --to-version $toVer
+
+      - name: 📤 Upload Staged Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: staged-release-1.0.0-to-1.0.1
+          path: |
+            staged-artifacts/from/*.exe
+            staged-artifacts/from/*.blockmap
+            staged-artifacts/from/latest.yml
+            staged-artifacts/to/*.exe
+            staged-artifacts/to/*.blockmap
+            staged-artifacts/to/latest.yml
+          retention-days: 7
+
+      - name: 🏷️ Optionally Draft v1.0.1 Release on GitHub
+        if: ${{ inputs.publish_draft_release == true }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ inputs.to_version || '1.0.1' }}
+          draft: true
+          prerelease: true
+          files: |
+            staged-artifacts/to/*.exe
+            staged-artifacts/to/*.blockmap
+            staged-artifacts/to/latest.yml
+          body: ${{ steps.signing.outputs.signed == 'true' && 'Staged signed update release candidate.' || '⚠️ **تنبيه Windows SmartScreen:** إصدار تجريبي غير موقّع (CSC_LINK/CSC_KEY_PASSWORD غير متوفرين).' }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

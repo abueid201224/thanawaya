@@ -56,24 +56,24 @@ export const EmailVerificationModal: React.FC<EmailVerificationModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="verify-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-xs animate-in fade-in duration-200"
       dir="rtl"
     >
-      <div className="relative w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden text-right">
+      <div className="relative w-full max-w-md bg-[#f4f6fa] rounded-3xl shadow-2xl border border-slate-200 overflow-hidden text-right">
         {/* Header */}
         <div className="bg-gradient-to-r from-emerald-600 to-teal-700 p-6 text-white flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-white/10 flex items-center justify-center border border-white/20">
-              <MailCheck className="w-5 h-5 text-emerald-200" />
+            <div className="w-10 h-10 rounded-2xl bg-white/10 flex items-center justify-center border border-slate-300">
+              <MailCheck className="w-5 h-5 text-emerald-950" />
             </div>
             <div>
               <h2 id="verify-modal-title" className="text-lg font-bold">تأكيد البريد الإلكتروني</h2>
-              <p className="text-xs text-emerald-100">خطوة ضرورية لتأمين حسابك السحابي</p>
+              <p className="text-xs text-emerald-950">خطوة ضرورية لتأمين حسابك السحابي</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-xl bg-white/10 hover:bg-white/20 transition-all text-white cursor-pointer"
+            className="p-2 rounded-xl bg-white/10 hover:bg-white/20 transition-all text-slate-950 cursor-pointer"
             aria-label="إغلاق"
           >
             <X className="w-5 h-5" />
@@ -83,28 +83,28 @@ export const EmailVerificationModal: React.FC<EmailVerificationModalProps> = ({
         {/* Body */}
         <div className="p-6 space-y-4">
           <div className="text-center py-2 space-y-2">
-            <div className="w-14 h-14 mx-auto rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600">
+            <div className="w-14 h-14 mx-auto rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-800">
               <MailCheck className="w-7 h-7" />
             </div>
             <h3 className="font-bold text-slate-800 text-sm">تم إرسال رابط التحقق إلى بريدك</h3>
             <p className="text-xs font-mono font-bold text-blue-700 bg-blue-50 py-1.5 px-3 rounded-lg inline-block" dir="ltr">
               {email || '—'}
             </p>
-            <p className="text-xs text-slate-500 leading-relaxed max-w-sm mx-auto">
+            <p className="text-xs text-slate-800 leading-relaxed max-w-sm mx-auto">
               يرجى النقر على الرابط في الرسالة لتفعيل حسابك ومزامنة جداول المذاكرة ودرجات الامتحانات.
             </p>
           </div>
 
           {error && (
             <div role="alert" className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 flex items-start gap-2.5 text-xs text-rose-800">
-              <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+              <AlertCircle className="w-4 h-4 text-rose-800 shrink-0 mt-0.5" />
               <span>{error}</span>
             </div>
           )}
 
           {notice && (
             <div role="status" className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-start gap-2.5 text-xs text-emerald-800">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+              <CheckCircle2 className="w-4 h-4 text-emerald-800 shrink-0 mt-0.5" />
               <span>{notice}</span>
             </div>
           )}
@@ -113,7 +113,7 @@ export const EmailVerificationModal: React.FC<EmailVerificationModalProps> = ({
             <button
               onClick={handleResend}
               disabled={isResending || cooldown > 0}
-              className="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-200 text-white font-bold text-xs shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed"
+              className="w-full py-2.5 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-700 disabled:bg-slate-200 text-white font-bold text-xs shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed"
             >
               {isResending ? (
                 <>
@@ -146,7 +146,7 @@ export const EmailVerificationModal: React.FC<EmailVerificationModalProps> = ({
         <div className="p-4 bg-slate-50 border-t border-slate-100 flex justify-end">
           <button
             onClick={onClose}
-            className="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-900 rounded-xl hover:bg-slate-200 transition-all cursor-pointer"
+            className="px-4 py-2 text-xs font-semibold text-slate-900 hover:text-slate-900 rounded-xl hover:bg-slate-200 transition-all cursor-pointer"
           >
             إغلاق
           </button>

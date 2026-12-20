@@ -309,12 +309,12 @@ export const CalculusSpeedDrillPanel: React.FC<CalculusSpeedDrillPanelProps> = (
 
   // Surface styling tokens aligned with host theme (WCAG AA compliant)
   const cardBg = isLight
-    ? 'bg-white border-slate-300 text-slate-900'
-    : 'bg-slate-900 border-slate-700 text-white';
+    ? 'bg-[#f4f6fa] border-slate-300 text-slate-900'
+    : 'bg-slate-100 border-slate-300 text-slate-950';
   const subSurfaceBg = isLight
     ? 'bg-slate-50 border-slate-300 text-slate-900'
-    : 'bg-slate-950 border-slate-700 text-slate-100';
-  const mutedText = isLight ? 'text-slate-700' : 'text-slate-300';
+    : 'bg-slate-200 border-slate-300 text-slate-950';
+  const mutedText = isLight ? 'text-slate-700' : 'text-slate-900';
 
   // =======================================================
   // ACTIVE SPEED DRILL RUNNER OR SCORECARD
@@ -330,18 +330,18 @@ export const CalculusSpeedDrillPanel: React.FC<CalculusSpeedDrillPanelProps> = (
     return (
       <div className={`rounded-3xl border p-6 lg:p-8 space-y-6 shadow-xl ${cardBg}`}>
         {/* Top Timer & Progress Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-800/30">
+        <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-300">
           <div className="space-y-1">
             <button
               type="button"
               onClick={() => setSession(null)}
-              className="min-h-[40px] text-xs text-blue-500 hover:underline flex items-center gap-1.5 cursor-pointer font-bold"
+              className="min-h-[40px] text-xs text-blue-900 hover:underline flex items-center gap-1.5 cursor-pointer font-bold"
             >
               <ArrowRight className="w-4 h-4" />
               <span>العودة لإعدادات اختبار السرعة</span>
             </button>
             <h3 className="text-lg font-bold flex items-center gap-2">
-              <Zap className="w-5 h-5 text-amber-500" />
+              <Zap className="w-5 h-5 text-amber-950" />
               <span>اختبار سرعة: {CALCULUS_DRILL_FOCUS_LABELS[session.focus]}</span>
             </h3>
           </div>
@@ -353,10 +353,10 @@ export const CalculusSpeedDrillPanel: React.FC<CalculusSpeedDrillPanelProps> = (
                   isUrgent
                     ? isLight
                       ? 'bg-rose-50 border-rose-600 text-rose-800'
-                      : 'bg-rose-950 border-rose-400 text-rose-100'
+                      : 'bg-rose-100 border-rose-400 text-rose-900'
                     : isLight
                     ? 'bg-slate-100 border-slate-300 text-slate-900'
-                    : 'bg-slate-950 border-slate-600 text-amber-200'
+                    : 'bg-slate-200 border-slate-600 text-amber-950'
                 }`}
               >
                 <Clock className="w-4 h-4 shrink-0" />
@@ -381,18 +381,18 @@ export const CalculusSpeedDrillPanel: React.FC<CalculusSpeedDrillPanelProps> = (
 
               let btnClass = isLight
                 ? 'bg-slate-100 border-slate-300 text-slate-800'
-                : 'bg-slate-950 border-slate-700 text-slate-200';
+                : 'bg-slate-200 border-slate-300 text-slate-950';
 
               if (submitted) {
                 btnClass = isCorrect
-                  ? 'bg-emerald-600 border-emerald-500 text-white font-bold'
+                  ? 'bg-emerald-700 border-emerald-500 text-white font-bold'
                   : 'bg-rose-600 border-rose-500 text-white font-bold';
               } else if (isCurrent) {
                 btnClass = 'bg-blue-600 border-blue-500 text-white font-bold';
               } else if (isAnswered) {
                 btnClass = isLight
                   ? 'bg-blue-50 border-blue-400 text-blue-900 font-bold'
-                  : 'bg-slate-800 border-slate-500 text-white font-bold';
+                  : 'bg-slate-200 border-slate-500 text-slate-950 font-bold';
               }
 
               return (
@@ -425,7 +425,7 @@ export const CalculusSpeedDrillPanel: React.FC<CalculusSpeedDrillPanelProps> = (
                 <div className="text-2xl font-bold tabular-nums mt-0.5">
                   {evaluation.correctCount} من {evaluation.totalQuestions} ({evaluation.accuracyPercent}%)
                 </div>
-                <div className={`text-xs font-bold mt-1 ${isLight ? 'text-emerald-700' : 'text-emerald-300'}`}>
+                <div className={`text-xs font-bold mt-1 ${isLight ? 'text-emerald-700' : 'text-emerald-950'}`}>
                   {evaluation.speedRatingAr}
                 </div>
               </div>
@@ -444,10 +444,10 @@ export const CalculusSpeedDrillPanel: React.FC<CalculusSpeedDrillPanelProps> = (
                       evaluation.avgSecondsPerQuestion <= session.targetPerQuestionSec
                         ? isLight
                           ? 'text-emerald-700'
-                          : 'text-emerald-300'
+                          : 'text-emerald-950'
                         : isLight
                           ? 'text-amber-700'
-                          : 'text-amber-300'
+                          : 'text-amber-950'
                     }`}
                   >
                     {evaluation.avgSecondsPerQuestion} ث
@@ -474,10 +474,10 @@ export const CalculusSpeedDrillPanel: React.FC<CalculusSpeedDrillPanelProps> = (
                 evaluation.avgSecondsPerQuestion <= session.targetPerQuestionSec
                   ? isLight
                     ? 'bg-emerald-50 border-emerald-300 text-emerald-950'
-                    : 'bg-emerald-950/40 border-emerald-600/50 text-emerald-100'
+                    : 'bg-emerald-100 border-emerald-600/50 text-emerald-950'
                   : isLight
                     ? 'bg-amber-50 border-amber-300 text-amber-950'
-                    : 'bg-amber-950/40 border-amber-600/50 text-amber-100'
+                    : 'bg-amber-100 border-amber-600/50 text-amber-950'
               }`}
             >
               <div className="font-bold">
@@ -500,7 +500,7 @@ export const CalculusSpeedDrillPanel: React.FC<CalculusSpeedDrillPanelProps> = (
           <div data-printable-card="true" className={`p-5 lg:p-6 rounded-2xl border space-y-4 avoid-page-break ${subSurfaceBg}`}>
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
               <div className="font-bold flex items-center gap-2">
-                <span className={isLight ? 'text-blue-700' : 'text-blue-300'}>سؤال {safeIdx + 1} من {questions.length}</span>
+                <span className={isLight ? 'text-blue-700' : 'text-blue-900'}>سؤال {safeIdx + 1} من {questions.length}</span>
                 <span className={mutedText}>·</span>
                 <span className={mutedText}>{currentItem.question.targetedLearningOutcome}</span>
               </div>
@@ -521,23 +521,23 @@ export const CalculusSpeedDrillPanel: React.FC<CalculusSpeedDrillPanelProps> = (
                 const isCorrect = currentItem.question.correctKey === opt.key;
 
                 let optStyle = isLight
-                  ? 'bg-white border-slate-300 text-slate-900 hover:border-blue-500'
-                  : 'bg-slate-900 border-slate-700 text-slate-100 hover:border-slate-500';
+                  ? 'bg-[#f4f6fa] border-slate-300 text-slate-900 hover:border-blue-500'
+                  : 'bg-slate-100 border-slate-300 text-slate-950 hover:border-slate-500';
 
                 if (submitted) {
                   if (isCorrect) {
                     optStyle = isLight
                       ? 'bg-emerald-50 border-emerald-600 text-emerald-950 font-bold'
-                      : 'bg-emerald-950/70 border-emerald-400 text-emerald-100 font-bold';
+                      : 'bg-emerald-100 border-emerald-400 text-emerald-950 font-bold';
                   } else if (isChosen && !isCorrect) {
                     optStyle = isLight
                       ? 'bg-rose-50 border-rose-600 text-rose-950 font-bold'
-                      : 'bg-rose-950/70 border-rose-400 text-rose-100 font-bold';
+                      : 'bg-rose-100 border-rose-400 text-rose-900 font-bold';
                   }
                 } else if (isChosen) {
                   optStyle = isLight
                     ? 'bg-blue-600 border-blue-600 text-white font-bold'
-                    : 'bg-blue-600/40 border-blue-400 text-white font-bold';
+                    : 'bg-blue-600/40 border-blue-400 text-slate-950 font-bold';
                 }
 
                 return (
@@ -555,10 +555,10 @@ export const CalculusSpeedDrillPanel: React.FC<CalculusSpeedDrillPanelProps> = (
                       <MixedTextRenderer text={opt.text} className="inline" />
                     </div>
                     {submitted && isCorrect && (
-                      <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                      <CheckCircle2 className="w-4 h-4 text-emerald-950 shrink-0" />
                     )}
                     {submitted && isChosen && !isCorrect && (
-                      <AlertCircle className="w-4 h-4 text-rose-500 shrink-0" />
+                      <AlertCircle className="w-4 h-4 text-rose-900 shrink-0" />
                     )}
                   </button>
                 );
@@ -584,7 +584,7 @@ export const CalculusSpeedDrillPanel: React.FC<CalculusSpeedDrillPanelProps> = (
                 type="button"
                 disabled={safeIdx >= questions.length - 1}
                 onClick={() => setCurrentIdx((i) => Math.min(questions.length - 1, i + 1))}
-                className="min-h-[40px] px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white disabled:opacity-40 text-xs font-bold cursor-pointer whitespace-nowrap"
+                className="min-h-[40px] px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white disabled:opacity-40 text-xs font-bold cursor-pointer whitespace-nowrap"
               >
                 التالي
               </button>
@@ -592,9 +592,9 @@ export const CalculusSpeedDrillPanel: React.FC<CalculusSpeedDrillPanelProps> = (
 
             {/* Post-Drill Solution & Mistake Capture */}
             {submitted && (
-              <div className="space-y-3 pt-3 border-t border-slate-800/30 text-xs">
+              <div className="space-y-3 pt-3 border-t border-slate-300 text-xs">
                 <div className={`p-4 rounded-xl border space-y-1.5 ${cardBg}`}>
-                  <div className="font-bold text-blue-500">خطوات الحل السريع:</div>
+                  <div className="font-bold text-blue-900">خطوات الحل السريع:</div>
                   {currentItem.question.solutionSteps &&
                   currentItem.question.solutionSteps.length > 0 ? (
                     <ol className="list-decimal list-inside space-y-1 leading-relaxed">
@@ -612,7 +612,7 @@ export const CalculusSpeedDrillPanel: React.FC<CalculusSpeedDrillPanelProps> = (
                 {answers[currentItem.question.id] !== currentItem.question.correctKey && (
                   <div className={`p-3.5 rounded-xl border flex flex-wrap items-center justify-between gap-3 ${cardBg}`}>
                     <div className="flex flex-wrap items-center gap-2">
-                      <BookmarkCheck className="w-4 h-4 text-rose-500" />
+                      <BookmarkCheck className="w-4 h-4 text-rose-900" />
                       <span className="font-bold">إضافة السؤال لدفتر الأخطاء:</span>
                       <select
                         aria-label="سبب الخطأ"
@@ -634,12 +634,12 @@ export const CalculusSpeedDrillPanel: React.FC<CalculusSpeedDrillPanelProps> = (
                     </div>
 
                     {savedMistakeIds[currentItem.question.id] ? (
-                      <span className="font-bold text-emerald-500">تم الحفظ في دفتر الأخطاء</span>
+                      <span className="font-bold text-emerald-950">تم الحفظ في دفتر الأخطاء</span>
                     ) : (
                       <button
                         type="button"
                         onClick={() => handleSaveMissedToNotebook(currentItem.question.id)}
-                        className="min-h-[38px] px-4 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold cursor-pointer whitespace-nowrap"
+                        className="min-h-[38px] px-4 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold cursor-pointer whitespace-nowrap"
                       >
                         حفظ الخطأ
                       </button>
@@ -658,7 +658,7 @@ export const CalculusSpeedDrillPanel: React.FC<CalculusSpeedDrillPanelProps> = (
               <div
                 role="dialog"
                 aria-label="تأكيد إنهاء اختبار السرعة"
-                className="p-4 rounded-2xl bg-amber-500/15 border border-amber-500/50 text-xs space-y-3"
+                className="p-4 rounded-2xl bg-amber-100 border border-amber-500/50 text-xs space-y-3"
               >
                 <div className="font-bold text-sm">إنهاء وتسليم اختبار السرعة</div>
                 <p className="tabular-nums">
@@ -670,7 +670,7 @@ export const CalculusSpeedDrillPanel: React.FC<CalculusSpeedDrillPanelProps> = (
                   <button
                     type="button"
                     onClick={finalizeDrill}
-                    className="min-h-[40px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold cursor-pointer"
+                    className="min-h-[40px] px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold cursor-pointer"
                   >
                     تأكيد وإنهاء الجولة
                   </button>
@@ -698,7 +698,7 @@ export const CalculusSpeedDrillPanel: React.FC<CalculusSpeedDrillPanelProps> = (
                     setConfirmFinishOpen(true);
                   }
                 }}
-                className="min-h-[44px] px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold cursor-pointer whitespace-nowrap"
+                className="min-h-[44px] px-6 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold cursor-pointer whitespace-nowrap"
               >
                 إنهاء وحساب السرعة
               </button>
@@ -709,7 +709,7 @@ export const CalculusSpeedDrillPanel: React.FC<CalculusSpeedDrillPanelProps> = (
             <button
               type="button"
               onClick={startNewDrill}
-              className="min-h-[44px] px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-2 cursor-pointer whitespace-nowrap"
+              className="min-h-[44px] px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold flex items-center gap-2 cursor-pointer whitespace-nowrap"
             >
               <RotateCcw className="w-4 h-4" />
               <span>جولة سرعة جديدة (05:00)</span>
@@ -732,9 +732,9 @@ export const CalculusSpeedDrillPanel: React.FC<CalculusSpeedDrillPanelProps> = (
   // =======================================================
   return (
     <div className={`rounded-3xl border p-6 space-y-6 shadow-xl ${cardBg}`}>
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-800/30">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-300">
         <div className="space-y-1">
-          <div className="text-xs font-bold text-amber-500 flex items-center gap-1.5">
+          <div className="text-xs font-bold text-amber-950 flex items-center gap-1.5">
             <Zap className="w-4 h-4" />
             <span>اختبارات السرعة القصيرة · 5 دقائق (05:00)</span>
           </div>
@@ -753,7 +753,7 @@ export const CalculusSpeedDrillPanel: React.FC<CalculusSpeedDrillPanelProps> = (
           </div>
           <div className={`p-3 rounded-2xl border ${subSurfaceBg}`}>
             <div className={mutedText}>أفضل سجل سرعة</div>
-            <div className="text-lg font-bold font-mono text-emerald-500 mt-0.5">
+            <div className="text-lg font-bold font-mono text-emerald-950 mt-0.5">
               {personalBest
                 ? `${personalBest.accuracyPercent}% · ${formatTimer(personalBest.totalElapsedSec)}`
                 : '—'}
@@ -779,14 +779,14 @@ export const CalculusSpeedDrillPanel: React.FC<CalculusSpeedDrillPanelProps> = (
                   onClick={() => setFocus(fKey)}
                   className={`min-h-[56px] p-3 rounded-2xl border text-right cursor-pointer transition-colors ${
                     active
-                      ? 'bg-blue-600 border-blue-600 text-white font-bold'
+                      ? 'bg-blue-700 border-blue-700 text-white font-bold'
                       : `${subSurfaceBg} hover:border-blue-500/60`
                   }`}
                 >
                   <div>{CALCULUS_DRILL_FOCUS_LABELS[fKey]}</div>
                   <div
                     className={`text-[11px] mt-1 tabular-nums ${
-                      active ? 'text-blue-100' : mutedText
+                      active ? 'text-blue-50 font-semibold' : mutedText
                     }`}
                   >
                     {count} سؤال مراجَع
@@ -818,7 +818,7 @@ export const CalculusSpeedDrillPanel: React.FC<CalculusSpeedDrillPanelProps> = (
             <div className="space-y-1.5">
               <span className="block font-bold">المدة القياسية:</span>
               <div className={`min-h-[40px] px-3.5 py-2 rounded-xl border font-mono font-bold flex items-center gap-1.5 ${subSurfaceBg}`}>
-                <Clock className="w-4 h-4 text-amber-500" />
+                <Clock className="w-4 h-4 text-amber-950" />
                 <span>05:00 دقائق</span>
               </div>
             </div>
@@ -829,7 +829,7 @@ export const CalculusSpeedDrillPanel: React.FC<CalculusSpeedDrillPanelProps> = (
               type="checkbox"
               checked={autoAdvance}
               onChange={(e) => setAutoAdvance(e.target.checked)}
-              className="w-4 h-4 rounded border-slate-500 text-emerald-600"
+              className="w-4 h-4 rounded border-slate-500 text-emerald-800"
             />
             <span>الانتقال التلقائي للسؤال التالي فور اختيار الإجابة</span>
           </label>
@@ -837,7 +837,7 @@ export const CalculusSpeedDrillPanel: React.FC<CalculusSpeedDrillPanelProps> = (
       </div>
 
       {/* Start Button & Recent Records */}
-      <div className="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-slate-800/30">
+      <div className="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-slate-300">
         <div className={`text-xs tabular-nums ${mutedText}`}>
           الجولات المسجلة محلياً: {historyRecords.length}
         </div>
@@ -845,7 +845,7 @@ export const CalculusSpeedDrillPanel: React.FC<CalculusSpeedDrillPanelProps> = (
           type="button"
           disabled={availablePool.length === 0}
           onClick={startNewDrill}
-          className="min-h-[44px] px-6 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 disabled:opacity-40 text-white text-xs font-extrabold flex items-center gap-2 cursor-pointer whitespace-nowrap"
+          className="min-h-[44px] px-6 py-2.5 rounded-xl bg-amber-700 hover:bg-amber-800 disabled:opacity-40 text-white text-xs font-extrabold flex items-center gap-2 cursor-pointer whitespace-nowrap"
         >
           <Play className="w-4 h-4" />
           <span>ابدأ اختبار السرعة الآن (05:00)</span>
@@ -853,7 +853,7 @@ export const CalculusSpeedDrillPanel: React.FC<CalculusSpeedDrillPanelProps> = (
       </div>
 
       {historyRecords.length > 0 && (
-        <div className="space-y-2 pt-3 border-t border-slate-800/30 text-xs">
+        <div className="space-y-2 pt-3 border-t border-slate-300 text-xs">
           <div className="font-bold">أحدث جولات السرعة:</div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 tabular-nums">
             {historyRecords.slice(0, 3).map((rec) => (
@@ -864,7 +864,7 @@ export const CalculusSpeedDrillPanel: React.FC<CalculusSpeedDrillPanelProps> = (
                     {new Date(rec.dateIso).toLocaleDateString('ar-EG')} · متوسط {rec.avgSecondsPerQuestion} ث
                   </div>
                 </div>
-                <div className="text-left font-mono font-bold text-emerald-500">
+                <div className="text-left font-mono font-bold text-emerald-950">
                   {rec.accuracyPercent}% ({formatTimer(rec.totalElapsedSec)})
                 </div>
               </div>

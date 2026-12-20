@@ -263,12 +263,12 @@ export const OnboardingWizardView: React.FC<OnboardingWizardViewProps> = ({
     DAYS_OF_WEEK_AR.find((d) => d.index === idx)?.shortAr || '';
 
   const wrapperClass = isModal
-    ? 'fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto'
+    ? 'fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto'
     : 'min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col justify-center py-6 px-4 sm:px-6 lg:px-8';
 
   const cardContainerClass = isModal
-    ? 'w-full max-w-4xl bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col'
-    : 'w-full max-w-4xl mx-auto bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden';
+    ? 'w-full max-w-4xl bg-[#f4f6fa] dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col'
+    : 'w-full max-w-4xl mx-auto bg-[#f4f6fa] dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden';
 
   return (
     <div dir="rtl" className={wrapperClass} role={isModal ? 'dialog' : undefined} aria-modal={isModal || undefined}>
@@ -281,7 +281,7 @@ export const OnboardingWizardView: React.FC<OnboardingWizardViewProps> = ({
                 <p className="text-xs font-bold text-blue-700 dark:text-blue-400 tracking-wide">
                   Thanaweya Amma Math Copilot · الصف الثالث الثانوي (علمي رياضة)
                 </p>
-                <h1 className="text-2xl sm:text-4xl font-extrabold text-slate-950 dark:text-white leading-tight tracking-tight">
+                <h1 className="text-2xl sm:text-4xl font-extrabold text-slate-950 dark:text-white leading-[1.48] tracking-normal">
                   أهلاً بك! لنبنِ يومك الدراسي على مقاس تركيزك والتزاماتك
                 </h1>
                 <p className="text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed pt-1">
@@ -296,7 +296,7 @@ export const OnboardingWizardView: React.FC<OnboardingWizardViewProps> = ({
                   type="button"
                   onClick={onCancel}
                   aria-label="إغلاق معالج الإعداد"
-                  className="p-2 rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer shrink-0"
+                  className="p-2 rounded-xl text-slate-800 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer shrink-0"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -356,7 +356,7 @@ export const OnboardingWizardView: React.FC<OnboardingWizardViewProps> = ({
                 <button
                   type="button"
                   onClick={onSkip}
-                  className="min-h-[46px] px-5 py-3 rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700 text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500"
+                  className="min-h-[46px] px-5 py-3 rounded-xl bg-[#f4f6fa] dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700 text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500"
                 >
                   تخطي مؤقتاً واستخدام الجدول الافتراضي
                 </button>
@@ -394,7 +394,7 @@ export const OnboardingWizardView: React.FC<OnboardingWizardViewProps> = ({
                       type="button"
                       onClick={onCancel}
                       aria-label="إغلاق النافذة"
-                      className="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer"
+                      className="p-2 rounded-lg text-slate-800 dark:text-slate-400 hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer"
                     >
                       <X className="w-5 h-5" />
                     </button>
@@ -431,7 +431,7 @@ export const OnboardingWizardView: React.FC<OnboardingWizardViewProps> = ({
                             ? 'font-bold text-slate-950 dark:text-white'
                             : isDone
                             ? 'font-semibold text-emerald-800 dark:text-emerald-300'
-                            : 'font-medium text-slate-600 dark:text-slate-400'
+                            : 'font-medium text-slate-900 dark:text-slate-400'
                         }`}
                       >
                         {item.step}. {item.shortTitle}
@@ -479,7 +479,7 @@ export const OnboardingWizardView: React.FC<OnboardingWizardViewProps> = ({
                               studentAge: Number.isNaN(parsed) ? 17 : Math.max(12, Math.min(25, parsed))
                             }));
                           }}
-                          className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-950 dark:text-white text-sm font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-600"
+                          className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-[#f4f6fa] dark:bg-slate-950 text-slate-950 dark:text-white text-sm font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-600"
                         />
                       </label>
                       <label className="block space-y-1.5">
@@ -491,7 +491,7 @@ export const OnboardingWizardView: React.FC<OnboardingWizardViewProps> = ({
                           dir="ltr"
                           value={profile.wakeTime}
                           onChange={(e) => setProfile((prev) => ({ ...prev, wakeTime: e.target.value }))}
-                          className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-950 dark:text-white text-sm font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-600"
+                          className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-[#f4f6fa] dark:bg-slate-950 text-slate-950 dark:text-white text-sm font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-600"
                         />
                       </label>
                       <label className="block space-y-1.5">
@@ -503,12 +503,12 @@ export const OnboardingWizardView: React.FC<OnboardingWizardViewProps> = ({
                           dir="ltr"
                           value={profile.sleepTime}
                           onChange={(e) => setProfile((prev) => ({ ...prev, sleepTime: e.target.value }))}
-                          className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-950 dark:text-white text-sm font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-600"
+                          className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-[#f4f6fa] dark:bg-slate-950 text-slate-950 dark:text-white text-sm font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-600"
                         />
                       </label>
                     </div>
 
-                    <p className="text-[11px] font-medium text-slate-600 dark:text-slate-400">
+                    <p className="text-[11px] font-medium text-slate-900 dark:text-slate-400">
                       المعدل الصحي لعمر {profile.studentAge ?? 17} سنة ({sleepAgeRecommendation.ageGroupLabelAr}):{' '}
                       <strong className="text-slate-900 dark:text-slate-100">{sleepAgeRecommendation.rangeLabelAr}</strong> يومياً.
                     </p>
@@ -549,17 +549,17 @@ export const OnboardingWizardView: React.FC<OnboardingWizardViewProps> = ({
                             className={`text-right p-4 rounded-xl border transition-colors cursor-pointer space-y-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
                               isSelected
                                 ? 'bg-blue-50 dark:bg-blue-950/60 border-blue-600 dark:border-blue-500 text-slate-950 dark:text-white'
-                                : 'bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 hover:border-slate-400 dark:hover:border-slate-600'
+                                : 'bg-[#f4f6fa] dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 hover:border-slate-400 dark:hover:border-slate-600'
                             }`}
                           >
                             <div className="flex items-center justify-between">
-                              <Icon className={`w-4 h-4 ${isSelected ? 'text-blue-700 dark:text-blue-400' : 'text-slate-500 dark:text-slate-400'}`} />
-                              <span dir="ltr" className="text-[11px] font-mono tabular-nums text-slate-600 dark:text-slate-300">
+                              <Icon className={`w-4 h-4 ${isSelected ? 'text-blue-700 dark:text-blue-400' : 'text-slate-800 dark:text-slate-400'}`} />
+                              <span dir="ltr" className="text-[11px] font-mono tabular-nums text-slate-900 dark:text-slate-300">
                                 {meta.rangeLabel}
                               </span>
                             </div>
                             <div className="text-sm font-bold">{meta.title}</div>
-                            <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                            <p className="text-[11px] text-slate-900 dark:text-slate-300 leading-relaxed">
                               {meta.description}
                             </p>
                           </button>
@@ -575,7 +575,7 @@ export const OnboardingWizardView: React.FC<OnboardingWizardViewProps> = ({
                         <h3 className="text-sm font-bold text-slate-950 dark:text-white">
                           فواصل الصلاة المرنة
                         </h3>
-                        <p className="text-xs text-slate-600 dark:text-slate-300">
+                        <p className="text-xs text-slate-900 dark:text-slate-300">
                           فترات محمية إلزامياً لا يوضع داخلها أي حصة مذاكرة عند تفعيلها.
                         </p>
                       </div>
@@ -628,7 +628,7 @@ export const OnboardingWizardView: React.FC<OnboardingWizardViewProps> = ({
                                   )
                                 }))
                               }
-                              className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-mono tabular-nums disabled:opacity-50"
+                              className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-[#f4f6fa] dark:bg-slate-900 text-xs font-mono tabular-nums disabled:opacity-50"
                             />
                           </div>
                         ))}
@@ -676,7 +676,7 @@ export const OnboardingWizardView: React.FC<OnboardingWizardViewProps> = ({
                                 )
                               }))
                             }
-                            className="w-28 px-2 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-mono tabular-nums disabled:opacity-50"
+                            className="w-28 px-2 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-[#f4f6fa] dark:bg-slate-900 text-xs font-mono tabular-nums disabled:opacity-50"
                           />
                         </div>
                       ))}
@@ -707,7 +707,7 @@ export const OnboardingWizardView: React.FC<OnboardingWizardViewProps> = ({
                               exerciseBreak: { ...prev.exerciseBreak, timeStart: e.target.value }
                             }))
                           }
-                          className="w-28 px-2 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-mono tabular-nums disabled:opacity-50"
+                          className="w-28 px-2 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-[#f4f6fa] dark:bg-slate-900 text-xs font-mono tabular-nums disabled:opacity-50"
                         />
                       </div>
                     </div>
@@ -732,7 +732,7 @@ export const OnboardingWizardView: React.FC<OnboardingWizardViewProps> = ({
                           value={lessonSubject}
                           onChange={(e) => setLessonSubject(e.target.value)}
                           placeholder="مثال: درس التفاضل"
-                          className="w-full min-h-[40px] px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-950 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+                          className="w-full min-h-[40px] px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-[#f4f6fa] dark:bg-slate-900 text-xs text-slate-950 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-600"
                         />
                       </label>
                       <label className="block space-y-1">
@@ -742,7 +742,7 @@ export const OnboardingWizardView: React.FC<OnboardingWizardViewProps> = ({
                           dir="ltr"
                           value={lessonStart}
                           onChange={(e) => setLessonStart(e.target.value)}
-                          className="w-full min-h-[40px] px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-mono tabular-nums"
+                          className="w-full min-h-[40px] px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-[#f4f6fa] dark:bg-slate-900 text-xs font-mono tabular-nums"
                         />
                       </label>
                       <label className="block space-y-1">
@@ -752,7 +752,7 @@ export const OnboardingWizardView: React.FC<OnboardingWizardViewProps> = ({
                           dir="ltr"
                           value={lessonEnd}
                           onChange={(e) => setLessonEnd(e.target.value)}
-                          className="w-full min-h-[40px] px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-mono tabular-nums"
+                          className="w-full min-h-[40px] px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-[#f4f6fa] dark:bg-slate-900 text-xs font-mono tabular-nums"
                         />
                       </label>
                       <label className="block space-y-1">
@@ -765,7 +765,7 @@ export const OnboardingWizardView: React.FC<OnboardingWizardViewProps> = ({
                           dir="ltr"
                           value={lessonCommute}
                           onChange={(e) => setLessonCommute(e.target.value)}
-                          className="w-full min-h-[40px] px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-mono tabular-nums"
+                          className="w-full min-h-[40px] px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-[#f4f6fa] dark:bg-slate-900 text-xs font-mono tabular-nums"
                         />
                       </label>
                     </div>
@@ -782,8 +782,8 @@ export const OnboardingWizardView: React.FC<OnboardingWizardViewProps> = ({
                               onClick={() => toggleLessonDay(d.index)}
                               className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors cursor-pointer whitespace-nowrap ${
                                 active
-                                  ? 'bg-blue-700 border-blue-700 text-white'
-                                  : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-blue-500'
+                                  ? 'bg-blue-700 border-blue-300 text-white'
+                                  : 'bg-[#f4f6fa] dark:bg-slate-900 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-blue-500'
                               }`}
                             >
                               {d.shortAr}
@@ -802,7 +802,7 @@ export const OnboardingWizardView: React.FC<OnboardingWizardViewProps> = ({
                     <button
                       type="button"
                       onClick={handleAddLesson}
-                      className="min-h-[40px] px-4 py-2 rounded-xl bg-slate-900 dark:bg-blue-600 hover:bg-slate-800 dark:hover:bg-blue-500 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                      className="min-h-[40px] px-4 py-2 rounded-xl bg-slate-100 dark:bg-blue-600 hover:bg-slate-300/80 dark:hover:bg-blue-500 text-slate-950 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
                     >
                       <Plus className="w-4 h-4" />
                       <span>إضافة هذا الالتزام للجدول</span>
@@ -815,7 +815,7 @@ export const OnboardingWizardView: React.FC<OnboardingWizardViewProps> = ({
                       الالتزامات المضافة ({profile.fixedLessons.length})
                     </h3>
                     {profile.fixedLessons.length === 0 ? (
-                      <div className="p-5 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 text-center text-xs text-slate-600 dark:text-slate-400">
+                      <div className="p-5 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 text-center text-xs text-slate-900 dark:text-slate-400">
                         لم تضف دروساً ثابتة بعد. يمكنك المتابعة مباشرة إذا كنت تذاكر ذاتياً اليوم.
                       </div>
                     ) : (
@@ -823,13 +823,13 @@ export const OnboardingWizardView: React.FC<OnboardingWizardViewProps> = ({
                         {profile.fixedLessons.map((lesson) => (
                           <div
                             key={lesson.id}
-                            className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 flex flex-wrap items-center justify-between gap-3"
+                            className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-[#f4f6fa] dark:bg-slate-950 flex flex-wrap items-center justify-between gap-3"
                           >
                             <div className="space-y-1 min-w-0">
                               <div className="text-sm font-bold text-slate-950 dark:text-white">
                                 {lesson.subjectNameAr}
                               </div>
-                              <div className="text-xs text-slate-600 dark:text-slate-300 flex flex-wrap items-center gap-2 tabular-nums">
+                              <div className="text-xs text-slate-900 dark:text-slate-300 flex flex-wrap items-center gap-2 tabular-nums">
                                 <span dir="ltr" className="font-mono font-semibold text-slate-800 dark:text-slate-200">
                                   {lesson.timeStart} – {lesson.timeEnd}
                                 </span>
@@ -943,8 +943,8 @@ export const OnboardingWizardView: React.FC<OnboardingWizardViewProps> = ({
                                   onClick={() => updateSubject(sub.id, { backlogLevel: opt.id })}
                                   className={`min-h-[36px] px-2 py-1.5 rounded-lg text-xs font-bold border cursor-pointer transition-colors whitespace-nowrap ${
                                     sub.backlogLevel === opt.id
-                                      ? 'bg-slate-900 dark:bg-blue-600 text-white border-slate-900 dark:border-blue-600'
-                                      : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700'
+                                      ? 'bg-slate-100 dark:bg-blue-600 text-slate-950 border-slate-300 dark:border-blue-600'
+                                      : 'bg-[#f4f6fa] dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700'
                                   }`}
                                 >
                                   {opt.label}
@@ -972,8 +972,8 @@ export const OnboardingWizardView: React.FC<OnboardingWizardViewProps> = ({
                                   onClick={() => updateSubject(sub.id, { difficulty: opt.id })}
                                   className={`min-h-[36px] px-2 py-1.5 rounded-lg text-xs font-bold border cursor-pointer transition-colors whitespace-nowrap ${
                                     sub.difficulty === opt.id
-                                      ? 'bg-blue-700 dark:bg-blue-500 text-white border-blue-700 dark:border-blue-500'
-                                      : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700'
+                                      ? 'bg-blue-700 dark:bg-blue-500 text-white border-blue-300 dark:border-blue-500'
+                                      : 'bg-[#f4f6fa] dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700'
                                   }`}
                                 >
                                   {opt.label}
@@ -993,7 +993,7 @@ export const OnboardingWizardView: React.FC<OnboardingWizardViewProps> = ({
                               value={sub.backlogTopicsNote}
                               onChange={(e) => updateSubject(sub.id, { backlogTopicsNote: e.target.value })}
                               placeholder="مثال: التفاضل الضمني، الباب الثاني كهرباء"
-                              className="w-full min-h-[38px] px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-950 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+                              className="w-full min-h-[38px] px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-[#f4f6fa] dark:bg-slate-900 text-xs text-slate-950 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-600"
                             />
                           </label>
                         )}
@@ -1012,13 +1012,13 @@ export const OnboardingWizardView: React.FC<OnboardingWizardViewProps> = ({
                         value={customSubjectName}
                         onChange={(e) => setCustomSubjectName(e.target.value)}
                         placeholder="اسم المادة الإضافية..."
-                        className="flex-1 min-h-[40px] px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-950 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+                        className="flex-1 min-h-[40px] px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-[#f4f6fa] dark:bg-slate-900 text-xs text-slate-950 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-600"
                       />
                       <select
                         value={customSubjectDifficulty}
                         onChange={(e) => setCustomSubjectDifficulty(e.target.value as SubjectDifficulty)}
                         aria-label="صعوبة المادة الإضافية"
-                        className="min-h-[40px] px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white"
+                        className="min-h-[40px] px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-[#f4f6fa] dark:bg-slate-900 text-xs text-slate-900 dark:text-white"
                       >
                         <option value="easy">سهل</option>
                         <option value="medium">متوسط</option>
@@ -1027,7 +1027,7 @@ export const OnboardingWizardView: React.FC<OnboardingWizardViewProps> = ({
                       <button
                         type="button"
                         onClick={handleAddCustomSubject}
-                        className="min-h-[40px] px-4 py-2 rounded-lg bg-slate-900 dark:bg-blue-600 hover:bg-slate-800 dark:hover:bg-blue-500 text-white text-xs font-bold cursor-pointer inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
+                        className="min-h-[40px] px-4 py-2 rounded-lg bg-slate-100 dark:bg-blue-600 hover:bg-slate-300/80 dark:hover:bg-blue-500 text-slate-950 text-xs font-bold cursor-pointer inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
                       >
                         <Plus className="w-4 h-4" />
                         <span>إضافة مادة</span>
@@ -1101,14 +1101,14 @@ export const OnboardingWizardView: React.FC<OnboardingWizardViewProps> = ({
                               className={`text-right p-4 rounded-xl border transition-colors cursor-pointer space-y-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
                                 isSelected
                                   ? 'bg-blue-50 dark:bg-blue-950/60 border-blue-600 dark:border-blue-500 text-slate-950 dark:text-white'
-                                  : 'bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200'
+                                  : 'bg-[#f4f6fa] dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200'
                               }`}
                             >
                               <div className="flex items-center justify-between gap-2">
                                 <span className="text-sm font-bold">{meta.title}</span>
                                 {isSelected && <Check className="w-4 h-4 text-blue-700 dark:text-blue-400 shrink-0" />}
                               </div>
-                              <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                              <p className="text-xs text-slate-900 dark:text-slate-300 leading-relaxed">
                                 {meta.subtitle}
                               </p>
                             </button>
@@ -1145,13 +1145,13 @@ export const OnboardingWizardView: React.FC<OnboardingWizardViewProps> = ({
                       ).map((item) => (
                         <label
                           key={item.key}
-                          className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 flex items-center justify-between gap-4 cursor-pointer"
+                          className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-[#f4f6fa] dark:bg-slate-950 flex items-center justify-between gap-4 cursor-pointer"
                         >
                           <div className="space-y-0.5">
                             <span className="block text-sm font-bold text-slate-950 dark:text-white">
                               {item.title}
                             </span>
-                            <span className="block text-xs text-slate-600 dark:text-slate-300">
+                            <span className="block text-xs text-slate-900 dark:text-slate-300">
                               {item.desc}
                             </span>
                           </div>
@@ -1174,7 +1174,7 @@ export const OnboardingWizardView: React.FC<OnboardingWizardViewProps> = ({
                       <button
                         type="button"
                         onClick={handleTestReminder}
-                        className="min-h-[38px] px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-200 cursor-pointer inline-flex items-center gap-1.5"
+                        className="min-h-[38px] px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-[#f4f6fa] dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-200 cursor-pointer inline-flex items-center gap-1.5"
                       >
                         <Clock className="w-3.5 h-3.5" />
                         <span>معاينة تنبيه تجريبي الآن</span>
@@ -1211,7 +1211,7 @@ export const OnboardingWizardView: React.FC<OnboardingWizardViewProps> = ({
                     onCancel();
                   }
                 }}
-                className="min-h-[42px] px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                className="min-h-[42px] px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-[#f4f6fa] dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
               >
                 <ArrowRight className="w-4 h-4 shrink-0" />
                 <span>{currentStep === 1 ? (isModal ? 'إلغاء' : 'رجوع') : 'السابق'}</span>

@@ -46,7 +46,7 @@ export const OFFICIAL_BOOKLET_PAGES: BookletPageData[] = [
       {
         id: 'p2_s1',
         title: 'مشتقات الدوال المثلثية لمجموع أو حاصل ضرب الدوال',
-        latex: '\\frac{d}{dx}(\\tan u) = \\sec^2 u \\cdot \\frac{du}{dx}, \\qquad \\frac{d}{dx}(\\sec u) = \\sec u \\tan u \\cdot \\frac{du}{dx}',
+        latex: '\\begin{gathered} \\frac{d}{dx}(\\tan u) = \\sec^2 u \\cdot \\frac{du}{dx} \\\\[6pt] \\frac{d}{dx}(\\sec u) = \\sec u \\tan u \\cdot \\frac{du}{dx} \\end{gathered}',
         description: 'تذكر دائماً ضرب الناتج في مشتقة الزاوية du/dx. إذا كانت الدالة تحتوي على حرف (ت) فإن إشارة مشتقتها سالبة دائماً:',
         bulletPoints: [
           'مشتقة ظتا: $\\frac{d}{dx}(\\cot u) = -\\csc^2 u \\cdot \\frac{du}{dx}$',
@@ -55,7 +55,7 @@ export const OFFICIAL_BOOKLET_PAGES: BookletPageData[] = [
         ],
         ruleBox: {
           title: 'قانون اشتقاق حاصل ضرب وقسمة دالتين',
-          formula: '\\frac{d}{dx}[f(x) \\cdot g(x)] = f\'(x)g(x) + f(x)g\'(x), \\qquad \\frac{d}{dx}\\left[\\frac{f(x)}{g(x)}\\right] = \\frac{f\'(x)g(x) - f(x)g\'(x)}{[g(x)]^2}',
+          formula: '\\begin{gathered} \\frac{d}{dx}[f(x) \\cdot g(x)] = f\'(x)g(x) + f(x)g\'(x) \\\\[6pt] \\frac{d}{dx}\\left[\\frac{f(x)}{g(x)}\\right] = \\frac{f\'(x)g(x) - f(x)g\'(x)}{[g(x)]^2} \\end{gathered}',
           notes: 'في حالة المشتقات العليا للمشتقة الضمنية، اشتق طرفي المعادلة بالنسبة لـ x وعوض بالمشتقة الأولى dy/dx فوراً.'
         },
         examAlert: 'فخ امتحاني مكرر: نسيان ضرب المشتقة في معامل الزاوية أو نسيان الإشارة السالبة لمشتقة الدوال المثلثية التي تبدأ بحرف التاء.'
@@ -85,7 +85,7 @@ export const OFFICIAL_BOOKLET_PAGES: BookletPageData[] = [
       {
         id: 'p3_s1',
         title: 'حجوم الأجسام الدورانية الناتجة من دوران منطقة مستوية',
-        latex: 'V_x = \\pi \\int_{a}^{b} [y_1^2 - y_2^2] \\, dx, \\qquad V_y = \\pi \\int_{c}^{d} [x_1^2 - x_2^2] \\, dy',
+        latex: '\\begin{gathered} V_x = \\pi \\int_{a}^{b} [y_1^2 - y_2^2] \\, dx \\\\[6pt] V_y = \\pi \\int_{c}^{d} [x_1^2 - x_2^2] \\, dy \\end{gathered}',
         description: 'عند دوران المنطقة المحصورة بين منحنيين حول محور السينات دورة كاملة:',
         bulletPoints: [
           'يجب تربيع كل دالة بمفردها $y_1^2 - y_2^2$ وليس تربيع الفرق $(y_1 - y_2)^2$.',
@@ -94,7 +94,7 @@ export const OFFICIAL_BOOKLET_PAGES: BookletPageData[] = [
         ],
         ruleBox: {
           title: 'المساحة المحصورة بين منحنيين مستويين',
-          formula: 'A = \\int_{a}^{b} |y_1 - y_2| \\, dx = \\int_{a}^{b} [f(x) - g(x)] \\, dx \\quad (\\text{حيث } f(x) \\ge g(x))',
+          formula: 'A = \\int_{a}^{b} |y_1 - y_2| \\, dx = \\int_{a}^{b} [f(x) - g(x)] \\, dx, \\quad f(x) \\ge g(x)',
           notes: 'إذا تقاطع المنحنيان في أكثر من نقطة، قسّم فترة التكامل لتجنب إلغاء المساحات الموجبة والسالبة.'
         },
         examAlert: 'تنبيه موجه المادة: كتابة قانون الحجم بدون الثابت $\\pi$ في المسألة المقالية يخصم نصف درجة السؤال تلقائياً.'
@@ -119,8 +119,8 @@ export const OFFICIAL_BOOKLET_PAGES: BookletPageData[] = [
       {
         id: 'p4_s1',
         title: 'الاحتكاك على مستوى أفقي ومستوى مائل خشن',
-        latex: 'F_s = \\mu_s R, \\qquad \\lambda = \\text{زاوية الاحتكاك}, \\qquad \\mu_s = \\tan \\lambda, \\qquad R\' = R \\sqrt{1 + \\mu_s^2}',
-        description: 'قوة الاحتكاك السكوني النهائي $F_s$ تظهر فقط عندما يكون الجسم على وشك الحركة، وتكون دائماً في عكس اتجاه الحركة المحتملة.',
+        latex: '\\begin{gathered} F_s = \\mu_s R, \\qquad \\mu_s = \\tan \\lambda \\\\[6pt] R\' = R \\sqrt{1 + \\mu_s^2} = R \\sec \\lambda \\end{gathered}',
+        description: 'حيث $\\lambda$ هي زاوية الاحتكاك السكوني. قوة الاحتكاك السكوني النهائي $F_s$ تظهر فقط عندما يكون الجسم على وشك الحركة، وتكون دائماً في عكس اتجاه الحركة المحتملة.',
         bulletPoints: [
           'رد الفعل المحصل: $R\' = R \\sec \\lambda$',
           'إذا اتزن جسم على مستوى مائل خشن تحت تأثير وزنه فقط وكان على وشك الانزلاق فإن: $\\theta = \\lambda$',
@@ -186,7 +186,7 @@ export const OFFICIAL_BOOKLET_PAGES: BookletPageData[] = [
       {
         id: 'p6_s1',
         title: 'العجلة والسرعة كدوال في الموضع أو الزمن',
-        latex: 'a = \\frac{dv}{dt} = \\frac{d^2 x}{dt^2}, \\qquad a = v \\frac{dv}{dx} \\quad (\\text{إذا كانت السرعة معطاة في } x)',
+        latex: '\\begin{gathered} a = \\frac{dv}{dt} = \\frac{d^2 x}{dt^2} \\\\[6pt] a = v \\frac{dv}{dx} \\end{gathered}',
         description: 'أهم قانون يتكرر في السؤال المقالي للديناميكا: عندما تكون السرعة v دالة في المسافة x لا تفاضل بالنسبة للزمن بل استخدم الصيغة السلسلة $v \\frac{dv}{dx}$:',
         bulletPoints: [
           'تكامل السرعة بالنسبة للموضع: $\\int_{x_0}^{x} a \\, dx = \\int_{v_0}^{v} v \\, dv = \\frac{1}{2}(v^2 - v_0^2)$',
@@ -215,8 +215,8 @@ export const OFFICIAL_BOOKLET_PAGES: BookletPageData[] = [
       {
         id: 'p7_s1',
         title: 'الوزن الظاهري وضغط الجسم على أرضية المصعد N',
-        latex: 'N = m(g + a) \\quad (\\text{صاعد بعجلة }), \\qquad N = m(g - a) \\quad (\\text{هابط بعجلة })',
-        description: 'إذا تحرك المصعد بسرعة منتظمة أو سكن فإن الوزن الظاهري يساوي الوزن الحقيقي $N = mg$.',
+        latex: '\\begin{gathered} N = m(g + a) \\quad (\\text{Upward}) \\\\[4pt] N = m(g - a) \\quad (\\text{Downward}) \\end{gathered}',
+        description: 'عند الصعود بعجلة نستخدم $N = m(g + a)$، وعند الهبوط بعجلة نستخدم $N = m(g - a)$. وإذا تحرك المصعد بسرعة منتظمة أو سكن فإن $N = mg$.',
         bulletPoints: [
           'إذا كان $N > mg$ فالحركة صاعدة بتسارع أو هابطة بتقصير.',
           'إذا انقطع حبل المصعد فإن $a = g$ ويصبح الوزن الظاهري $N = 0$ (حالة انعدام الوزن).',
@@ -227,11 +227,11 @@ export const OFFICIAL_BOOKLET_PAGES: BookletPageData[] = [
       {
         id: 'p7_s2',
         title: 'مبدأ الشغل وطاقة الحركة وحفظ الطاقة الميكانيكية',
-        latex: 'T - T_0 = W = \\int_{x_1}^{x_2} F \\, dx, \\qquad T = \\frac{1}{2} m v^2, \\qquad P = \\vec{F} \\cdot \\vec{v}',
+        latex: '\\begin{gathered} T - T_0 = W = \\int_{x_1}^{x_2} F \\, dx \\\\[6pt] T = \\frac{1}{2} m v^2, \\qquad P = \\vec{F} \\cdot \\vec{v} \\end{gathered}',
         description: 'القدرة الحصانية = القدرة بالواط / 735 (أو ث.كجم.م/ث مقسومة على 75).',
         ruleBox: {
           title: 'القدرة القصوى للمحرك وأقصى سرعة',
-          formula: 'P_{\\max} = F \\cdot v_{\\max} = R_{\\text{resist}} \\cdot v_{\\max} \\quad (\\text{لأن العجلة } a = 0 \\text{ عند أقصى سرعة})',
+          formula: 'P_{\\max} = F \\cdot v_{\\max} = R_{\\text{resist}} \\cdot v_{\\max} \\quad (a = 0)',
           notes: 'عند الوصول إلى أقصى سرعة تنعدم العجلة وتتساوى القوة المحركة مع إجمالي قوى المقاومة F = R.'
         }
       }

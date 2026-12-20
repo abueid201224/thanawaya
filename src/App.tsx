@@ -176,6 +176,10 @@ export default function App() {
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
   }, []);
+
+  React.useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [activeService]);
   const [dataRevision, setDataRevision] = useState<number>(0);
 
   // Modals & Diagnostic/Export Suites
@@ -711,7 +715,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-sans" dir="rtl">
+    <div className="min-h-screen bg-[#dce4ee] text-slate-950 flex flex-col font-sans" dir="rtl">
       {/* Top Navbar */}
       <Navbar
         user={user}

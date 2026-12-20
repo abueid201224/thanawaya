@@ -48,7 +48,7 @@ export const SIDEBAR_GROUP_DEFINITIONS: SidebarGroupDefinition[] = [
   },
   {
     id: 'references',
-    titleAr: 'المراجع والمفاهيم والذكاء الاصطناعي',
+    titleAr: 'المراجع والكتيب والذكاء',
     subtitleAr: 'نوتبوك الفلاش كارد، الكتيب، والراسم',
     itemIds: ['research_notebook', 'concepts_booklet', 'curriculum', 'grapher', 'library', 'coding_buddy']
   },

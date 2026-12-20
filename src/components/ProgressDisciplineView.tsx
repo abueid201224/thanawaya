@@ -52,7 +52,7 @@ export const ProgressDisciplineView: React.FC<ProgressDisciplineViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Honest Real-Progress Summary Banner */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+      <div className="rounded-2xl border border-slate-200 bg-[#f4f6fa] p-6 shadow-xs">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-1.5 max-w-2xl">
             <div className="text-xs font-bold text-emerald-800 flex items-center gap-2">
@@ -62,22 +62,22 @@ export const ProgressDisciplineView: React.FC<ProgressDisciplineViewProps> = ({
             <h2 className="text-xl lg:text-2xl font-bold text-slate-900">
               متابعة المحاولات المسجلة والوحدات المكتملة بهدوء
             </h2>
-            <p className="text-sm text-slate-600 leading-relaxed">
+            <p className="text-sm text-slate-900 leading-relaxed">
               يعرض هذا السجل عدد محاولاتك الحقيقية في التدريب والاختبارات ومراجعات دفتر الأخطاء دون أي عدادات يومية متتالية أو درجات افتراضية.
             </p>
           </div>
 
           <div className="grid grid-cols-3 gap-3 bg-slate-50 border border-slate-200 rounded-xl p-4 tabular-nums text-center">
-            <div className="p-2 rounded-lg bg-white border border-slate-200">
-              <div className="text-[11px] text-slate-600">إجمالي المحاولات</div>
+            <div className="p-2 rounded-lg bg-[#f4f6fa] border border-slate-200">
+              <div className="text-[11px] text-slate-900">إجمالي المحاولات</div>
               <div className="text-xl font-bold text-slate-900 font-mono">{totalAttempts}</div>
             </div>
-            <div className="p-2 rounded-lg bg-white border border-slate-200">
-              <div className="text-[11px] text-slate-600">محاولات صحيحة</div>
+            <div className="p-2 rounded-lg bg-[#f4f6fa] border border-slate-200">
+              <div className="text-[11px] text-slate-900">محاولات صحيحة</div>
               <div className="text-xl font-bold text-emerald-700 font-mono">{correctAttempts}</div>
             </div>
-            <div className="p-2 rounded-lg bg-white border border-slate-200">
-              <div className="text-[11px] text-slate-600">أخطاء تمت مراجعتها</div>
+            <div className="p-2 rounded-lg bg-[#f4f6fa] border border-slate-200">
+              <div className="text-[11px] text-slate-900">أخطاء تمت مراجعتها</div>
               <div className="text-xl font-bold text-blue-700 font-mono">
                 {resolvedMistakes}/{resolvedMistakes + pendingMistakes}
               </div>
@@ -93,7 +93,7 @@ export const ProgressDisciplineView: React.FC<ProgressDisciplineViewProps> = ({
             <BarChart3 className="w-5 h-5 text-blue-700" />
             <h3 className="text-lg font-bold text-slate-900">تقدم المواد المسجل</h3>
           </div>
-          <span className="text-xs text-slate-600">
+          <span className="text-xs text-slate-900">
             حدّث عدد الفصول المنجزة لكل مادة حسب دراستك الفعلية
           </span>
         </div>
@@ -111,11 +111,11 @@ export const ProgressDisciplineView: React.FC<ProgressDisciplineViewProps> = ({
             return (
               <div
                 key={subject.subjectCode}
-                className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4 shadow-xs"
+                className="rounded-2xl border border-slate-200 bg-[#f4f6fa] p-5 space-y-4 shadow-xs"
               >
                 <div className="flex items-center justify-between gap-2">
                   <div>
-                    <div className="text-xs text-slate-500 font-medium">{subject.category}</div>
+                    <div className="text-xs text-slate-800 font-medium">{subject.category}</div>
                     <h4 className="text-base font-bold text-slate-900">{subject.nameAr}</h4>
                   </div>
 
@@ -131,7 +131,7 @@ export const ProgressDisciplineView: React.FC<ProgressDisciplineViewProps> = ({
                 {/* Chapters Progress Bar */}
                 <div className="space-y-1.5 tabular-nums">
                   <div className="flex justify-between text-xs">
-                    <span className="text-slate-600">الفصول المنجزة:</span>
+                    <span className="text-slate-900">الفصول المنجزة:</span>
                     <span className="font-bold text-slate-900 font-mono">
                       {subject.completedChapters} من {subject.totalChapters} ({chapterPercent}%)
                     </span>
@@ -154,7 +154,7 @@ export const ProgressDisciplineView: React.FC<ProgressDisciplineViewProps> = ({
                   </div>
 
                   <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex items-center gap-1.5 text-slate-700">
-                    <Clock className="w-4 h-4 text-slate-500 shrink-0" />
+                    <Clock className="w-4 h-4 text-slate-800 shrink-0" />
                     <span>آخر تحديث: {subject.lastStudiedDate}</span>
                   </div>
                 </div>
@@ -166,8 +166,8 @@ export const ProgressDisciplineView: React.FC<ProgressDisciplineViewProps> = ({
 
       {/* Update Progress Dialog Modal */}
       {selectedSubjectToUpdate && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white border border-slate-200 rounded-2xl p-6 max-w-md w-full shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-[#f4f6fa] border border-slate-200 rounded-2xl p-6 max-w-md w-full shadow-2xl space-y-4">
             <h3 className="text-base font-bold text-slate-900 flex items-center gap-2 pb-3 border-b border-slate-100">
               <TrendingUp className="w-5 h-5 text-blue-700" />
               <span>تسجيل تقدم لمادة: {selectedSubjectToUpdate.nameAr}</span>

@@ -399,12 +399,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-labelledby="auth-modal-title"
     >
-      <div className="bg-white border border-slate-200 rounded-3xl max-w-xl w-full shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150 my-auto text-slate-900">
+      <div className="bg-[#f4f6fa] border border-slate-200 rounded-3xl max-w-xl w-full shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150 my-auto text-slate-900">
         {/* Top Header */}
         <div className="p-5 border-b border-slate-100 bg-slate-50/80 flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -415,7 +415,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <h2 id="auth-modal-title" className="text-base font-bold text-slate-900">
                 منظومة ثانوية عامة (علمي رياضة)
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-800">
                 المصادقة السحابية الآمنة وحفظ السجلات التراكمية
               </p>
             </div>
@@ -423,7 +423,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
           <button
             onClick={onClose}
-            className="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition-colors cursor-pointer"
+            className="p-2 rounded-xl text-slate-800 hover:text-slate-700 hover:bg-slate-200/60 transition-colors cursor-pointer"
             aria-label="إغلاق النافذة"
           >
             <X className="w-5 h-5" />
@@ -433,14 +433,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         {/* State: Pending Email Verification */}
         {viewState === 'email_pending' && (
           <div className="p-8 space-y-6 text-center animate-in fade-in">
-            <div className="w-16 h-16 rounded-full bg-blue-50 text-blue-600 border border-blue-200 mx-auto flex items-center justify-center shadow-inner">
+            <div className="w-16 h-16 rounded-full bg-blue-50 text-blue-800 border border-blue-200 mx-auto flex items-center justify-center shadow-inner">
               <Mail className="w-8 h-8" />
             </div>
             <div className="space-y-2">
               <h3 className="text-lg font-bold text-slate-900">
                 تحقق من صندوق بريدك الإلكتروني ✉️
               </h3>
-              <p className="text-xs text-slate-600 max-w-md mx-auto leading-relaxed">
+              <p className="text-xs text-slate-900 max-w-md mx-auto leading-relaxed">
                 أرسلنا رسالة تأكيد إلى البريد الإلكتروني{' '}
                 <strong className="font-mono text-slate-800 dir-ltr">{pendingVerificationEmail}</strong>.
                 يرجى فتح الرابط لتأكيد حسابك، ثم العودة لتسجيل الدخول.
@@ -449,14 +449,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
             {generalSuccess && (
               <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs rounded-xl flex items-center justify-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-emerald-800 shrink-0" />
                 <span>{generalSuccess}</span>
               </div>
             )}
 
             {generalError && (
               <div className="p-3 bg-rose-50 border border-rose-200 text-rose-800 text-xs rounded-xl flex items-center justify-center gap-2">
-                <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+                <AlertCircle className="w-4 h-4 text-rose-800 shrink-0" />
                 <span>{generalError}</span>
               </div>
             )}
@@ -497,21 +497,21 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <h3 className="text-base font-bold text-slate-900">
                 استعادة كلمة المرور المفقودة
               </h3>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-800">
                 أدخل عنوان بريدك الإلكتروني المسجل لنرسل لك رابط إعادة تعيين كلمة المرور.
               </p>
             </div>
 
             {generalError && (
               <div className="p-3 bg-rose-50 border border-rose-200 text-rose-800 text-xs rounded-xl flex items-center gap-2" role="alert">
-                <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+                <AlertCircle className="w-4 h-4 text-rose-800 shrink-0" />
                 <span>{generalError}</span>
               </div>
             )}
 
             {generalSuccess && (
               <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs rounded-xl flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-emerald-800 shrink-0" />
                 <span>{generalSuccess}</span>
               </div>
             )}
@@ -536,10 +536,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   }`}
                   aria-describedby="reset-email-error"
                 />
-                <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Mail className="w-4 h-4 text-slate-800 absolute left-3.5 top-1/2 -translate-y-1/2" />
               </div>
               {fieldErrors.resetEmail && (
-                <p id="reset-email-error" className="text-[11px] text-rose-600 mt-1">
+                <p id="reset-email-error" className="text-[11px] text-rose-800 mt-1">
                   {fieldErrors.resetEmail}
                 </p>
               )}
@@ -549,7 +549,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <button
                 type="button"
                 onClick={() => setViewState('form')}
-                className="text-xs text-slate-600 hover:text-slate-900 font-medium cursor-pointer"
+                className="text-xs text-slate-900 hover:text-slate-900 font-medium cursor-pointer"
               >
                 العودة
               </button>
@@ -593,8 +593,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 }}
                 className={`flex-1 py-2.5 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer ${
                   activeTab === 'login'
-                    ? 'bg-white text-blue-700 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-[#f4f6fa] text-blue-700 shadow-xs'
+                    : 'text-slate-900 hover:text-slate-900'
                 }`}
               >
                 <Lock className="w-3.5 h-3.5" />
@@ -618,8 +618,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 }}
                 className={`flex-1 py-2.5 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap ${
                   activeTab === 'register'
-                    ? 'bg-white text-blue-700 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-[#f4f6fa] text-blue-700 shadow-xs'
+                    : 'text-slate-900 hover:text-slate-900'
                 }`}
               >
                 <User className="w-3.5 h-3.5" />
@@ -643,8 +643,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 }}
                 className={`flex-1 py-2.5 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap ${
                   activeTab === 'backup'
-                    ? 'bg-white text-blue-700 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-[#f4f6fa] text-blue-700 shadow-xs'
+                    : 'text-slate-900 hover:text-slate-900'
                 }`}
               >
                 <HardDrive className="w-3.5 h-3.5" />
@@ -658,7 +658,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 className="mx-6 mt-4 p-3 bg-rose-50 border border-rose-200 text-rose-800 text-xs rounded-xl flex items-start gap-2.5"
                 role="alert"
               >
-                <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+                <AlertCircle className="w-4 h-4 text-rose-800 shrink-0 mt-0.5" />
                 <div className="leading-relaxed">{generalError}</div>
               </div>
             )}
@@ -675,7 +675,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 {/* Email field */}
                 <div>
                   <label htmlFor="login-email-input" className="block text-xs font-bold text-slate-700 mb-1.5">
-                    البريد الإلكتروني <span className="text-rose-500">*</span>
+                    البريد الإلكتروني <span className="text-rose-900">*</span>
                   </label>
                   <div className="relative">
                     <input
@@ -696,10 +696,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       aria-describedby={fieldErrors.loginEmail ? 'login-email-error' : undefined}
                       aria-invalid={Boolean(fieldErrors.loginEmail)}
                     />
-                    <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <Mail className="w-4 h-4 text-slate-800 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   </div>
                   {fieldErrors.loginEmail && (
-                    <p id="login-email-error" className="text-[11px] text-rose-600 mt-1">
+                    <p id="login-email-error" className="text-[11px] text-rose-800 mt-1">
                       {fieldErrors.loginEmail}
                     </p>
                   )}
@@ -709,12 +709,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
                     <label htmlFor="login-password-input" className="block text-xs font-bold text-slate-700">
-                      كلمة المرور <span className="text-rose-500">*</span>
+                      كلمة المرور <span className="text-rose-900">*</span>
                     </label>
                     <button
                       type="button"
                       onClick={() => setViewState('forgot_password')}
-                      className="text-[11px] text-blue-600 hover:text-blue-700 font-bold cursor-pointer"
+                      className="text-[11px] text-blue-800 hover:text-blue-700 font-bold cursor-pointer"
                     >
                       نسيت كلمة المرور؟
                     </button>
@@ -742,19 +742,19 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setShowLoginPassword(!showLoginPassword)}
-                      className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                      className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-800 hover:text-slate-900 cursor-pointer"
                       aria-label={showLoginPassword ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'}
                     >
                       {showLoginPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
                   </div>
                   {fieldErrors.loginPassword && (
-                    <p id="login-pwd-error" className="text-[11px] text-rose-600 mt-1">
+                    <p id="login-pwd-error" className="text-[11px] text-rose-800 mt-1">
                       {fieldErrors.loginPassword}
                     </p>
                   )}
                   {isCapsLockOn && (
-                    <p className="text-[11px] text-amber-600 mt-1 flex items-center gap-1">
+                    <p className="text-[11px] text-amber-800 mt-1 flex items-center gap-1">
                       <AlertTriangle className="w-3.5 h-3.5" />
                       <span>تنبيه: زر Caps Lock مفعّل حالياً</span>
                     </p>
@@ -768,7 +768,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       type="checkbox"
                       checked={rememberMe}
                       onChange={(e) => setRememberMe(e.target.checked)}
-                      className="w-4 h-4 rounded text-blue-600 border-slate-300 focus:ring-blue-500"
+                      className="w-4 h-4 rounded text-blue-800 border-slate-300 focus:ring-blue-500"
                     />
                     <span>تذكرني على هذا الجهاز</span>
                   </label>
@@ -809,7 +809,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 {/* Full name */}
                 <div>
                   <label htmlFor="reg-name-input" className="block text-xs font-bold text-slate-700 mb-1">
-                    الاسم بالكامل (طالب الثانوية العامة) <span className="text-rose-500">*</span>
+                    الاسم بالكامل (طالب الثانوية العامة) <span className="text-rose-900">*</span>
                   </label>
                   <input
                     id="reg-name-input"
@@ -827,7 +827,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     aria-describedby={fieldErrors.registerFullName ? 'reg-name-error' : undefined}
                   />
                   {fieldErrors.registerFullName && (
-                    <p id="reg-name-error" className="text-[11px] text-rose-600 mt-1">
+                    <p id="reg-name-error" className="text-[11px] text-rose-800 mt-1">
                       {fieldErrors.registerFullName}
                     </p>
                   )}
@@ -836,7 +836,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 {/* WhatsApp & Phone */}
                 <div>
                   <label htmlFor="reg-whatsapp-input" className="block text-xs font-bold text-slate-700 mb-1">
-                    رقم الواتساب (للتنبيهات والتقارير) <span className="text-rose-500">*</span>
+                    رقم الواتساب (للتنبيهات والتقارير) <span className="text-rose-900">*</span>
                   </label>
                   <div className="relative">
                     <input
@@ -856,10 +856,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       }`}
                       aria-describedby={fieldErrors.registerWhatsapp ? 'reg-phone-error' : undefined}
                     />
-                    <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <Phone className="w-4 h-4 text-slate-800 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   </div>
                   {fieldErrors.registerWhatsapp && (
-                    <p id="reg-phone-error" className="text-[11px] text-rose-600 mt-1">
+                    <p id="reg-phone-error" className="text-[11px] text-rose-800 mt-1">
                       {fieldErrors.registerWhatsapp}
                     </p>
                   )}
@@ -889,7 +889,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       id="reg-gov-select"
                       value={registerGovernorate}
                       onChange={(e) => setRegisterGovernorate(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs bg-[#f4f6fa] focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
                     >
                       {EGYPTIAN_GOVERNORATES.map((gov) => (
                         <option key={gov} value={gov}>
@@ -903,7 +903,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 {/* Email */}
                 <div>
                   <label htmlFor="reg-email-input" className="block text-xs font-bold text-slate-700 mb-1">
-                    البريد الإلكتروني <span className="text-rose-500">*</span>
+                    البريد الإلكتروني <span className="text-rose-900">*</span>
                   </label>
                   <div className="relative">
                     <input
@@ -923,10 +923,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       }`}
                       aria-describedby={fieldErrors.registerEmail ? 'reg-email-error' : undefined}
                     />
-                    <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <Mail className="w-4 h-4 text-slate-800 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   </div>
                   {fieldErrors.registerEmail && (
-                    <p id="reg-email-error" className="text-[11px] text-rose-600 mt-1">
+                    <p id="reg-email-error" className="text-[11px] text-rose-800 mt-1">
                       {fieldErrors.registerEmail}
                     </p>
                   )}
@@ -935,7 +935,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 {/* Password with Strength Meter and Caps Lock Warning */}
                 <div>
                   <label htmlFor="reg-pwd-input" className="block text-xs font-bold text-slate-700 mb-1">
-                    كلمة المرور (8 أحرف على الأقل) <span className="text-rose-500">*</span>
+                    كلمة المرور (8 أحرف على الأقل) <span className="text-rose-900">*</span>
                   </label>
                   <div className="relative">
                     <input
@@ -959,7 +959,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setShowRegisterPassword(!showRegisterPassword)}
-                      className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                      className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-800 hover:text-slate-900 cursor-pointer"
                       aria-label={showRegisterPassword ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'}
                     >
                       {showRegisterPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -975,7 +975,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                           style={{ width: `${strength.score}%` }}
                         />
                       </div>
-                      <div className="flex justify-between text-[10px] text-slate-500">
+                      <div className="flex justify-between text-[10px] text-slate-800">
                         <span>قوة كلمة المرور:</span>
                         <span className="font-bold">{strength.label}</span>
                       </div>
@@ -983,12 +983,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   )}
 
                   {fieldErrors.registerPassword && (
-                    <p id="reg-pwd-error" className="text-[11px] text-rose-600 mt-1">
+                    <p id="reg-pwd-error" className="text-[11px] text-rose-800 mt-1">
                       {fieldErrors.registerPassword}
                     </p>
                   )}
                   {isCapsLockOn && (
-                    <p className="text-[11px] text-amber-600 mt-1 flex items-center gap-1">
+                    <p className="text-[11px] text-amber-800 mt-1 flex items-center gap-1">
                       <AlertTriangle className="w-3.5 h-3.5" />
                       <span>تنبيه: زر Caps Lock مفعّل حالياً</span>
                     </p>
@@ -1008,16 +1008,16 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                           setFieldErrors((prev) => ({ ...prev, agreePrivacy: '' }));
                         }
                       }}
-                      className="mt-0.5 w-4 h-4 rounded text-blue-600 border-slate-300 focus:ring-blue-500"
+                      className="mt-0.5 w-4 h-4 rounded text-blue-800 border-slate-300 focus:ring-blue-500"
                     />
-                    <span className="text-slate-600 leading-relaxed text-[11px]">
+                    <span className="text-slate-900 leading-relaxed text-[11px]">
                       أوافق على{' '}
                       <strong className="text-slate-900">سياسة الخصوصية وحماية بيانات الطلاب القاصرين</strong>
                       ، وأوافق على معالجة البيانات للأغراض التعليمية والإحصائية داخل التطبيق.
                     </span>
                   </label>
                   {fieldErrors.agreePrivacy && (
-                    <p className="text-[11px] text-rose-600 mt-1">{fieldErrors.agreePrivacy}</p>
+                    <p className="text-[11px] text-rose-800 mt-1">{fieldErrors.agreePrivacy}</p>
                   )}
                 </div>
 
@@ -1058,7 +1058,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       <p className="text-xs font-bold text-slate-900">
                         إعدادات الروتين والجدول الذكي
                       </p>
-                      <p className="text-[11px] text-slate-600">
+                      <p className="text-[11px] text-slate-900">
                         عدّل مواعيد النوم والدروس والتراكمات والتنبيهات وأعد توليد يومك الدراسي.
                       </p>
                     </div>

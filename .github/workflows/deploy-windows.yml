@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: 'Release Tag (e.g. v1.0.0)'
+        description: 'Release Tag (e.g. v1.0.1)'
         required: true
         default: 'v1.0.0'
 
@@ -32,6 +32,25 @@ jobs:
       - name: 📦 Install dependencies
         run: npm ci --no-audit --no-fund
 
+      - name: 🔏 Detect Code Signing Credentials (CSC_LINK / CSC_KEY_PASSWORD)
+        id: signing
+        shell: pwsh
+        env:
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+        run: |
+          $hasLink = -not [string]::IsNullOrWhiteSpace($env:CSC_LINK)
+          $hasPass = -not [string]::IsNullOrWhiteSpace($env:CSC_KEY_PASSWORD)
+          if ($hasLink -and $hasPass) {
+            "signed=true" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+            "CSC_IDENTITY_AUTO_DISCOVERY=true" | Out-File -FilePath $env:GITHUB_ENV -Append
+            Write-Host "✅ سيتم فرض التوقيع الرقمي (forceCodeSigning=true) والتحقق من توقيع التحديثات."
+          } else {
+            "signed=false" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+            "CSC_IDENTITY_AUTO_DISCOVERY=false" | Out-File -FilePath $env:GITHUB_ENV -Append
+            Write-Host "::warning title=Unsigned Build (SmartScreen)::لم يتم توفير CSC_LINK و CSC_KEY_PASSWORD — سيستمر البناء دون توقيع رقمي، وسيظهر تحذير Windows SmartScreen للمستخدمين حتى تتم إضافة شهادة التوقيع."
+          }
+
       - name: 🔍 Type-check & Unit Tests
         run: npm test
 
@@ -47,19 +66,32 @@ jobs:
       - name: 🔬 Run E2E Build Contract Tests
         run: npm run test:e2e
 
-      - name: 📦 Package & Publish to GitHub Releases
-        run: npx electron-builder --win --x64 --config electron-builder.yml --publish always
+      - name: 📦 Package Windows Installer (NSIS), Portable & latest.yml
+        shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          CERTIFICATE_PASSWORD: ${{ secrets.CERTIFICATE_PASSWORD }}
-          CERTIFICATE_FILE: ${{ secrets.CERTIFICATE_FILE }}
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+        run: |
+          $argsList = @("--win", "--x64", "--config", "electron-builder.yml", "--publish", "never")
+          if ("${{ steps.signing.outputs.signed }}" -eq "true") {
+            $argsList += "-c.forceCodeSigning=true"
+            $argsList += "-c.win.verifyUpdateCodeSignature=true"
+          } else {
+            $argsList += "-c.forceCodeSigning=false"
+            $argsList += "-c.win.verifyUpdateCodeSignature=false"
+          }
+          npx electron-builder @argsList
 
-      - name: 🔏 Generate SHA256 Checksums
+      - name: ✅ Verify Release Artifacts & Generate SHA256 Checksums
         shell: pwsh
         run: |
+          $ver = (Get-Content package.json | ConvertFrom-Json).version
+          node scripts/verify-staged-release.mjs verify-artifacts --dir release --version $ver
+          if (Test-Path release/checksums-sha256.txt) { Remove-Item release/checksums-sha256.txt -Force }
           Get-ChildItem -Path release/*.exe | ForEach-Object {
             $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash
             "$hash  $($_.Name)" | Out-File -Append -FilePath release/checksums-sha256.txt -Encoding utf8
@@ -67,13 +99,15 @@ jobs:
           Write-Host "Generated SHA256 checksums:"
           Get-Content release/checksums-sha256.txt
 
-      - name: 🚀 Publish Checksums to Release
+      - name: 🚀 Publish Release Assets (latest.yml, NSIS, Portable, Checksums)
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || github.ref_name }}
           files: |
             release/*.exe
             release/*.blockmap
             release/latest.yml
             release/checksums-sha256.txt
+          body: ${{ steps.signing.outputs.signed == 'true' && '✅ Signed Windows release including NSIS installer, portable executable, latest.yml, blockmap, and SHA256 checksums.' || '⚠️ **تنبيه Windows SmartScreen:** هذا الإصدار مبني بدون شهادة توقيع رقمي (CSC_LINK/CSC_KEY_PASSWORD غير متوفرين). قد يعرض Windows SmartScreen تحذير "Unknown Publisher" عند التثبيت.' }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -415,10 +415,10 @@ const ServiceDiagnosticsModalContent: React.FC<{
   const errorCount = tests.filter((t) => t.status === 'error').length;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200">
-      <div className="bg-white border border-slate-200 rounded-2xl max-w-4xl w-full overflow-hidden shadow-2xl flex flex-col max-h-[92vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/45 backdrop-blur-xs animate-in fade-in duration-200">
+      <div className="bg-[#f4f6fa] border border-slate-200 rounded-2xl max-w-4xl w-full overflow-hidden shadow-2xl flex flex-col max-h-[92vh]">
         {/* Header - Windows Light Theme */}
-        <div className="px-6 py-4 border-b border-slate-200 bg-white flex items-center justify-between gap-4">
+        <div className="px-6 py-4 border-b border-slate-200 bg-[#f4f6fa] flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-cyan-50 border border-cyan-200 flex items-center justify-center text-cyan-700">
               <Activity className="w-5 h-5" />
@@ -432,7 +432,7 @@ const ServiceDiagnosticsModalContent: React.FC<{
                   Diagnostics & Bridge Suite
                 </span>
               </div>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-slate-800 mt-0.5">
                 تأكيد سلامة جسر ويندوز، رادار الواتساب، مشغلات الصوت والفيديو، محرك الطباعة والـ KaTeX مع بدائل فورية
               </p>
             </div>
@@ -440,7 +440,7 @@ const ServiceDiagnosticsModalContent: React.FC<{
 
           <button
             onClick={onClose}
-            className="p-2 rounded-xl hover:bg-slate-100 text-slate-400 hover:text-slate-800 transition-colors cursor-pointer"
+            className="p-2 rounded-xl hover:bg-slate-100 text-slate-800 hover:text-slate-800 transition-colors cursor-pointer"
             title="إغلاق (Esc)"
           >
             <X className="w-5 h-5" />
@@ -479,7 +479,7 @@ const ServiceDiagnosticsModalContent: React.FC<{
         </div>
 
         {/* Category Tabs */}
-        <div className="px-6 py-2 bg-white border-b border-slate-100 flex flex-wrap gap-2 text-xs">
+        <div className="px-6 py-2 bg-[#f4f6fa] border-b border-slate-100 flex flex-wrap gap-2 text-xs">
           {[
             { id: 'all', label: `كافة الخدمات (${tests.length})` },
             { id: 'windows_desktop', label: 'جسر ويندوز ورادار الواتساب 💻' },
@@ -495,7 +495,7 @@ const ServiceDiagnosticsModalContent: React.FC<{
               className={`px-3 py-1.5 rounded-xl font-bold transition-all cursor-pointer ${
                 activeCategory === cat.id
                   ? 'bg-blue-600 text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                  : 'text-slate-900 hover:text-slate-900 hover:bg-slate-100'
               }`}
             >
               {cat.label}
@@ -514,15 +514,15 @@ const ServiceDiagnosticsModalContent: React.FC<{
             return (
               <div
                 key={test.id}
-                className="bg-white border border-slate-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all hover:border-blue-300 shadow-xs"
+                className="bg-[#f4f6fa] border border-slate-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all hover:border-blue-300 shadow-xs"
               >
                 <div className="flex items-start gap-3 min-w-0">
                   <div className="mt-0.5 shrink-0">
-                    {isRunning && <RefreshCw className="w-5 h-5 text-blue-600 animate-spin" />}
-                    {isSuccess && <CheckCircle2 className="w-5 h-5 text-emerald-600" />}
-                    {isWarning && <AlertTriangle className="w-5 h-5 text-amber-600" />}
-                    {isError && <XCircle className="w-5 h-5 text-rose-600" />}
-                    {test.status === 'idle' && <Activity className="w-5 h-5 text-slate-400" />}
+                    {isRunning && <RefreshCw className="w-5 h-5 text-blue-800 animate-spin" />}
+                    {isSuccess && <CheckCircle2 className="w-5 h-5 text-emerald-800" />}
+                    {isWarning && <AlertTriangle className="w-5 h-5 text-amber-800" />}
+                    {isError && <XCircle className="w-5 h-5 text-rose-800" />}
+                    {test.status === 'idle' && <Activity className="w-5 h-5 text-slate-800" />}
                   </div>
 
                   <div className="space-y-1 min-w-0">
@@ -534,7 +534,7 @@ const ServiceDiagnosticsModalContent: React.FC<{
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-slate-600 leading-relaxed font-medium">{test.details}</p>
+                    <p className="text-xs text-slate-900 leading-relaxed font-medium">{test.details}</p>
                   </div>
                 </div>
 
@@ -545,7 +545,7 @@ const ServiceDiagnosticsModalContent: React.FC<{
                       onClick={() => resilientAudio.playSuccessChime()}
                       className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 border border-slate-200 flex items-center gap-1.5 cursor-pointer"
                     >
-                      <Volume2 className="w-3.5 h-3.5 text-blue-600" />
+                      <Volume2 className="w-3.5 h-3.5 text-blue-800" />
                       <span>سماع نغمة</span>
                     </button>
                   )}
@@ -555,7 +555,7 @@ const ServiceDiagnosticsModalContent: React.FC<{
                       onClick={() => resilientAudio.speak('تكامل جا سين دال سين يساوي سالب جتا سين زائد ثابت')}
                       className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 border border-slate-200 flex items-center gap-1.5 cursor-pointer"
                     >
-                      <Volume2 className="w-3.5 h-3.5 text-emerald-600" />
+                      <Volume2 className="w-3.5 h-3.5 text-emerald-800" />
                       <span>اختبار نطق قانون</span>
                     </button>
                   )}
@@ -604,7 +604,7 @@ const ServiceDiagnosticsModalContent: React.FC<{
                       onClick={runServerTest}
                       className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 border border-slate-200 flex items-center gap-1.5 cursor-pointer"
                     >
-                      <Server className="w-3.5 h-3.5 text-blue-600" />
+                      <Server className="w-3.5 h-3.5 text-blue-800" />
                       <span>قياس البنج</span>
                     </button>
                   )}
@@ -615,8 +615,8 @@ const ServiceDiagnosticsModalContent: React.FC<{
         </div>
 
         {/* Footer with Remedies & Assurance Summary */}
-        <div className="px-6 py-4 bg-white border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
-          <div className="text-slate-600 flex items-center gap-2 text-center sm:text-right font-medium">
+        <div className="px-6 py-4 bg-[#f4f6fa] border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+          <div className="text-slate-900 flex items-center gap-2 text-center sm:text-right font-medium">
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
             <span>
               نظام التوافقية المتعددة نشط: يتم الانتقال التلقائي للبديل المناسب دون توقف أو تجميد للتطبيق.

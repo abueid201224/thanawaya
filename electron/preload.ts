@@ -6,7 +6,8 @@ import type {
   FileWriteResult,
   DirectoryEnsureResult,
   DirectoryListResult,
-  DesktopPrintOptions
+  DesktopPrintOptions,
+  UpdaterStatusSnapshot
 } from './types';
 
 /**
@@ -114,6 +115,22 @@ const api: ElectronAPIContract = {
 
   getEmbeddedServerUrl: () => {
     return ipcRenderer.invoke('app:get-embedded-server-url');
+  },
+
+  updater: {
+    getStatus: () => ipcRenderer.invoke('updater:get-status'),
+    checkForUpdates: () => ipcRenderer.invoke('updater:check'),
+    downloadUpdate: () => ipcRenderer.invoke('updater:download'),
+    quitAndInstall: () => ipcRenderer.invoke('updater:quit-and-install'),
+    onStatusChange: (callback: (snapshot: UpdaterStatusSnapshot) => void): (() => void) => {
+      const listener = (_event: Electron.IpcRendererEvent, snapshot: UpdaterStatusSnapshot) => {
+        callback(snapshot);
+      };
+      ipcRenderer.on('updater:status', listener);
+      return () => {
+        ipcRenderer.removeListener('updater:status', listener);
+      };
+    }
   },
 
   studyDb: {

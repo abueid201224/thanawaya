@@ -20,7 +20,7 @@ export const CONCEPTS_BANK: ConceptEntry[] = [
     chapter: 'اشتقاق الدوال المثلثية والمشتقات العليا',
     title: 'مشتقات الدوال المثلثية والقواطع',
     latexFormula:
-      '\\frac{d}{dx}(\\tan u) = \\sec^2 u \\cdot \\frac{du}{dx}, \\quad \\frac{d}{dx}(\\sec u) = \\sec u \\tan u \\cdot \\frac{du}{dx}',
+      '\\begin{gathered} \\frac{d}{dx}(\\tan u) = \\sec^2 u \\cdot \\frac{du}{dx} \\\\[6pt] \\frac{d}{dx}(\\sec u) = \\sec u \\tan u \\cdot \\frac{du}{dx} \\end{gathered}',
     explanation:
       'تذكر دائماً ضرب الناتج في مشتقة الزاوية du/dx. وإذا كانت الدالة تبدأ بحرف التاء (جتا، ظتا، قتا) فإن مشتقتها سالبة.',
     examFrequency: 'أساسي في السؤال 1 أو 2 بكل الامتحانات',
@@ -35,9 +35,9 @@ export const CONCEPTS_BANK: ConceptEntry[] = [
     chapter: 'تطبيقات القيم العظمى والصغرى',
     title: 'تحديد فترات التزايد والتناقص والنقاط الحرجة',
     latexFormula:
-      "f'(x) = 0 \\quad \\text{أو} \\quad f'(x) \\text{ غير معرفة بشرط } x \\in \\text{مجال } f",
+      "\\begin{gathered} f'(x) = 0 \\quad \\text{or} \\quad f'(x) \\text{ undefined} \\\\[4pt] x \\in D_f \\end{gathered}",
     explanation:
-      'النقطة الحرجة تتطلب أولاً أن تنتمي إلى مجال الدالة الأصلي. فحص الإشارة على خط أعداد المشتقة الأولى يحدد العظمى والصغرى.',
+      'تكون النقطة حرجة عندما $f\'(x) = 0$ أو غير معرفة بشرط أن تنتمي $x$ إلى مجال الدالة الأصلي $D_f$. فحص الإشارة على خط أعداد المشتقة الأولى يحدد العظمى والصغرى.',
     examFrequency: 'مسألة مقالية مؤكدة (3 درجات)',
     examTip:
       'فخ امتحاني: لا تنسَ فحص أطراف الفترة المغلقة $[a, b]$ عند طلب القيم القصوى المطلقة.'
@@ -49,7 +49,7 @@ export const CONCEPTS_BANK: ConceptEntry[] = [
     chapter: 'التكامل المحدد والمساحات والحجوم',
     title: 'حجم الجسم الدوراني حول محور السينات والصادات',
     latexFormula:
-      'V_x = \\pi \\int_{a}^{b} [y_1^2 - y_2^2] \\, dx, \\qquad V_y = \\pi \\int_{c}^{d} [x_1^2 - x_2^2] \\, dy',
+      '\\begin{gathered} V_x = \\pi \\int_{a}^{b} \\left[y_1^2 - y_2^2\\right] dx \\\\[6pt] V_y = \\pi \\int_{c}^{d} \\left[x_1^2 - x_2^2\\right] dy \\end{gathered}',
     explanation:
       'الحجم الدوراني يتطلب ضرب التكامل في الثابت $\\pi$. تأكد من تربيع كل دالة على حدة وليس تربيع الفرق بينهما.',
     examFrequency: 'امتحانات 2021، 2022، 2024 دور أول',
@@ -65,9 +65,9 @@ export const CONCEPTS_BANK: ConceptEntry[] = [
     chapter: 'الاحتكاك والاتزان على مستوى مائل',
     title: 'قوة الاحتكاك النهائي وشروط وشك الانزلاق',
     latexFormula:
-      'F_s = \\mu_s R, \\quad \\lambda = \\text{زاوية الاحتكاك}, \\quad \\mu_s = \\tan \\lambda',
+      '\\begin{gathered} F_s = \\mu_s R \\\\[6pt] \\mu_s = \\tan \\lambda, \\quad R\' = R\\sqrt{1 + \\mu_s^2} \\end{gathered}',
     explanation:
-      'إذا كان الجسم متزناً على وشك الانزلاق تحت تأثير وزنه فقط على مستوى مائل فإن زاوية ميل المستوى $\\theta = \\lambda$.',
+      'حيث $\\lambda$ هي زاوية الاحتكاك السكوني. إذا كان الجسم متزناً على وشك الانزلاق تحت تأثير وزنه فقط على مستوى مائل فإن زاوية ميل المستوى $\\theta = \\lambda$.',
     examFrequency: 'تكرر في جميع امتحانات الثانوية العامة دون استثناء',
     examTip:
       'قوة الاحتكاك $F$ تكون دائماً في عكس اتجاه الحركة المحتملة أو وشك الحركة.'
@@ -94,7 +94,7 @@ export const CONCEPTS_BANK: ConceptEntry[] = [
     chapter: 'مركز الثقل وطريقة الكتل السالبة',
     title: 'إحداثيات مركز الثقل لمجموعة كتل نقطية وصفائح',
     latexFormula:
-      'X_{G} = \\frac{\\sum m_i x_i}{\\sum m_i}, \\qquad Y_{G} = \\frac{\\sum m_i y_i}{\\sum m_i}',
+      '\\begin{gathered} X_{G} = \\frac{\\sum m_i x_i}{\\sum m_i} \\\\[6pt] Y_{G} = \\frac{\\sum m_i y_i}{\\sum m_i} \\end{gathered}',
     explanation:
       'عند اقتطاع جزء من صفيحة منتظمة (مثل قرص أو مربع)، تعامل مساحة الجزء المقتطع ككتلة سالبة في المعادلة.',
     examFrequency: 'مسألة ثابتة في نهاية ورقة الاستاتيكا',
@@ -110,7 +110,7 @@ export const CONCEPTS_BANK: ConceptEntry[] = [
     chapter: 'تفاضل وتكامل الدوال المتجهة',
     title: 'العجلة كدالة في الموضع أو الزمن',
     latexFormula:
-      'a = \\frac{dv}{dt}, \\qquad a = v \\frac{dv}{dx} \\quad (\\text{عندما تكون السرعة دالة في } x)',
+      '\\begin{gathered} a = \\frac{dv}{dt} = \\frac{d^2 x}{dt^2} \\\\[6pt] a = v \\frac{dv}{dx} \\end{gathered}',
     explanation:
       'عندما تعطى السرعة $v$ كدالة في المسافة $x$، يجب استخدام الصورة $a = v \\frac{dv}{dx}$ وليس التفاضل بالنسبة للزمن مباشرة.',
     examFrequency: 'امتحانات 2021 دور أول، 2023 دور ثان، 2024 دور أول',
@@ -125,9 +125,9 @@ export const CONCEPTS_BANK: ConceptEntry[] = [
     chapter: 'قوانين نيوتن وحركة المصاعد والبكرات',
     title: 'الوزن الظاهري وضغط الجسم على أرضية المصعد',
     latexFormula:
-      'N = m(g + a) \\quad (\\text{صاعد بعجلة }), \\qquad N = m(g - a) \\quad (\\text{هابط بعجلة })',
+      '\\begin{gathered} N = m(g + a) \\quad (\\text{Upward}) \\\\[4pt] N = m(g - a) \\quad (\\text{Downward}) \\end{gathered}',
     explanation:
-      'إذا كان الوزن الظاهري $N > mg$ فالحركة صاعدة بتسارع أو هابطة بتقصير. انتبه إلى ضبط وحدات الكتلة (كجم) والعجلة ($m/s^2$).',
+      'عند الصعود بعجلة نستخدم $N = m(g + a)$، وعند الهبوط بعجلة نستخدم $N = m(g - a)$. إذا كان $N > mg$ فالحركة صاعدة بتسارع أو هابطة بتقصير. انتبه لضبط وحدات الكتلة (كجم) والعجلة ($m/s^2$).',
     examFrequency: 'تكرر بنسبة 100% في جميع دورات الامتحانات',
     examTip:
       'إذا كان المطلوب قراءة الميزان بالثقل كيلوجرام (ث.كجم): اقسم الناتج بالنيوتن على 9.8.'
@@ -140,7 +140,7 @@ export const CONCEPTS_BANK: ConceptEntry[] = [
     chapter: 'الأعداد المركبة والجذور التكعيبية للواحد',
     title: 'خواص الجذور التكعيبية للواحد الصحيح (أوميجا)',
     latexFormula:
-      '1 + \\omega + \\omega^2 = 0, \\quad \\omega^3 = 1, \\quad \\omega - \\omega^2 = \\pm \\sqrt{3}i',
+      '\\begin{gathered} 1 + \\omega + \\omega^2 = 0, \\quad \\omega^3 = 1 \\\\[6pt] \\omega - \\omega^2 = \\pm \\sqrt{3}\\,i \\end{gathered}',
     explanation:
       'أي مجموع لحدين يساوي سالب الحد الثالث: $1 + \\omega = -\\omega^2$. واستخدم $\\omega^4 = \\omega$ و $\\omega^5 = \\omega^2$.',
     examFrequency: 'امتحانات 2021، 2023، 2024 دور أول',
@@ -154,7 +154,7 @@ export const CONCEPTS_BANK: ConceptEntry[] = [
     chapter: 'معادلة الخط المستقيم والمستوى في الفراغ',
     title: 'معادلة المستوى والبعد العمودي لنقطة عن مستوى',
     latexFormula:
-      '\\vec{n} \\cdot \\vec{r} = \\vec{n} \\cdot \\vec{A} = d, \\qquad D = \\frac{|a x_1 + b y_1 + c z_1 + d|}{\\sqrt{a^2 + b^2 + c^2}}',
+      '\\begin{gathered} \\vec{n} \\cdot \\vec{r} = \\vec{n} \\cdot \\vec{A} = d \\\\[6pt] D = \\frac{|a x_1 + b y_1 + c z_1 + d|}{\\sqrt{a^2 + b^2 + c^2}} \\end{gathered}',
     explanation:
       '$\\vec{n} = (a, b, c)$ هو متجه الاتجاه العمودي على المستوى. البعد $D$ يعطي دائماً قيمة موجبة بفضل القيمة المطلقة.',
     examFrequency: 'مسألة مقالية أو بابل شيت مؤكدة في كل نموذج',

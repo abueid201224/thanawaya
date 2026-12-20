@@ -312,7 +312,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
     <aside
       dir="rtl"
       aria-label="قائمة الخدمات والأنظمة"
-      className={`no-print app-sidebar border-l border-slate-200 bg-white flex flex-col justify-between transition-all duration-300 ease-in-out motion-reduce:transition-none z-40 select-none shadow-xs shrink-0 ${
+      className={`no-print app-sidebar border-l border-slate-300 bg-[#f2f5f9] flex flex-col justify-between transition-all duration-300 ease-in-out motion-reduce:transition-none z-40 select-none shadow-xs shrink-0 ${
         isCollapsed ? 'w-16 sm:w-20' : 'w-64 md:w-72'
       }`}
     >
@@ -488,8 +488,8 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
                                 )}
                               </div>
                               <div
-                                className={`text-[10px] truncate mt-0.5 ${
-                                  isActive ? 'text-blue-100' : 'text-slate-500'
+                                className={`text-[11px] truncate mt-0.5 leading-snug font-medium ${
+                                  isActive ? 'text-blue-50' : 'text-slate-800'
                                 }`}
                               >
                                 {item.desc}
@@ -550,7 +550,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
                 </>
               )}
             </div>
-            <span className="text-[10px] text-slate-500 font-mono shrink-0">تخزين محلي</span>
+            <span className="text-[11px] text-slate-800 font-semibold font-mono shrink-0">تخزين محلي</span>
           </button>
         </div>
       )}

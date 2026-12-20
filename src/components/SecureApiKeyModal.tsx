@@ -206,26 +206,26 @@ export const SecureApiKeyModal: React.FC<SecureApiKeyModalProps> = ({
   ];
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white border border-slate-200 rounded-2xl max-w-2xl w-full max-h-[90vh] shadow-2xl overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-150">
+    <div className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-4">
+      <div className="bg-[#f4f6fa] border border-slate-200 rounded-2xl max-w-2xl w-full max-h-[90vh] shadow-2xl overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-150">
         {/* Header */}
         <div className="p-5 border-b border-slate-100 bg-slate-50 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-200 text-blue-600 flex items-center justify-center shadow-xs">
+            <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-200 text-blue-800 flex items-center justify-center shadow-xs">
               <KeyRound className="w-5 h-5" />
             </div>
             <div>
               <h2 className="text-base font-bold text-slate-900">
                 إعدادات الذكاء الاصطناعي والأمان (Gemini)
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-800">
                 تشفير عتادي محلي (DPAPI) مع تنبيه خصوصية وضبط مرن للنماذج
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/50 transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-slate-800 hover:text-slate-700 hover:bg-slate-200/50 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -237,8 +237,8 @@ export const SecureApiKeyModal: React.FC<SecureApiKeyModalProps> = ({
             onClick={() => setActiveTab('key')}
             className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
               activeTab === 'key'
-                ? 'bg-white text-blue-700 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-[#f4f6fa] text-blue-700 shadow-xs'
+                : 'text-slate-900 hover:text-slate-900'
             }`}
           >
             <Lock className="w-3.5 h-3.5" />
@@ -249,8 +249,8 @@ export const SecureApiKeyModal: React.FC<SecureApiKeyModalProps> = ({
             onClick={() => setActiveTab('model')}
             className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
               activeTab === 'model'
-                ? 'bg-white text-blue-700 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-[#f4f6fa] text-blue-700 shadow-xs'
+                : 'text-slate-900 hover:text-slate-900'
             }`}
           >
             <Sliders className="w-3.5 h-3.5" />
@@ -261,11 +261,11 @@ export const SecureApiKeyModal: React.FC<SecureApiKeyModalProps> = ({
             onClick={() => setActiveTab('privacy')}
             className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap ${
               activeTab === 'privacy'
-                ? 'bg-white text-blue-700 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-[#f4f6fa] text-blue-700 shadow-xs'
+                : 'text-slate-900 hover:text-slate-900'
             }`}
           >
-            <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
+            <AlertTriangle className="w-3.5 h-3.5 text-amber-800" />
             <span>تنبيه الخصوصية</span>
           </button>
 
@@ -273,11 +273,11 @@ export const SecureApiKeyModal: React.FC<SecureApiKeyModalProps> = ({
             onClick={() => setActiveTab('backup')}
             className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap ${
               activeTab === 'backup'
-                ? 'bg-white text-blue-700 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-[#f4f6fa] text-blue-700 shadow-xs'
+                : 'text-slate-900 hover:text-slate-900'
             }`}
           >
-            <HardDrive className="w-3.5 h-3.5 text-blue-600" />
+            <HardDrive className="w-3.5 h-3.5 text-blue-800" />
             <span>النسخ الاحتياطي (JSON)</span>
           </button>
         </div>
@@ -290,9 +290,9 @@ export const SecureApiKeyModal: React.FC<SecureApiKeyModalProps> = ({
               {/* Status Banner */}
               <div className="p-4 rounded-xl border bg-slate-50 border-slate-200 flex items-start gap-3">
                 {keyStatus?.isConfigured ? (
-                  <ShieldCheck className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+                  <ShieldCheck className="w-5 h-5 text-emerald-800 shrink-0 mt-0.5" />
                 ) : (
-                  <ShieldAlert className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+                  <ShieldAlert className="w-5 h-5 text-amber-800 shrink-0 mt-0.5" />
                 )}
                 <div className="text-xs space-y-1">
                   <div className="font-bold text-slate-800 flex items-center gap-2">
@@ -307,7 +307,7 @@ export const SecureApiKeyModal: React.FC<SecureApiKeyModalProps> = ({
                       </span>
                     )}
                   </div>
-                  <p className="text-slate-500">
+                  <p className="text-slate-800">
                     {keyStatus?.isEncryptionAvailable
                       ? '🔒 التشفير العتادي لنظام ويندوز (SafeStorage DPAPI) نشط. لا يُحفظ أي نص صريح على القرص.'
                       : '⚠️ تنبيه: تشفير DPAPI غير متاح في بيئة التشغيل هذه. لن يُحفظ المفتاح كنص صريح حفاظاً على الأمان.'}
@@ -331,18 +331,18 @@ export const SecureApiKeyModal: React.FC<SecureApiKeyModalProps> = ({
                           ? 'أدخل مفتاحاً جديداً للاستبدال...'
                           : 'AIzaSy...'
                       }
-                      className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
+                      className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 bg-[#f4f6fa] text-slate-900 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
                       dir="ltr"
                     />
                     <button
                       type="button"
                       onClick={() => setShowKey(!showKey)}
-                      className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                      className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-800 hover:text-slate-900 cursor-pointer"
                     >
                       {showKey ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
                   </div>
-                  <p className="text-[11px] text-slate-500 mt-1.5">
+                  <p className="text-[11px] text-slate-800 mt-1.5">
                     لا يتم كشف المفتاح للواجهة أو تسجيله في ملفات السجلات، ويُخزن مشفراً عبر واجهات النظام فقط.
                   </p>
                 </div>
@@ -357,9 +357,9 @@ export const SecureApiKeyModal: React.FC<SecureApiKeyModalProps> = ({
                     }`}
                   >
                     {testResult.success ? (
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                      <CheckCircle2 className="w-4 h-4 text-emerald-800 shrink-0" />
                     ) : (
-                      <XCircle className="w-4 h-4 text-rose-600 shrink-0" />
+                      <XCircle className="w-4 h-4 text-rose-800 shrink-0" />
                     )}
                     <span>{testResult.message}</span>
                   </div>
@@ -398,7 +398,7 @@ export const SecureApiKeyModal: React.FC<SecureApiKeyModalProps> = ({
                         className="px-3 py-2 rounded-xl border border-rose-200 hover:bg-rose-50 text-rose-700 text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5"
                         title="حذف المفتاح المشفر"
                       >
-                        <Trash2 className="w-3.5 h-3.5 text-rose-600" />
+                        <Trash2 className="w-3.5 h-3.5 text-rose-800" />
                         <span>حذف</span>
                       </button>
                     )}
@@ -427,7 +427,7 @@ export const SecureApiKeyModal: React.FC<SecureApiKeyModalProps> = ({
                     <button
                       type="button"
                       onClick={onClose}
-                      className="px-3.5 py-2 rounded-xl text-slate-600 hover:bg-slate-100 text-xs font-medium cursor-pointer"
+                      className="px-3.5 py-2 rounded-xl text-slate-900 hover:bg-slate-100 text-xs font-medium cursor-pointer"
                     >
                       إغلاق
                     </button>
@@ -444,11 +444,11 @@ export const SecureApiKeyModal: React.FC<SecureApiKeyModalProps> = ({
               </form>
 
               {/* Helper Links */}
-              <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+              <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-800">
                 <span>احصل على مفتاح مجاني:</span>
                 <button
                   onClick={() => nativeDesktop.openExternalUrl('https://aistudio.google.com/app/apikey')}
-                  className="text-blue-600 hover:underline flex items-center gap-1 cursor-pointer font-bold"
+                  className="text-blue-800 hover:underline flex items-center gap-1 cursor-pointer font-bold"
                 >
                   <span>Google AI Studio API Key</span>
                   <ExternalLink className="w-3 h-3" />
@@ -463,7 +463,7 @@ export const SecureApiKeyModal: React.FC<SecureApiKeyModalProps> = ({
               {/* Model Priority Explanation Banner */}
               <div className="p-3.5 rounded-xl border bg-blue-50/70 border-blue-200 text-xs text-blue-900 space-y-1.5">
                 <div className="font-bold flex items-center gap-1.5">
-                  <Info className="w-4 h-4 text-blue-600 shrink-0" />
+                  <Info className="w-4 h-4 text-blue-800 shrink-0" />
                   <span>تسلسل أولوية اختيار نموذج الذكاء الاصطناعي:</span>
                 </div>
                 <div className="font-mono text-[11px] bg-white/80 p-2 rounded-lg border border-blue-100 space-y-0.5">
@@ -501,10 +501,10 @@ export const SecureApiKeyModal: React.FC<SecureApiKeyModalProps> = ({
                     >
                       <div>
                         <div className="text-xs font-bold font-mono">{item.label}</div>
-                        <div className="text-[11px] text-slate-500">{item.desc}</div>
+                        <div className="text-[11px] text-slate-800">{item.desc}</div>
                       </div>
                       {modelConfig?.currentModel === item.id && (
-                        <Check className="w-4 h-4 text-blue-600 shrink-0" />
+                        <Check className="w-4 h-4 text-blue-800 shrink-0" />
                       )}
                     </button>
                   ))}
@@ -523,7 +523,7 @@ export const SecureApiKeyModal: React.FC<SecureApiKeyModalProps> = ({
                     onChange={(e) => setCustomModelInput(e.target.value)}
                     placeholder="مثال: gemini-flash-latest"
                     dir="ltr"
-                    className="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
+                    className="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-[#f4f6fa] text-slate-900 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
                   />
                   <button
                     type="button"
@@ -569,7 +569,7 @@ export const SecureApiKeyModal: React.FC<SecureApiKeyModalProps> = ({
             <div className="space-y-4">
               <div className="p-4 rounded-xl border bg-amber-50 border-amber-200 text-amber-900 space-y-3">
                 <div className="flex items-center gap-2 font-bold text-sm text-amber-950">
-                  <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0" />
+                  <AlertTriangle className="w-5 h-5 text-amber-800 shrink-0" />
                   <span>تنبيه الخصوصية وحماية بيانات الطلاب</span>
                 </div>
                 <p className="text-xs leading-relaxed text-amber-900">
@@ -582,11 +582,11 @@ export const SecureApiKeyModal: React.FC<SecureApiKeyModalProps> = ({
                 </ul>
               </div>
 
-              <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-600 space-y-1.5">
+              <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-900 space-y-1.5">
                 <div className="font-bold text-slate-800">اختصار فتح الإعدادات السريع:</div>
                 <p>
                   يمكنك فتح هذه النافذة في أي وقت أثناء تصفح التطبيق بالضغط على الاختصار{' '}
-                  <kbd className="px-1.5 py-0.5 bg-white border border-slate-300 rounded font-mono text-[11px] text-slate-800">
+                  <kbd className="px-1.5 py-0.5 bg-[#f4f6fa] border border-slate-300 rounded font-mono text-[11px] text-slate-800">
                     Ctrl+,
                   </kbd>
                 </p>
@@ -601,10 +601,10 @@ export const SecureApiKeyModal: React.FC<SecureApiKeyModalProps> = ({
         </div>
 
         {/* Modal Footer */}
-        <div className="px-6 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+        <div className="px-6 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-xs text-slate-800">
           <div className="flex items-center gap-1.5 font-mono text-[11px]">
             <span>اختصار سريع:</span>
-            <kbd className="px-1.5 py-0.5 bg-white border border-slate-200 rounded text-slate-700 shadow-2xs">
+            <kbd className="px-1.5 py-0.5 bg-[#f4f6fa] border border-slate-200 rounded text-slate-700 shadow-2xs">
               Ctrl+,
             </kbd>
           </div>

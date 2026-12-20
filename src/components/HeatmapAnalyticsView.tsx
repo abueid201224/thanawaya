@@ -67,7 +67,7 @@ export const HeatmapAnalyticsView: React.FC<HeatmapAnalyticsViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+      <div className="rounded-2xl border border-slate-200 bg-[#f4f6fa] p-6 shadow-xs">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
             <div className="text-xs font-bold text-cyan-800 flex items-center gap-2">
@@ -77,17 +77,17 @@ export const HeatmapAnalyticsView: React.FC<HeatmapAnalyticsViewProps> = ({
             <h2 className="text-xl lg:text-2xl font-bold text-slate-900">
               مؤشرات واقعية مبنية على محاولاتك ودفتر الأخطاء فقط
             </h2>
-            <p className="text-sm text-slate-600 leading-relaxed">
+            <p className="text-sm text-slate-900 leading-relaxed">
               تُحسب هذه الإحصاءات مباشرة من المحاولات المسجلة على جهازك دون أي درجات متوقعة أو افتراضية.
             </p>
           </div>
 
           <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 min-w-[260px] space-y-1 text-center tabular-nums">
-            <div className="text-xs text-slate-600 font-semibold">نسبة الدقة في المحاولات المسجلة</div>
+            <div className="text-xs text-slate-900 font-semibold">نسبة الدقة في المحاولات المسجلة</div>
             <div className="text-3xl font-bold text-slate-900 font-mono">
               {overallAccuracy !== null ? `${overallAccuracy}%` : '—'}
             </div>
-            <div className="text-xs text-slate-600">
+            <div className="text-xs text-slate-900">
               {totalAttempts > 0
                 ? `${totalCorrect} إجابة صحيحة من ${totalAttempts} محاولة`
                 : 'لم تبدأ محاولات مسجلة بعد'}
@@ -99,9 +99,9 @@ export const HeatmapAnalyticsView: React.FC<HeatmapAnalyticsViewProps> = ({
       {/* Empty State Notice */}
       {totalAttempts === 0 && mistakes.length === 0 && (
         <div className="rounded-2xl border border-slate-200 bg-slate-50 p-6 text-center space-y-2">
-          <BookOpen className="w-7 h-7 text-slate-500 mx-auto" />
+          <BookOpen className="w-7 h-7 text-slate-800 mx-auto" />
           <h3 className="text-sm font-bold text-slate-900">لم تبدأ محاولات مسجلة بعد</h3>
-          <p className="text-xs text-slate-600 max-w-lg mx-auto">
+          <p className="text-xs text-slate-900 max-w-lg mx-auto">
             ابدأ بحل الأسئلة المراجَعة في حلقة التدريب أو وضع الاختبار ليظهر هنا توزيع محاولاتك وأنواع الأخطاء بدقة.
           </p>
         </div>
@@ -112,13 +112,13 @@ export const HeatmapAnalyticsView: React.FC<HeatmapAnalyticsViewProps> = ({
         {Object.entries(MISTAKE_ERROR_LABELS).map(([key, label]) => (
           <div
             key={key}
-            className="p-4 rounded-xl bg-white border border-slate-200 space-y-1 tabular-nums"
+            className="p-4 rounded-xl bg-[#f4f6fa] border border-slate-200 space-y-1 tabular-nums"
           >
             <div className="text-xs font-bold text-slate-700">{label}</div>
             <div className="text-2xl font-bold text-slate-900 font-mono">
               {errorBreakdown[key] || 0}
             </div>
-            <div className="text-[11px] text-slate-500">أخطاء نشطة في الدفتر</div>
+            <div className="text-[11px] text-slate-800">أخطاء نشطة في الدفتر</div>
           </div>
         ))}
       </div>
@@ -140,7 +140,7 @@ export const HeatmapAnalyticsView: React.FC<HeatmapAnalyticsViewProps> = ({
             className={`min-h-[40px] px-4 py-2 rounded-xl border whitespace-nowrap font-bold cursor-pointer ${
               selectedSubjectFilter === tab.code
                 ? 'bg-blue-600 text-white border-blue-600'
-                : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+                : 'bg-[#f4f6fa] text-slate-700 border-slate-300 hover:bg-slate-50'
             }`}
           >
             {tab.label}
@@ -153,7 +153,7 @@ export const HeatmapAnalyticsView: React.FC<HeatmapAnalyticsViewProps> = ({
         {unitSummaries.map(({ unit, attemptCount, correctCount, unresolvedMistakeCount, accuracyPercent }) => (
           <div
             key={unit.id}
-            className="p-5 rounded-2xl border border-slate-200 bg-white space-y-3 shadow-xs"
+            className="p-5 rounded-2xl border border-slate-200 bg-[#f4f6fa] space-y-3 shadow-xs"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="space-y-1">
@@ -165,7 +165,7 @@ export const HeatmapAnalyticsView: React.FC<HeatmapAnalyticsViewProps> = ({
               </div>
             </div>
 
-            <div className="flex items-center gap-4 text-xs text-slate-600 tabular-nums">
+            <div className="flex items-center gap-4 text-xs text-slate-900 tabular-nums">
               <span className="inline-flex items-center gap-1">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700" />
                 <span>محاولات صحيحة: {correctCount}/{attemptCount}</span>

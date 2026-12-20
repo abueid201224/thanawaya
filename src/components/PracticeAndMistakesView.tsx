@@ -670,16 +670,16 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
   return (
     <div className="space-y-6">
       {/* Header Summary */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
+      <div className="rounded-2xl border border-slate-200 bg-[#f4f6fa] p-6 shadow-xs space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1.5">
             <h2 className="text-xl lg:text-2xl font-bold text-slate-900">
               حلقة التدريب المراجَع ودفتر الأخطاء والمراجعة المتباعدة
             </h2>
-            <p className="text-sm text-slate-600 leading-relaxed">
+            <p className="text-sm text-slate-900 leading-relaxed">
               تظهر هنا الأسئلة المراجَعة تربوياً فقط ({allReviewedQuestions.length} سؤالاً معتمداً).
               {unreviewedHiddenCount > 0 && (
-                <span className="text-slate-500">
+                <span className="text-slate-800">
                   {' '}• تم حجب {unreviewedHiddenCount} سؤالاً قيد المراجعة تلقائياً عن شاشة الطالب.
                 </span>
               )}
@@ -688,21 +688,21 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
 
           <div className="flex items-center gap-4 text-xs text-slate-700 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 tabular-nums">
             <div>
-              <div className="text-slate-500">في دفتر الأخطاء</div>
+              <div className="text-slate-800">في دفتر الأخطاء</div>
               <div className="text-lg font-bold text-slate-900">
                 {mistakes.filter((m) => !m.resolved).length}
               </div>
             </div>
             <div className="h-8 w-px bg-slate-200" />
             <div>
-              <div className="text-slate-500">مستحق للمراجعة اليوم</div>
+              <div className="text-slate-800">مستحق للمراجعة اليوم</div>
               <div className="text-lg font-bold text-blue-700">{dueMistakes.length}</div>
             </div>
           </div>
         </div>
 
-        {/* Navigation Tabs (Single line, >= 40px target) */}
-        <div className="flex items-center gap-2 overflow-x-auto pt-2 border-t border-slate-100">
+        {/* Navigation Tabs (Wrapped cleanly, >= 40px target, zero clipping) */}
+        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200">
           {[
             { id: 'practice' as HubTab, label: 'التدريب الموجّه', icon: BookOpen },
             { id: 'interleaved' as HubTab, label: 'جلسة تداخل معرفي (50/30/20)', icon: Layers },
@@ -751,23 +751,23 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
       {activeTab === 'practice' && (
         <div className="space-y-4">
           {reviewedUnits.length === 0 || !currentQuestion ? (
-            <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center space-y-2">
-              <AlertCircle className="w-8 h-8 text-amber-600 mx-auto" />
+            <div className="rounded-2xl border border-slate-200 bg-[#f4f6fa] p-8 text-center space-y-2">
+              <AlertCircle className="w-8 h-8 text-amber-800 mx-auto" />
               <h3 className="text-base font-bold text-slate-900">
                 لا توجد أسئلة مراجَعة متاحة حالياً
               </h3>
-              <p className="text-sm text-slate-600">
+              <p className="text-sm text-slate-900">
                 يتم عرض الأسئلة التي اجتازت المراجعة الفنية والتحقق فقط.
               </p>
             </div>
           ) : (
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 space-y-5 shadow-xs">
+            <div className="rounded-2xl border border-slate-200 bg-[#f4f6fa] p-6 space-y-5 shadow-xs">
               {/* Unit & Question Selector */}
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-slate-100">
                 <div className="space-y-1">
                   <label
                     htmlFor="practice-unit-select"
-                    className="block text-xs font-bold text-slate-600"
+                    className="block text-xs font-bold text-slate-900"
                   >
                     الوحدة المراجَعة:
                   </label>
@@ -785,7 +785,7 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
                   </select>
                 </div>
 
-                <div className="flex items-center gap-2 text-xs text-slate-600 tabular-nums">
+                <div className="flex items-center gap-2 text-xs text-slate-900 tabular-nums">
                   <span className="font-bold text-slate-800">
                     سؤال {questionIndex + 1} من {unitQuestions.length}
                   </span>
@@ -801,7 +801,7 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
 
               {/* Question Prompt */}
               <div className="p-5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-                <div className="text-xs text-slate-600 font-semibold">
+                <div className="text-xs text-slate-900 font-semibold">
                   ناتج التعلم: {currentQuestion.targetedLearningOutcome}
                   {currentQuestion.examSource ? ` • ${currentQuestion.examSource}` : ''}
                 </div>
@@ -817,7 +817,7 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
                   const isCorrectOpt = opt.key === currentQuestion.correctKey;
 
                   let style =
-                    'bg-white border-slate-300 text-slate-800 hover:border-blue-500';
+                    'bg-[#f4f6fa] border-slate-300 text-slate-800 hover:border-blue-500';
                   if (practiceSubmitted) {
                     if (isCorrectOpt) {
                       style = 'bg-emerald-50 border-emerald-600 text-emerald-950 font-bold';
@@ -904,7 +904,7 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
                       setQuestionIndex((i) => Math.max(0, i - 1));
                       resetPracticeQuestionState();
                     }}
-                    className="min-h-[40px] px-4 py-2 rounded-xl bg-white border border-slate-300 text-slate-700 disabled:opacity-40 text-xs font-bold whitespace-nowrap cursor-pointer"
+                    className="min-h-[40px] px-4 py-2 rounded-xl bg-[#f4f6fa] border border-slate-300 text-slate-700 disabled:opacity-40 text-xs font-bold whitespace-nowrap cursor-pointer"
                   >
                     السابق
                   </button>
@@ -915,7 +915,7 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
                       setQuestionIndex((i) => Math.min(unitQuestions.length - 1, i + 1));
                       resetPracticeQuestionState();
                     }}
-                    className="min-h-[40px] px-4 py-2 rounded-xl bg-slate-900 text-white disabled:opacity-40 text-xs font-bold whitespace-nowrap cursor-pointer"
+                    className="min-h-[40px] px-4 py-2 rounded-xl bg-slate-100 text-slate-950 disabled:opacity-40 text-xs font-bold whitespace-nowrap cursor-pointer"
                   >
                     السؤال التالي
                   </button>
@@ -969,7 +969,7 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
                     </div>
 
                     {saveBadgeState === 'saved' && (
-                      <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-800 bg-white border border-emerald-300 px-3 py-1 rounded-lg">
+                      <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-800 bg-[#f4f6fa] border border-emerald-300 px-3 py-1 rounded-lg">
                         <Check className="w-3.5 h-3.5" />
                         <span>تم الحفظ</span>
                       </span>
@@ -983,7 +983,7 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
 
                   {/* Mistake Capture prompt if wrong */}
                   {selectedOption !== currentQuestion.correctKey && (
-                    <div className="p-3.5 rounded-xl bg-white border border-rose-200 space-y-3 text-xs text-slate-800">
+                    <div className="p-3.5 rounded-xl bg-[#f4f6fa] border border-rose-200 space-y-3 text-xs text-slate-800">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="font-bold text-slate-900">
                           سجّل هذا السؤال في دفتر الأخطاء وحدد سبب الخطأ للمراجعة المتباعدة:
@@ -1025,7 +1025,7 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
                       <button
                         type="button"
                         onClick={handleCapturePracticeMistake}
-                        className="min-h-[40px] px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer"
+                        className="min-h-[40px] px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-300/80 text-slate-950 text-xs font-bold cursor-pointer"
                       >
                         حفظ في دفتر الأخطاء
                       </button>
@@ -1063,13 +1063,13 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
       {/* TAB 1.5: INTERLEAVED PRACTICE (50% / 30% / 20%) */}
       {/* ======================================================== */}
       {activeTab === 'interleaved' && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 space-y-5 shadow-xs">
+        <div className="rounded-2xl border border-slate-200 bg-[#f4f6fa] p-6 space-y-5 shadow-xs">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-slate-100">
             <div className="space-y-1">
               <h3 className="text-base font-bold text-slate-900">
                 جلسة التداخل المعرفي الموزونة (50% حالي • 30% أخطاء مستحقة • 20% تراكمي عالي الوزن)
               </h3>
-              <p className="text-xs text-slate-600">
+              <p className="text-xs text-slate-900">
                 تدمج الجلسة مسائل الوحدة النشطة مع أخطائك المستحقة للمراجعة وأسئلة عالية الوزن من وحدات أخرى لمنع النسيان.
               </p>
             </div>
@@ -1089,7 +1089,7 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
               <button
                 type="button"
                 onClick={() => handleRestartInterleavedSession()}
-                className="min-h-[40px] px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                className="min-h-[40px] px-4 py-2 rounded-xl bg-slate-100 text-slate-950 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
                 <span>تحديث الجلسة</span>
@@ -1098,7 +1098,7 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
           </div>
 
           {interleavedSession.length === 0 || !activeInterleavedItem ? (
-            <div className="py-8 text-center text-sm text-slate-600">
+            <div className="py-8 text-center text-sm text-slate-900">
               لا توجد أسئلة مراجَعة كافية لبناء جلسة التداخل المعرفي حالياً.
             </div>
           ) : (
@@ -1152,7 +1152,7 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
                       {question.options.map((opt) => {
                         const isOptChosen = chosen === opt.key;
                         const isOptCorrect = opt.key === question.correctKey;
-                        let style = 'bg-white border-slate-300 text-slate-800 hover:border-blue-500';
+                        let style = 'bg-[#f4f6fa] border-slate-300 text-slate-800 hover:border-blue-500';
                         if (isSubmitted) {
                           if (isOptCorrect) style = 'bg-emerald-50 border-emerald-600 text-emerald-950 font-bold';
                           else if (isOptChosen && !isOptCorrect) style = 'bg-rose-50 border-rose-600 text-rose-950 font-bold';
@@ -1198,7 +1198,7 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
                             setInterleavedIndex((i) => Math.max(0, i - 1));
                             setInterleavedStatusMsg('');
                           }}
-                          className="min-h-[40px] px-4 py-2 rounded-xl bg-white border border-slate-300 text-slate-700 disabled:opacity-40 text-xs font-bold cursor-pointer"
+                          className="min-h-[40px] px-4 py-2 rounded-xl bg-[#f4f6fa] border border-slate-300 text-slate-700 disabled:opacity-40 text-xs font-bold cursor-pointer"
                         >
                           السابق
                         </button>
@@ -1209,7 +1209,7 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
                             setInterleavedIndex((i) => Math.min(interleavedSession.length - 1, i + 1));
                             setInterleavedStatusMsg('');
                           }}
-                          className="min-h-[40px] px-4 py-2 rounded-xl bg-slate-900 text-white disabled:opacity-40 text-xs font-bold cursor-pointer"
+                          className="min-h-[40px] px-4 py-2 rounded-xl bg-slate-100 text-slate-950 disabled:opacity-40 text-xs font-bold cursor-pointer"
                         >
                           البطاقة التالية
                         </button>
@@ -1217,7 +1217,7 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
                     </div>
 
                     {isSubmitted && (
-                      <div className="p-3.5 rounded-xl bg-white border border-slate-200 text-xs text-slate-800 space-y-1.5">
+                      <div className="p-3.5 rounded-xl bg-[#f4f6fa] border border-slate-200 text-xs text-slate-800 space-y-1.5">
                         {interleavedStatusMsg && (
                           <div className="font-bold text-blue-900">{interleavedStatusMsg}</div>
                         )}
@@ -1243,7 +1243,7 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
       {/* TAB 2: MISTAKE NOTEBOOK (دفتر الأخطاء — التصنيف الرباعي) */}
       {/* ======================================================== */}
       {activeTab === 'mistakes' && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 space-y-6 shadow-xs">
+        <div className="rounded-2xl border border-slate-200 bg-[#f4f6fa] p-6 space-y-6 shadow-xs">
           {/* 4-Category Cognitive Diagnostic Dashboard */}
           <div className="rounded-2xl border border-slate-200 bg-slate-50/90 p-4 sm:p-5 space-y-4">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
@@ -1266,7 +1266,7 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
                     setIsManualFormOpen((v) => !v);
                     setManualErrorMsg('');
                   }}
-                  className="min-h-[40px] px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+                  className="min-h-[40px] px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-300/80 text-slate-950 text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
                   <span>{isManualFormOpen ? 'إغلاق نموذج الإضافة' : 'تسجيل خطأ جديد يدوياً'}</span>
@@ -1295,7 +1295,7 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
                   <button
                     type="button"
                     onClick={onOpenResearchNotebook}
-                    className="min-h-[40px] px-3.5 py-2 rounded-xl bg-white hover:bg-purple-50 border border-purple-300 text-purple-900 text-xs font-bold whitespace-nowrap cursor-pointer"
+                    className="min-h-[40px] px-3.5 py-2 rounded-xl bg-[#f4f6fa] hover:bg-purple-50 border border-purple-300 text-purple-900 text-xs font-bold whitespace-nowrap cursor-pointer"
                   >
                     فتح فلاش كارد Notebook
                   </button>
@@ -1318,8 +1318,8 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
                     }
                     className={`text-right p-3.5 rounded-xl border transition-all space-y-2 cursor-pointer flex flex-col justify-between ${
                       isSelectedFilter
-                        ? 'bg-white border-blue-600 ring-2 ring-blue-600/20 shadow-xs'
-                        : 'bg-white border-slate-200 hover:border-slate-400'
+                        ? 'bg-[#f4f6fa] border-blue-600 ring-2 ring-blue-600/20 shadow-xs'
+                        : 'bg-[#f4f6fa] border-slate-200 hover:border-slate-400'
                     }`}
                   >
                     <div className="space-y-1.5">
@@ -1338,7 +1338,7 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between text-[11px] text-slate-600 pt-1 border-t border-slate-100 tabular-nums">
+                    <div className="flex items-center justify-between text-[11px] text-slate-900 pt-1 border-t border-slate-100 tabular-nums">
                       <span>النسبة من غير المتقن: {item.sharePercent}%</span>
                       <span className="font-bold text-blue-700">
                         {isSelectedFilter ? 'مُصفّى' : 'تصفية'}
@@ -1360,7 +1360,7 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
                 <h3 className="text-sm font-bold text-slate-900">
                   تسجيل خطأ خارجي أو مسألة كتاب المدرسة في دفتر الأخطاء
                 </h3>
-                <span className="text-[11px] font-semibold text-slate-600">
+                <span className="text-[11px] font-semibold text-slate-900">
                   يُربط تلقائياً بأقرب بطاقة قانون في كتيب المفاهيم
                 </span>
               </div>
@@ -1371,7 +1371,7 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
                   <select
                     value={manualSubjectCode}
                     onChange={(e) => setManualSubjectCode(e.target.value)}
-                    className="w-full min-h-[40px] bg-white border border-slate-300 rounded-xl px-3 py-2 text-slate-900 font-semibold"
+                    className="w-full min-h-[40px] bg-[#f4f6fa] border border-slate-300 rounded-xl px-3 py-2 text-slate-900 font-semibold"
                   >
                     {Object.entries(MANUAL_SUBJECT_NAMES).map(([code, name]) => (
                       <option key={code} value={code}>
@@ -1387,7 +1387,7 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
                     value={manualSelectedAnswer}
                     onChange={(e) => setManualSelectedAnswer(e.target.value)}
                     placeholder="مثال: نسيت الضرب في مشتقة الزاوية"
-                    className="w-full min-h-[40px] bg-white border border-slate-300 rounded-xl px-3 py-2 text-slate-900"
+                    className="w-full min-h-[40px] bg-[#f4f6fa] border border-slate-300 rounded-xl px-3 py-2 text-slate-900"
                   />
                 </div>
                 <div>
@@ -1397,7 +1397,7 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
                     value={manualCorrectAnswer}
                     onChange={(e) => setManualCorrectAnswer(e.target.value)}
                     placeholder="مثال: sec^2(2x) * 2"
-                    className="w-full min-h-[40px] bg-white border border-slate-300 rounded-xl px-3 py-2 text-slate-900"
+                    className="w-full min-h-[40px] bg-[#f4f6fa] border border-slate-300 rounded-xl px-3 py-2 text-slate-900"
                   />
                 </div>
               </div>
@@ -1410,7 +1410,7 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
                   value={manualQuestionText}
                   onChange={(e) => setManualQuestionText(e.target.value)}
                   placeholder="اكتب نص السؤال أو القانون (مثلاً: حساب الحجم الدوراني حول محور السينات أو اتزان جسم على مستوى مائل)..."
-                  className="w-full bg-white border border-slate-300 rounded-xl p-3 text-slate-900"
+                  className="w-full bg-[#f4f6fa] border border-slate-300 rounded-xl p-3 text-slate-900"
                 />
               </div>
 
@@ -1426,12 +1426,12 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
                         onClick={() => setManualErrorType(def.id)}
                         className={`p-3 rounded-xl border text-right space-y-1 cursor-pointer transition-colors ${
                           isPicked
-                            ? 'bg-white border-blue-600 ring-2 ring-blue-600/20'
+                            ? 'bg-[#f4f6fa] border-blue-600 ring-2 ring-blue-600/20'
                             : 'bg-white/80 border-slate-200 hover:border-slate-400'
                         }`}
                       >
                         <div className="font-bold text-slate-900">{def.labelAr}</div>
-                        <div className="text-[11px] text-slate-600">{def.diagnosticSummaryAr}</div>
+                        <div className="text-[11px] text-slate-900">{def.diagnosticSummaryAr}</div>
                       </button>
                     );
                   })}
@@ -1445,7 +1445,7 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
                   value={manualNote}
                   onChange={(e) => setManualNote(e.target.value)}
                   placeholder="قاعدة ذهبية تتذكرها عند حل سؤال مشابه..."
-                  className="w-full min-h-[40px] bg-white border border-slate-300 rounded-xl px-3 py-2 text-slate-900"
+                  className="w-full min-h-[40px] bg-[#f4f6fa] border border-slate-300 rounded-xl px-3 py-2 text-slate-900"
                 />
               </div>
 
@@ -1463,7 +1463,7 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
                 <button
                   type="button"
                   onClick={() => setIsManualFormOpen(false)}
-                  className="min-h-[40px] px-4 py-2 rounded-xl bg-white border border-slate-300 text-slate-800 font-bold cursor-pointer"
+                  className="min-h-[40px] px-4 py-2 rounded-xl bg-[#f4f6fa] border border-slate-300 text-slate-800 font-bold cursor-pointer"
                 >
                   إلغاء
                 </button>
@@ -1512,7 +1512,7 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
                 onClick={() => setShowResolvedMistakes((v) => !v)}
                 className={`min-h-[40px] px-3.5 py-2 rounded-xl border text-xs font-bold whitespace-nowrap cursor-pointer ${
                   showResolvedMistakes
-                    ? 'bg-slate-900 text-white border-slate-900'
+                    ? 'bg-slate-100 text-slate-950 border-slate-300'
                     : 'bg-slate-50 text-slate-700 border-slate-300'
                 }`}
               >
@@ -1529,8 +1529,8 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
           </div>
 
           {filteredMistakes.length === 0 ? (
-            <div className="py-10 text-center space-y-2 text-slate-600 text-sm">
-              <BookmarkCheck className="w-8 h-8 text-slate-400 mx-auto" />
+            <div className="py-10 text-center space-y-2 text-slate-900 text-sm">
+              <BookmarkCheck className="w-8 h-8 text-slate-800 mx-auto" />
               <div className="font-bold text-slate-800">لا توجد أخطاء مسجلة في هذا التصنيف</div>
               <p className="text-xs">
                 عند حدوث أي خطأ أثناء التدريب أو وضع الاختبار، يمكنك إضافته هنا لتتبع نوع الخطأ ومراجعته.
@@ -1560,10 +1560,10 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
                           {taxonomyDef.shortLabelAr}
                         </span>
                         <span>{entry.subjectNameAr}</span>
-                        <span aria-hidden="true" className="text-slate-500">·</span>
+                        <span aria-hidden="true" className="text-slate-800">·</span>
                         <span className="text-slate-700 font-semibold">{taxonomyDef.priorityBadgeAr}</span>
-                        <span aria-hidden="true" className="text-slate-500">·</span>
-                        <span className="font-mono text-slate-600">v{entry.questionVersion}</span>
+                        <span aria-hidden="true" className="text-slate-800">·</span>
+                        <span className="font-mono text-slate-900">v{entry.questionVersion}</span>
                       </div>
                       <span className="inline-flex items-center gap-1 text-xs font-bold text-slate-700 tabular-nums">
                         {entry.resolved ? (
@@ -1636,7 +1636,7 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
 
                     {/* Linked Official Concept Booklet Card Preview */}
                     {linkedConcept && !isEditing && (
-                      <div className="rounded-xl border border-emerald-300 bg-white p-3.5 space-y-2.5 text-xs">
+                      <div className="rounded-xl border border-emerald-300 bg-[#f4f6fa] p-3.5 space-y-2.5 text-xs">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="space-y-0.5">
                             <div className="text-[11px] font-bold text-emerald-800">
@@ -1655,11 +1655,11 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
                             </button>
                           )}
                         </div>
-                        <div className="p-2.5 rounded-lg bg-slate-900 text-center overflow-x-auto">
+                        <div className="p-2.5 rounded-lg bg-slate-100 text-center overflow-x-auto">
                           <MathRenderer
                             latex={linkedConcept.latexFormula}
                             block={true}
-                            className="text-sm text-emerald-300 font-bold"
+                            className="text-sm text-emerald-950 font-bold"
                           />
                         </div>
                         <div className="text-[11px] text-slate-700 leading-relaxed">
@@ -1669,14 +1669,14 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
                     )}
 
                     {entry.studentNote && !isEditing && (
-                      <div className="text-xs bg-white border border-slate-200 rounded-lg p-2.5 text-slate-800">
+                      <div className="text-xs bg-[#f4f6fa] border border-slate-200 rounded-lg p-2.5 text-slate-800">
                         <span className="font-semibold">ملاحظتك: </span>
                         <MixedTextRenderer text={entry.studentNote} inline />
                       </div>
                     )}
 
                     {isEditing ? (
-                      <div className="p-3 rounded-xl bg-white border border-slate-300 space-y-2 text-xs">
+                      <div className="p-3 rounded-xl bg-[#f4f6fa] border border-slate-300 space-y-2 text-xs">
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                           <select
                             value={editErrorType}
@@ -1734,7 +1734,7 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
                             setEditNoteText(entry.studentNote || '');
                             setNotebookSaveMessage('');
                           }}
-                          className="min-h-[40px] px-4 py-2 rounded-xl bg-white border border-slate-300 text-slate-800 text-xs font-bold cursor-pointer"
+                          className="min-h-[40px] px-4 py-2 rounded-xl bg-[#f4f6fa] border border-slate-300 text-slate-800 text-xs font-bold cursor-pointer"
                         >
                           تعديل التصنيف والملاحظة
                         </button>
@@ -1762,7 +1762,7 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
       {/* TAB 3: SPACED REPETITION (1/3/7/14) */}
       {/* ======================================================== */}
       {activeTab === 'spaced' && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 space-y-5 shadow-xs">
+        <div className="rounded-2xl border border-slate-200 bg-[#f4f6fa] p-6 space-y-5 shadow-xs">
           {/* Configurable Intervals */}
           <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col md:flex-row md:items-end justify-between gap-4 text-xs">
             <div className="space-y-1.5 flex-1">
@@ -1775,14 +1775,14 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
                 value={intervalDraftText}
                 onChange={(e) => setIntervalDraftText(e.target.value)}
                 dir="ltr"
-                className="w-full md:w-64 min-h-[40px] bg-white border border-slate-300 rounded-xl px-3 py-2 font-mono text-left"
+                className="w-full md:w-64 min-h-[40px] bg-[#f4f6fa] border border-slate-300 rounded-xl px-3 py-2 font-mono text-left"
               />
             </div>
             <div className="flex items-center gap-3">
               <button
                 type="button"
                 onClick={handleSaveIntervals}
-                className="min-h-[40px] px-4 py-2 rounded-xl bg-slate-900 text-white font-bold cursor-pointer whitespace-nowrap"
+                className="min-h-[40px] px-4 py-2 rounded-xl bg-slate-100 text-slate-950 font-bold cursor-pointer whitespace-nowrap"
               >
                 حفظ الفترات
               </button>
@@ -1805,7 +1805,7 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
               البطاقات المستحقة للمراجعة الآن ({dueMistakes.length})
             </h3>
             {dueMistakes.length === 0 ? (
-              <div className="p-5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600">
+              <div className="p-5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900">
                 لا توجد بطاقات متأخرة الآن. يمكنك المراجعة المبكرة للبطاقات المجدولة أدناه عند رغبتك.
               </div>
             ) : (
@@ -1822,7 +1822,7 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-700">
                       <div className="flex items-center gap-2">
                         <span className="font-bold">{card.subjectNameAr}</span>
-                        <span className="px-2 py-0.5 rounded bg-white border border-slate-200 font-semibold text-slate-700">
+                        <span className="px-2 py-0.5 rounded bg-[#f4f6fa] border border-slate-200 font-semibold text-slate-700">
                           {MISTAKE_ERROR_LABELS[card.errorType]}
                         </span>
                       </div>
@@ -1851,7 +1851,7 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
                             className={`min-h-[40px] p-2.5 rounded-lg border text-right flex items-center gap-2 cursor-pointer ${
                               spacedAnswerMap[card.id] === opt.key
                                 ? 'bg-blue-600 text-white border-blue-600 font-bold'
-                                : 'bg-white text-slate-800 border-slate-300'
+                                : 'bg-[#f4f6fa] text-slate-800 border-slate-300'
                             }`}
                           >
                             <span className="font-mono font-bold">({opt.key})</span>
@@ -1890,7 +1890,7 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
                       <div className="font-bold text-slate-800 truncate">
                         <MixedTextRenderer text={card.questionText} className="inline" />
                       </div>
-                      <div className="text-slate-600 tabular-nums">
+                      <div className="text-slate-900 tabular-nums">
                         {card.subjectNameAr} • الفاصل الحالي: {card.reviewIntervalDays} يوم • موعد المراجعة:{' '}
                         {new Date(card.nextReviewAt).toLocaleDateString('ar-EG')}
                       </div>
@@ -1898,7 +1898,7 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
                     <button
                       type="button"
                       onClick={() => handleJumpToQuestion(card.unitId, card.questionId)}
-                      className="min-h-[40px] px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-800 font-bold whitespace-nowrap cursor-pointer"
+                      className="min-h-[40px] px-3 py-1.5 rounded-lg bg-[#f4f6fa] border border-slate-300 text-slate-800 font-bold whitespace-nowrap cursor-pointer"
                     >
                       مراجعة مبكرة
                     </button>
@@ -1914,13 +1914,13 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
       {/* TAB 4: TEST MODE (NO FEEDBACK UNTIL SUBMISSION) */}
       {/* ======================================================== */}
       {activeTab === 'test' && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 space-y-5 shadow-xs">
+        <div className="rounded-2xl border border-slate-200 bg-[#f4f6fa] p-6 space-y-5 shadow-xs">
           {!testStarted ? (
             <div className="space-y-4">
               <h3 className="text-lg font-bold text-slate-900">
                 وضع الاختبار التقييمي المحاكي للامتحان
               </h3>
-              <p className="text-sm text-slate-600 leading-relaxed">
+              <p className="text-sm text-slate-900 leading-relaxed">
                 يتضمن هذا الوضع {allReviewedQuestions.length} أسئلة مراجَعة بدون تلميحات أو تصحيح فوري أثناء الحل؛
                 يظهر التقييم والحلول التفصيلية فقط بعد الضغط على تسليم الاختبار.
               </p>
@@ -1959,7 +1959,7 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
                       key={question.id}
                       className="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-3"
                     >
-                      <div className="flex items-center justify-between text-xs text-slate-600">
+                      <div className="flex items-center justify-between text-xs text-slate-900">
                         <span className="font-bold text-slate-800">
                           سؤال {idx + 1} • {unit.subjectNameAr}
                         </span>
@@ -1975,7 +1975,7 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
                           const isOptChosen = chosen === opt.key;
                           const isOptCorrect = opt.key === question.correctKey;
 
-                          let btnClass = 'bg-white border-slate-300 text-slate-800';
+                          let btnClass = 'bg-[#f4f6fa] border-slate-300 text-slate-800';
                           if (testSubmitted) {
                             if (isOptCorrect) {
                               btnClass = 'bg-emerald-50 border-emerald-600 text-emerald-950 font-bold';
@@ -2015,7 +2015,7 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
                       </div>
 
                       {testSubmitted && (
-                        <div className="p-3 rounded-xl bg-white border border-slate-200 text-xs text-slate-800 space-y-1">
+                        <div className="p-3 rounded-xl bg-[#f4f6fa] border border-slate-200 text-xs text-slate-800 space-y-1">
                           <div className="font-bold flex items-center gap-1.5">
                             {isCorrect ? (
                               <>
@@ -2075,7 +2075,7 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
                         <button
                           type="button"
                           onClick={() => setConfirmSubmitOpen(false)}
-                          className="min-h-[40px] px-4 py-2 rounded-xl bg-white border border-slate-300 text-slate-800 font-bold cursor-pointer"
+                          className="min-h-[40px] px-4 py-2 rounded-xl bg-[#f4f6fa] border border-slate-300 text-slate-800 font-bold cursor-pointer"
                         >
                           العودة لإكمال الإجابات
                         </button>
@@ -2090,7 +2090,7 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
                       <button
                         type="button"
                         onClick={handleAddWrongTestQuestionsToNotebook}
-                        className="min-h-[40px] px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold cursor-pointer"
+                        className="min-h-[40px] px-4 py-2 rounded-xl bg-slate-100 text-slate-950 text-xs font-bold cursor-pointer"
                       >
                         حفظ الأسئلة غير الصحيحة في دفتر الأخطاء
                       </button>
@@ -2098,7 +2098,7 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
                     <button
                       type="button"
                       onClick={startTestMode}
-                      className="min-h-[40px] px-4 py-2 rounded-xl bg-white border border-slate-300 text-slate-800 text-xs font-bold cursor-pointer"
+                      className="min-h-[40px] px-4 py-2 rounded-xl bg-[#f4f6fa] border border-slate-300 text-slate-800 text-xs font-bold cursor-pointer"
                     >
                       إعادة الاختبار
                     </button>

@@ -148,7 +148,7 @@ export const ConceptBookletPdfViewer: React.FC<ConceptBookletPdfViewerProps> = (
     emerald: {
       bg: 'bg-emerald-400/35',
       border: 'border-emerald-400/80',
-      text: 'text-emerald-300',
+      text: 'text-emerald-950',
       label: 'أخضر زمردي',
       dot: 'bg-emerald-400',
       glow: 'rgba(16, 185, 129, 0.4)'
@@ -156,7 +156,7 @@ export const ConceptBookletPdfViewer: React.FC<ConceptBookletPdfViewerProps> = (
     cyan: {
       bg: 'bg-sky-400/35',
       border: 'border-sky-400/80',
-      text: 'text-sky-300',
+      text: 'text-sky-900',
       label: 'أزرق سماوي',
       dot: 'bg-sky-400',
       glow: 'rgba(14, 165, 233, 0.4)'
@@ -172,7 +172,7 @@ export const ConceptBookletPdfViewer: React.FC<ConceptBookletPdfViewerProps> = (
     amber: {
       bg: 'bg-amber-400/35',
       border: 'border-amber-400/80',
-      text: 'text-amber-300',
+      text: 'text-amber-950',
       label: 'برتقالي تحذيري',
       dot: 'bg-amber-400',
       glow: 'rgba(249, 115, 22, 0.4)'
@@ -197,17 +197,17 @@ export const ConceptBookletPdfViewer: React.FC<ConceptBookletPdfViewerProps> = (
       pinBg: 'bg-yellow-500'
     },
     emerald: {
-      cardBg: 'bg-emerald-950/90',
-      headerBg: 'bg-emerald-500/20',
+      cardBg: 'bg-emerald-100',
+      headerBg: 'bg-emerald-100',
       border: 'border-emerald-500/60',
-      text: 'text-emerald-200',
+      text: 'text-emerald-950',
       pinBg: 'bg-emerald-500'
     },
     cyan: {
-      cardBg: 'bg-sky-950/90',
-      headerBg: 'bg-sky-500/20',
+      cardBg: 'bg-sky-100',
+      headerBg: 'bg-sky-100',
       border: 'border-sky-500/60',
-      text: 'text-sky-200',
+      text: 'text-sky-900',
       pinBg: 'bg-sky-500'
     },
     pink: {
@@ -218,17 +218,17 @@ export const ConceptBookletPdfViewer: React.FC<ConceptBookletPdfViewerProps> = (
       pinBg: 'bg-pink-500'
     },
     purple: {
-      cardBg: 'bg-purple-950/90',
-      headerBg: 'bg-purple-500/20',
+      cardBg: 'bg-purple-100',
+      headerBg: 'bg-purple-100',
       border: 'border-purple-500/60',
-      text: 'text-purple-200',
+      text: 'text-purple-950',
       pinBg: 'bg-purple-500'
     },
     amber: {
-      cardBg: 'bg-amber-950/90',
-      headerBg: 'bg-amber-500/20',
+      cardBg: 'bg-amber-100',
+      headerBg: 'bg-amber-100',
       border: 'border-amber-500/60',
-      text: 'text-amber-200',
+      text: 'text-amber-950',
       pinBg: 'bg-amber-500'
     }
   };
@@ -501,18 +501,18 @@ export const ConceptBookletPdfViewer: React.FC<ConceptBookletPdfViewerProps> = (
       onMouseUp={handleOverlayMouseUp}
     >
       {/* 1. TOP TOOLBAR & CONTROLS */}
-      <div className="bg-slate-900/95 backdrop-blur border border-slate-800 rounded-2xl p-3 shadow-xl sticky top-2 z-30 space-y-3">
+      <div className="bg-slate-100 backdrop-blur border border-slate-300 rounded-2xl p-3 shadow-xl sticky top-2 z-30 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           {/* Main Action Tool Selector */}
-          <div className="flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
+          <div className="flex items-center gap-1 bg-slate-200 p-1 rounded-xl border border-slate-300">
             {/* Tool: Pointer */}
             <button
               onClick={() => setActiveTool('select')}
               title="مؤشر التحديد والتنقل (Select & Move)"
               className={`p-2 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer ${
                 activeTool === 'select'
-                  ? 'bg-emerald-600 text-white shadow-sm shadow-emerald-600/30'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-emerald-700 text-white shadow-sm shadow-emerald-600/30'
+                  : 'text-slate-800 hover:text-slate-950'
               }`}
             >
               <MousePointer className="w-4 h-4" />
@@ -525,8 +525,8 @@ export const ConceptBookletPdfViewer: React.FC<ConceptBookletPdfViewerProps> = (
               title="قلم التظليل الفسفوري (Highlighter)"
               className={`p-2 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer ${
                 activeTool === 'highlighter'
-                  ? 'bg-amber-600 text-white shadow-sm shadow-amber-600/30'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-amber-700 text-white shadow-sm shadow-amber-600/30'
+                  : 'text-slate-800 hover:text-slate-950'
               }`}
             >
               <Highlighter className="w-4 h-4" />
@@ -540,7 +540,7 @@ export const ConceptBookletPdfViewer: React.FC<ConceptBookletPdfViewerProps> = (
               className={`p-2 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer ${
                 activeTool === 'sticky_note'
                   ? 'bg-blue-600 text-white shadow-sm shadow-blue-600/30'
-                  : 'text-slate-400 hover:text-white'
+                  : 'text-slate-800 hover:text-slate-950'
               }`}
             >
               <StickyNote className="w-4 h-4" />
@@ -554,7 +554,7 @@ export const ConceptBookletPdfViewer: React.FC<ConceptBookletPdfViewerProps> = (
               className={`p-2 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer ${
                 activeTool === 'eraser'
                   ? 'bg-rose-600 text-white shadow-sm shadow-rose-600/30'
-                  : 'text-slate-400 hover:text-white'
+                  : 'text-slate-800 hover:text-slate-950'
               }`}
             >
               <Trash2 className="w-4 h-4" />
@@ -563,8 +563,8 @@ export const ConceptBookletPdfViewer: React.FC<ConceptBookletPdfViewerProps> = (
           </div>
 
           {/* Color Palette Picker */}
-          <div className="flex items-center gap-1.5 bg-slate-950 px-2.5 py-1.5 rounded-xl border border-slate-800">
-            <span className="text-[11px] text-slate-400 font-medium ml-1 hidden md:inline">اللون:</span>
+          <div className="flex items-center gap-1.5 bg-slate-200 px-2.5 py-1.5 rounded-xl border border-slate-300">
+            <span className="text-[11px] text-slate-800 font-medium ml-1 hidden md:inline">اللون:</span>
             {(['yellow', 'emerald', 'cyan', 'pink', 'amber'] as HighlightColor[]).map((c) => (
               <button
                 key={c}
@@ -590,26 +590,26 @@ export const ConceptBookletPdfViewer: React.FC<ConceptBookletPdfViewerProps> = (
 
           {/* Page Navigation & Branch Selector */}
           <div className="flex items-center gap-2">
-            <div className="flex items-center gap-1 bg-slate-950 border border-slate-800 rounded-xl p-1">
+            <div className="flex items-center gap-1 bg-slate-200 border border-slate-300 rounded-xl p-1">
               <button
                 disabled={currentPage <= 1}
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed transition-all cursor-pointer"
+                className="p-1.5 rounded-lg text-slate-800 hover:text-slate-950 hover:bg-slate-300/80 disabled:opacity-30 disabled:cursor-not-allowed transition-all cursor-pointer"
                 title="الصفحة السابقة"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
 
               <div className="px-2 py-0.5 text-center min-w-[70px]">
-                <span className="text-xs font-bold text-white font-mono">{currentPage}</span>
-                <span className="text-[10px] text-slate-500 mx-1">/</span>
-                <span className="text-xs text-slate-400 font-mono">{OFFICIAL_BOOKLET_PAGES.length}</span>
+                <span className="text-xs font-bold text-slate-950 font-mono">{currentPage}</span>
+                <span className="text-[10px] text-slate-800 mx-1">/</span>
+                <span className="text-xs text-slate-800 font-mono">{OFFICIAL_BOOKLET_PAGES.length}</span>
               </div>
 
               <button
                 disabled={currentPage >= OFFICIAL_BOOKLET_PAGES.length}
                 onClick={() => setCurrentPage((p) => Math.min(OFFICIAL_BOOKLET_PAGES.length, p + 1))}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed transition-all cursor-pointer"
+                className="p-1.5 rounded-lg text-slate-800 hover:text-slate-950 hover:bg-slate-300/80 disabled:opacity-30 disabled:cursor-not-allowed transition-all cursor-pointer"
                 title="الصفحة التالية"
               >
                 <ChevronLeft className="w-4 h-4" />
@@ -620,7 +620,7 @@ export const ConceptBookletPdfViewer: React.FC<ConceptBookletPdfViewerProps> = (
             <select
               value={currentPage}
               onChange={(e) => setCurrentPage(Number(e.target.value))}
-              className="bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500 cursor-pointer hidden lg:block"
+              className="bg-slate-200 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs text-slate-950 focus:outline-none focus:border-emerald-500 cursor-pointer hidden lg:block"
             >
               {OFFICIAL_BOOKLET_PAGES.map((p) => (
                 <option key={p.pageNumber} value={p.pageNumber}>
@@ -632,18 +632,18 @@ export const ConceptBookletPdfViewer: React.FC<ConceptBookletPdfViewerProps> = (
 
           {/* Zoom & Extras */}
           <div className="flex items-center gap-2">
-            <div className="flex items-center gap-1 bg-slate-950 border border-slate-800 rounded-xl p-1">
+            <div className="flex items-center gap-1 bg-slate-200 border border-slate-300 rounded-xl p-1">
               <button
                 onClick={() => setZoomLevel((z) => Math.max(80, z - 10))}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-all cursor-pointer"
+                className="p-1.5 rounded-lg text-slate-800 hover:text-slate-950 hover:bg-slate-300/80 transition-all cursor-pointer"
                 title="تصغير"
               >
                 <ZoomOut className="w-3.5 h-3.5" />
               </button>
-              <span className="text-[11px] font-mono text-slate-300 px-1">{zoomLevel}%</span>
+              <span className="text-[11px] font-mono text-slate-900 px-1">{zoomLevel}%</span>
               <button
                 onClick={() => setZoomLevel((z) => Math.min(130, z + 10))}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-all cursor-pointer"
+                className="p-1.5 rounded-lg text-slate-800 hover:text-slate-950 hover:bg-slate-300/80 transition-all cursor-pointer"
                 title="تكبير"
               >
                 <ZoomIn className="w-3.5 h-3.5" />
@@ -655,13 +655,13 @@ export const ConceptBookletPdfViewer: React.FC<ConceptBookletPdfViewerProps> = (
               onClick={() => setShowAnnotationsDrawer(!showAnnotationsDrawer)}
               className={`px-3 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer ${
                 showAnnotationsDrawer
-                  ? 'bg-emerald-600 text-white border-emerald-500'
-                  : 'bg-slate-950 text-slate-300 border-slate-800 hover:border-slate-700'
+                  ? 'bg-emerald-700 text-white border-emerald-500'
+                  : 'bg-slate-200 text-slate-900 border-slate-300 hover:border-slate-300'
               }`}
             >
-              <ListFilter className="w-4 h-4 text-emerald-400" />
+              <ListFilter className="w-4 h-4 text-emerald-950" />
               <span>فهرس الملاحظات</span>
-              <span className="px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-mono text-[10px]">
+              <span className="px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-950 font-mono text-[10px]">
                 {highlights.length + stickyNotes.length}
               </span>
             </button>
@@ -670,18 +670,18 @@ export const ConceptBookletPdfViewer: React.FC<ConceptBookletPdfViewerProps> = (
             <button
               onClick={() => (onOpenPrintModal ? onOpenPrintModal(currentPage) : window.print())}
               title="تصدير الصفحة أو الكتيب إلى PDF ثم إتاحة الطباعة المعيارية A4"
-              className="p-2 rounded-xl bg-slate-950 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-800 transition-all cursor-pointer flex items-center gap-1.5"
+              className="p-2 rounded-xl bg-slate-200 hover:bg-slate-300/80 text-slate-900 hover:text-slate-950 border border-slate-300 transition-all cursor-pointer flex items-center gap-1.5"
             >
-              <Download className="w-4 h-4 text-emerald-400" />
+              <Download className="w-4 h-4 text-emerald-950" />
               <span className="text-[11px] font-bold hidden sm:inline">تصدير PDF / طباعة</span>
             </button>
           </div>
         </div>
 
         {/* Informational Guidance bar */}
-        <div className="flex items-center justify-between text-[11px] text-slate-400 border-t border-slate-800/80 pt-2 px-1">
+        <div className="flex items-center justify-between text-[11px] text-slate-800 border-t border-slate-300 pt-2 px-1">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="font-semibold text-emerald-400">💡 كيفية الاستخدام:</span>
+            <span className="font-semibold text-emerald-950">💡 كيفية الاستخدام:</span>
             {activeTool === 'select' && (
               <span>حدد أي نص بالماوس لإظهار قائمة التظليل وإضافة الملاحظات اللاصقة فوراً.</span>
             )}
@@ -689,12 +689,12 @@ export const ConceptBookletPdfViewer: React.FC<ConceptBookletPdfViewerProps> = (
               <span>وضع التظليل مفعل: حدد النص أو المعادلات لتظليلها باللون المختار تلقائياً.</span>
             )}
             {activeTool === 'sticky_note' && (
-              <span className="text-blue-300">
+              <span className="text-blue-900">
                 انقر في أي مكان داخل صفحة الكتيب لإسقاط ملاحظة لاصقة (Sticky Note) في ذلك الموضع بدقة.
               </span>
             )}
             {activeTool === 'eraser' && (
-              <span className="text-rose-300">
+              <span className="text-rose-900">
                 وضع الممحاة: انقر فوق أي تظليل أو ملاحظة لحذفها، أو استخدم زر مسح الصفحة.
               </span>
             )}
@@ -704,7 +704,7 @@ export const ConceptBookletPdfViewer: React.FC<ConceptBookletPdfViewerProps> = (
             {(currentPageHighlights.length > 0 || currentPageStickyNotes.length > 0) && (
               <button
                 onClick={handleClearCurrentPage}
-                className="text-rose-400 hover:text-rose-300 hover:underline flex items-center gap-1 cursor-pointer"
+                className="text-rose-900 hover:text-rose-900 hover:underline flex items-center gap-1 cursor-pointer"
               >
                 <Trash2 className="w-3 h-3" />
                 <span>مسح تعليقات هذه الصفحة ({currentPageHighlights.length + currentPageStickyNotes.length})</span>
@@ -712,7 +712,7 @@ export const ConceptBookletPdfViewer: React.FC<ConceptBookletPdfViewerProps> = (
             )}
             <button
               onClick={handleResetAnnotations}
-              className="text-slate-400 hover:text-slate-200 flex items-center gap-1 cursor-pointer mr-3"
+              className="text-slate-800 hover:text-slate-950 flex items-center gap-1 cursor-pointer mr-3"
             >
               <RotateCcw className="w-3 h-3" />
               <span>استعادة التظليلات الافتراضية</span>
@@ -721,7 +721,7 @@ export const ConceptBookletPdfViewer: React.FC<ConceptBookletPdfViewerProps> = (
         </div>
 
         {pendingConfirmAction && (
-          <div className="flex flex-wrap items-center justify-between gap-2 bg-rose-950/60 border border-rose-700/50 rounded-xl px-3 py-2 text-xs text-rose-100">
+          <div className="flex flex-wrap items-center justify-between gap-2 bg-rose-100 border border-rose-300 rounded-xl px-3 py-2 text-xs text-rose-900">
             <span>
               {pendingConfirmAction === 'reset_all'
                 ? 'هل تريد إعادة تعيين التظليلات والملاحظات للنسخة الافتراضية؟'
@@ -731,14 +731,14 @@ export const ConceptBookletPdfViewer: React.FC<ConceptBookletPdfViewerProps> = (
               <button
                 type="button"
                 onClick={handleConfirmPendingAction}
-                className="px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-bold cursor-pointer"
+                className="px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold cursor-pointer"
               >
                 تأكيد
               </button>
               <button
                 type="button"
                 onClick={() => setPendingConfirmAction(null)}
-                className="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium cursor-pointer"
+                className="px-3 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-950 font-medium cursor-pointer"
               >
                 إلغاء
               </button>
@@ -751,7 +751,7 @@ export const ConceptBookletPdfViewer: React.FC<ConceptBookletPdfViewerProps> = (
       <div className="flex gap-4 items-start justify-center">
         {/* Document Canvas Container */}
         <div
-          className="relative transition-all duration-200 shadow-2xl rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 max-w-4xl w-full"
+          className="relative transition-all duration-200 shadow-2xl rounded-2xl overflow-hidden bg-slate-200 border border-slate-300 max-w-4xl w-full"
           style={{ transform: `scale(${zoomLevel / 100})`, transformOrigin: 'top center' }}
         >
           {/* THE AUTHENTIC MINISTRY BOOKLET PAGE (A4 Look) */}
@@ -759,7 +759,7 @@ export const ConceptBookletPdfViewer: React.FC<ConceptBookletPdfViewerProps> = (
             ref={pageContainerRef}
             onClick={handlePageClick}
             onMouseUp={handleMouseUp}
-            className="relative bg-white text-slate-900 p-8 sm:p-12 min-h-[1050px] select-text shadow-inner overflow-hidden font-sans border-t-8 border-t-emerald-700"
+            className="relative bg-[#f4f6fa] text-slate-900 p-8 sm:p-12 min-h-[1050px] select-text shadow-inner overflow-hidden font-sans border-t-8 border-t-emerald-300"
           >
             {/* Ministry Watermark */}
             <div className="absolute inset-0 pointer-events-none flex items-center justify-center opacity-[0.035] select-none rotate-[-30deg]">
@@ -771,12 +771,12 @@ export const ConceptBookletPdfViewer: React.FC<ConceptBookletPdfViewerProps> = (
             </div>
 
             {/* Official Header */}
-            <div className="border-b-2 border-emerald-900 pb-4 mb-6 flex items-start justify-between gap-4">
+            <div className="border-b-2 border-emerald-300 pb-4 mb-6 flex items-start justify-between gap-4">
               <div className="space-y-1">
                 <div className="text-[11px] font-bold text-emerald-900 tracking-wider">
                   جمهورية مصر العربية • وزارة التربية والتعليم والتعليم الفني
                 </div>
-                <div className="text-xs text-slate-600 font-semibold">
+                <div className="text-xs text-slate-900 font-semibold">
                   مجلد مفاهيم شهادة إتمام الدراسة الثانوية العامة (الصف الثالث الثانوي - شعبة الرياضيات)
                 </div>
                 <h2 className="text-xl sm:text-2xl font-black text-slate-950 mt-1">
@@ -788,11 +788,11 @@ export const ConceptBookletPdfViewer: React.FC<ConceptBookletPdfViewerProps> = (
               </div>
 
               <div className="text-left shrink-0">
-                <div className="inline-block border-2 border-slate-900 px-3 py-1 text-center rounded bg-slate-50">
-                  <div className="text-[10px] font-bold text-slate-600">الصفحة</div>
+                <div className="inline-block border-2 border-slate-300 px-3 py-1 text-center rounded bg-slate-50">
+                  <div className="text-[10px] font-bold text-slate-900">الصفحة</div>
                   <div className="text-xl font-black font-mono text-slate-950">{pageData.pageNumber}</div>
                 </div>
-                <div className="text-[10px] text-slate-600 font-mono mt-1 text-center">
+                <div className="text-[10px] text-slate-900 font-mono mt-1 text-center">
                   {pageData.subjectCode}
                 </div>
               </div>
@@ -805,19 +805,20 @@ export const ConceptBookletPdfViewer: React.FC<ConceptBookletPdfViewerProps> = (
                   key={sec.id}
                   className="space-y-3 p-4 rounded-xl bg-slate-50/70 border border-slate-200 hover:border-emerald-300 transition-colors"
                 >
-                  <div className="flex items-center gap-2 border-r-4 border-r-emerald-700 pr-2">
+                  <div className="flex items-center gap-2 border-r-4 border-r-emerald-300 pr-2">
                     <h3 className="font-bold text-base text-slate-950">{sec.title}</h3>
                   </div>
 
                   {/* Latex formula box if present */}
                   {sec.latex && (
-                    <div className="p-4 my-2 rounded-lg bg-emerald-50/60 border border-emerald-200 text-center text-emerald-950 font-bold overflow-x-auto">
-                      <MathRenderer latex={sec.latex} block={true} className="text-base sm:text-lg text-emerald-950" />
+                    <div className="p-4 sm:p-5 my-2.5 rounded-xl bg-emerald-50/70 border border-emerald-300 text-center text-slate-950 overflow-x-auto">
+                      <MathRenderer latex={sec.latex} block={true} className="text-base sm:text-lg text-slate-950" />
                       {onFormulaSelect && (
-                        <div className="mt-2 flex justify-center">
+                        <div className="mt-2.5 flex justify-center">
                           <button
+                            type="button"
                             onClick={() => onFormulaSelect(sec.latex!)}
-                            className="text-[11px] text-emerald-700 hover:text-emerald-900 bg-white px-2 py-0.5 rounded border border-emerald-300 shadow-xs cursor-pointer font-medium"
+                            className="text-xs text-emerald-900 hover:bg-emerald-100 bg-[#f4f6fa] px-3 py-1 rounded-lg border border-emerald-400 cursor-pointer font-semibold transition-colors"
                           >
                             استخدام الصيغة في المساعد الذكي
                           </button>
@@ -827,13 +828,15 @@ export const ConceptBookletPdfViewer: React.FC<ConceptBookletPdfViewerProps> = (
                   )}
 
                   {/* Description */}
-                  <p className="text-xs sm:text-sm text-slate-700">{sec.description}</p>
+                  <div className="text-sm text-slate-800 leading-relaxed">
+                    <MixedTextRenderer text={sec.description} inline />
+                  </div>
 
                   {/* Bullet points */}
                   {sec.bulletPoints && sec.bulletPoints.length > 0 && (
-                    <ul className="space-y-1.5 list-disc list-inside text-xs sm:text-sm text-slate-800 pr-2">
+                    <ul className="space-y-2 list-disc list-inside text-sm text-slate-900 pr-2">
                       {sec.bulletPoints.map((bp, idx) => (
-                        <li key={idx} className="leading-normal">
+                        <li key={idx} className="leading-relaxed">
                           <MixedTextRenderer text={bp} className="inline" />
                         </li>
                       ))}
@@ -842,17 +845,17 @@ export const ConceptBookletPdfViewer: React.FC<ConceptBookletPdfViewerProps> = (
 
                   {/* Rule Box */}
                   {sec.ruleBox && (
-                    <div className="p-3.5 my-2 rounded-lg bg-amber-50/60 border border-amber-300 space-y-1.5">
-                      <div className="text-xs font-bold text-amber-900 flex items-center gap-1.5">
-                        <Sparkles className="w-3.5 h-3.5 text-amber-700" />
+                    <div className="p-4 my-2.5 rounded-xl bg-amber-50/80 border border-amber-300 space-y-2">
+                      <div className="text-xs font-bold text-amber-950 flex items-center gap-1.5">
+                        <Sparkles className="w-4 h-4 text-amber-700" />
                         <span>{sec.ruleBox.title}</span>
                       </div>
-                      <div className="text-center py-1">
-                        <MathRenderer latex={sec.ruleBox.formula} block={true} className="text-amber-950 font-bold text-sm sm:text-base" />
+                      <div className="text-center py-1.5 overflow-x-auto">
+                        <MathRenderer latex={sec.ruleBox.formula} block={true} className="text-slate-950 text-base sm:text-lg" />
                       </div>
                       {sec.ruleBox.notes && (
-                        <div className="text-[11px] text-amber-800 font-medium">
-                          {sec.ruleBox.notes}
+                        <div className="text-xs text-amber-950 leading-relaxed font-medium">
+                          <MixedTextRenderer text={sec.ruleBox.notes} inline />
                         </div>
                       )}
                     </div>
@@ -860,9 +863,9 @@ export const ConceptBookletPdfViewer: React.FC<ConceptBookletPdfViewerProps> = (
 
                   {/* Exam alert */}
                   {sec.examAlert && (
-                    <div className="flex items-start gap-2 p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-900 text-xs font-medium">
-                      <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
-                      <span>{sec.examAlert}</span>
+                    <div className="flex items-start gap-2 p-3 rounded-xl bg-rose-50 border border-rose-300 text-rose-950 text-xs leading-relaxed font-medium">
+                      <AlertCircle className="w-4 h-4 text-rose-700 shrink-0 mt-0.5" />
+                      <MixedTextRenderer text={sec.examAlert} inline />
                     </div>
                   )}
                 </div>
@@ -870,9 +873,9 @@ export const ConceptBookletPdfViewer: React.FC<ConceptBookletPdfViewerProps> = (
             </div>
 
             {/* Official Footer */}
-            <div className="mt-12 pt-4 border-t border-slate-300 flex items-center justify-between text-[11px] text-slate-500 font-medium">
+            <div className="mt-12 pt-4 border-t border-slate-300 flex items-center justify-between text-xs text-slate-700 font-medium">
               <span>{pageData.footerNote}</span>
-              <span className="font-mono">صفحة {pageData.pageNumber} من 10</span>
+              <span className="font-mono tabular-nums">صفحة {pageData.pageNumber} من 10</span>
             </div>
 
             {/* 3. INTERACTIVE OVERLAY LAYER (Absolute on top of PDF sheet) */}
@@ -912,7 +915,7 @@ export const ConceptBookletPdfViewer: React.FC<ConceptBookletPdfViewerProps> = (
                         {/* Hover delete button when activeTool is eraser or hover */}
                         <button
                           onClick={(e) => handleDeleteHighlight(hl.id, e)}
-                          className="absolute -top-3 -right-3 p-1 rounded-full bg-slate-900 text-white opacity-0 group-hover:opacity-100 hover:bg-rose-600 transition-all shadow-md z-20"
+                          className="absolute -top-3 -right-3 p-1 rounded-full bg-slate-100 text-slate-950 opacity-0 group-hover:opacity-100 hover:bg-rose-600 transition-all shadow-md z-20"
                           title="حذف هذا التظليل"
                         >
                           <X className="w-2.5 h-2.5" />
@@ -952,7 +955,7 @@ export const ConceptBookletPdfViewer: React.FC<ConceptBookletPdfViewerProps> = (
                       <div className={`w-3.5 h-3.5 rounded-full flex items-center justify-center text-slate-950 font-bold ${noteStyle.pinBg}`}>
                         <Pin className="w-2.5 h-2.5 rotate-45" />
                       </div>
-                      <span className="text-[11px] font-bold text-white max-w-[120px] truncate">
+                      <span className="text-[11px] font-bold text-slate-950 max-w-[120px] truncate">
                         {note.tag || 'ملاحظة'}
                       </span>
                     </div>
@@ -981,21 +984,21 @@ export const ConceptBookletPdfViewer: React.FC<ConceptBookletPdfViewerProps> = (
                       } ${noteStyle.border}`}
                     >
                       <div className="flex items-center gap-1.5">
-                        <Pin className="w-3.5 h-3.5 text-white rotate-45" />
-                        <span className="font-bold text-white text-[11px] truncate">{note.tag}</span>
+                        <Pin className="w-3.5 h-3.5 text-slate-950 rotate-45" />
+                        <span className="font-bold text-slate-950 text-[11px] truncate">{note.tag}</span>
                       </div>
 
                       <div className="flex items-center gap-1">
                         <button
                           onClick={() => toggleStickyNoteCollapse(note.id)}
-                          className="p-1 text-slate-300 hover:text-white rounded hover:bg-black/30 transition-all cursor-pointer"
+                          className="p-1 text-slate-900 hover:text-slate-950 rounded hover:bg-black/30 transition-all cursor-pointer"
                           title="تصغير الملاحظة إلى دبوس"
                         >
                           <Eye className="w-3 h-3" />
                         </button>
                         <button
                           onClick={(e) => handleDeleteStickyNote(note.id, e)}
-                          className="p-1 text-rose-300 hover:text-rose-100 rounded hover:bg-rose-900/50 transition-all cursor-pointer"
+                          className="p-1 text-rose-900 hover:text-rose-900 rounded hover:bg-rose-100 transition-all cursor-pointer"
                           title="حذف الملاحظة"
                         >
                           <Trash2 className="w-3 h-3" />
@@ -1010,7 +1013,7 @@ export const ConceptBookletPdfViewer: React.FC<ConceptBookletPdfViewerProps> = (
                         onChange={(e) => updateStickyNote(note.id, { content: e.target.value })}
                         placeholder="اكتب ملاحظتك أو تعليقك على القانون هنا..."
                         rows={3}
-                        className={`w-full bg-black/40 border ${noteStyle.border} rounded-lg p-2 text-xs text-white placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-white resize-none font-sans leading-relaxed`}
+                        className={`w-full bg-[#f4f6fa] border ${noteStyle.border} rounded-lg p-2 text-xs text-slate-950 placeholder-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-700 resize-none font-sans leading-relaxed`}
                       />
 
                       {/* Tag selector chips */}
@@ -1019,10 +1022,10 @@ export const ConceptBookletPdfViewer: React.FC<ConceptBookletPdfViewerProps> = (
                           <button
                             key={tag}
                             onClick={() => updateStickyNote(note.id, { tag })}
-                            className={`text-[9px] px-1.5 py-0.5 rounded cursor-pointer transition-colors ${
+                            className={`text-[10px] px-1.5 py-0.5 rounded cursor-pointer transition-colors ${
                               note.tag === tag
-                                ? 'bg-white text-slate-950 font-bold'
-                                : 'bg-black/30 text-slate-300 hover:text-white'
+                                ? 'bg-blue-700 text-white font-bold'
+                                : 'bg-slate-200 text-slate-950 hover:bg-slate-300'
                             }`}
                           >
                             {tag}
@@ -1031,14 +1034,14 @@ export const ConceptBookletPdfViewer: React.FC<ConceptBookletPdfViewerProps> = (
                       </div>
 
                       {/* Math Quick Inserts */}
-                      <div className="pt-1 border-t border-white/10 flex items-center justify-between text-[10px] text-slate-400">
+                      <div className="pt-1 border-t border-slate-300 flex items-center justify-between text-[10px] text-slate-800">
                         <span>إدراج سريع:</span>
                         <div className="flex items-center gap-1">
                           {['+ C', '\\frac{dy}{dx}', '\\mu_s', '\\pi', '\\omega'].map((formula) => (
                             <button
                               key={formula}
                               onClick={() => insertFormulaToNote(note.id, `$${formula}$`)}
-                              className="px-1.5 py-0.5 rounded bg-black/40 hover:bg-black/70 text-slate-300 font-mono text-[10px] cursor-pointer"
+                              className="px-1.5 py-0.5 rounded bg-black/40 hover:bg-black/70 text-slate-900 font-mono text-[10px] cursor-pointer"
                             >
                               {formula}
                             </button>
@@ -1047,7 +1050,7 @@ export const ConceptBookletPdfViewer: React.FC<ConceptBookletPdfViewerProps> = (
                       </div>
 
                       {/* Color switch buttons inside note */}
-                      <div className="flex items-center justify-between pt-1 border-t border-white/10">
+                      <div className="flex items-center justify-between pt-1 border-t border-slate-300">
                         <div className="flex items-center gap-1">
                           {(['yellow', 'emerald', 'cyan', 'pink', 'purple', 'amber'] as StickyNoteColor[]).map((clr) => (
                             <button
@@ -1059,7 +1062,7 @@ export const ConceptBookletPdfViewer: React.FC<ConceptBookletPdfViewerProps> = (
                             />
                           ))}
                         </div>
-                        <span className="text-[9px] text-slate-400 font-mono">
+                        <span className="text-[9px] text-slate-800 font-mono">
                           {new Date(note.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                         </span>
                       </div>
@@ -1076,7 +1079,7 @@ export const ConceptBookletPdfViewer: React.FC<ConceptBookletPdfViewerProps> = (
                   top: `${selectionPopup.y}px`,
                   left: `${selectionPopup.x}px`
                 }}
-                className="selection-popup-menu absolute z-30 -translate-x-1/2 flex items-center gap-1 bg-slate-900 text-white px-2 py-1.5 rounded-xl shadow-2xl border border-slate-700 animate-in fade-in zoom-in-95 duration-150"
+                className="selection-popup-menu absolute z-30 -translate-x-1/2 flex items-center gap-1 bg-slate-100 text-slate-950 px-2 py-1.5 rounded-xl shadow-2xl border border-slate-300 animate-in fade-in zoom-in-95 duration-150"
               >
                 {/* Apply Highlight Button */}
                 <button
@@ -1099,16 +1102,16 @@ export const ConceptBookletPdfViewer: React.FC<ConceptBookletPdfViewerProps> = (
                 {/* Copy selection */}
                 <button
                   onClick={handleCopySelection}
-                  className="p-1.5 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-white transition-colors cursor-pointer"
+                  className="p-1.5 rounded-lg hover:bg-slate-300/80 text-slate-900 hover:text-slate-950 transition-colors cursor-pointer"
                   title="نسخ النص"
                 >
-                  {copiedText ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                  {copiedText ? <Check className="w-3.5 h-3.5 text-emerald-950" /> : <Copy className="w-3.5 h-3.5" />}
                 </button>
 
                 {/* Dismiss */}
                 <button
                   onClick={() => setSelectionPopup((prev) => ({ ...prev, visible: false }))}
-                  className="p-1 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white transition-colors cursor-pointer"
+                  className="p-1 rounded-lg hover:bg-slate-300/80 text-slate-800 hover:text-slate-950 transition-colors cursor-pointer"
                 >
                   <X className="w-3 h-3" />
                 </button>
@@ -1119,17 +1122,17 @@ export const ConceptBookletPdfViewer: React.FC<ConceptBookletPdfViewerProps> = (
 
         {/* 5. ANNOTATIONS DRAWER / SIDEBAR (All Notes & Highlights Across All Pages) */}
         {showAnnotationsDrawer && (
-          <div className="w-80 shrink-0 bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-4 shadow-2xl h-[900px] flex flex-col justify-between">
+          <div className="w-80 shrink-0 bg-slate-100 border border-slate-300 rounded-2xl p-4 space-y-4 shadow-2xl h-[900px] flex flex-col justify-between">
             <div className="space-y-3 overflow-hidden flex flex-col flex-1">
               {/* Drawer Header */}
-              <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+              <div className="flex items-center justify-between pb-3 border-b border-slate-300">
                 <div className="flex items-center gap-2">
-                  <ListFilter className="w-4 h-4 text-emerald-400" />
-                  <h4 className="text-sm font-bold text-white">فهرس التحشيات والملاحظات</h4>
+                  <ListFilter className="w-4 h-4 text-emerald-950" />
+                  <h4 className="text-sm font-bold text-slate-950">فهرس التحشيات والملاحظات</h4>
                 </div>
                 <button
                   onClick={() => setShowAnnotationsDrawer(false)}
-                  className="p-1 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800"
+                  className="p-1 text-slate-800 hover:text-slate-950 rounded-lg hover:bg-slate-300/80"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -1138,13 +1141,13 @@ export const ConceptBookletPdfViewer: React.FC<ConceptBookletPdfViewerProps> = (
               {/* Search & Tag Filter */}
               <div className="space-y-2">
                 <div className="relative">
-                  <Search className="w-3.5 h-3.5 text-slate-500 absolute right-2.5 top-2.5" />
+                  <Search className="w-3.5 h-3.5 text-slate-800 absolute right-2.5 top-2.5" />
                   <input
                     type="text"
                     value={drawerSearch}
                     onChange={(e) => setDrawerSearch(e.target.value)}
                     placeholder="ابحث في ملاحظاتك وتظليلاتك..."
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl pr-8 pl-2 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+                    className="w-full bg-slate-200 border border-slate-300 rounded-xl pr-8 pl-2 py-1.5 text-xs text-slate-950 placeholder-slate-700 focus:outline-none focus:border-emerald-500"
                   />
                 </div>
 
@@ -1155,8 +1158,8 @@ export const ConceptBookletPdfViewer: React.FC<ConceptBookletPdfViewerProps> = (
                       onClick={() => setDrawerFilterTag(tag)}
                       className={`px-2 py-0.5 rounded-lg whitespace-nowrap cursor-pointer ${
                         drawerFilterTag === tag
-                          ? 'bg-emerald-600 text-white font-bold'
-                          : 'bg-slate-950 text-slate-400 border border-slate-800'
+                          ? 'bg-emerald-700 text-white font-bold'
+                          : 'bg-slate-200 text-slate-800 border border-slate-300'
                       }`}
                     >
                       {tag === 'ALL' ? 'الكل' : tag}
@@ -1168,7 +1171,7 @@ export const ConceptBookletPdfViewer: React.FC<ConceptBookletPdfViewerProps> = (
               {/* List of Sticky Notes & Highlights */}
               <div className="space-y-2.5 overflow-y-auto pr-1 flex-1">
                 {/* Notes section */}
-                <div className="text-[11px] font-bold text-slate-400 flex items-center justify-between">
+                <div className="text-[11px] font-bold text-slate-800 flex items-center justify-between">
                   <span>الملاحظات اللاصقة ({stickyNotes.length})</span>
                 </div>
 
@@ -1187,22 +1190,22 @@ export const ConceptBookletPdfViewer: React.FC<ConceptBookletPdfViewerProps> = (
                     <div
                       key={note.id}
                       onClick={() => jumpToPage(note.pageNumber)}
-                      className="p-2.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-emerald-500/50 cursor-pointer space-y-1.5 transition-all text-xs group"
+                      className="p-2.5 rounded-xl bg-slate-200 border border-slate-300 hover:border-emerald-500/50 cursor-pointer space-y-1.5 transition-all text-xs group"
                     >
                       <div className="flex items-center justify-between text-[10px]">
-                        <span className="font-bold text-amber-300">{note.tag}</span>
-                        <span className="px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 font-mono">
+                        <span className="font-bold text-amber-950">{note.tag}</span>
+                        <span className="px-1.5 py-0.5 rounded bg-slate-200 text-slate-800 font-mono">
                           ص {note.pageNumber}
                         </span>
                       </div>
-                      <p className="text-slate-300 text-[11px] line-clamp-2 leading-relaxed">
+                      <p className="text-slate-900 text-[11px] line-clamp-2 leading-relaxed">
                         {note.content || 'ملاحظة بدون نص...'}
                       </p>
-                      <div className="flex items-center justify-between text-[9px] text-slate-500 pt-1 border-t border-slate-900">
+                      <div className="flex items-center justify-between text-[9px] text-slate-800 pt-1 border-t border-slate-300">
                         <span>انقر للانتقال للموضع بالصفحة</span>
                         <button
                           onClick={(e) => handleDeleteStickyNote(note.id, e)}
-                          className="text-rose-400 hover:text-rose-200 opacity-0 group-hover:opacity-100 transition-opacity"
+                          className="text-rose-900 hover:text-rose-900 opacity-0 group-hover:opacity-100 transition-opacity"
                         >
                           حذف
                         </button>
@@ -1211,7 +1214,7 @@ export const ConceptBookletPdfViewer: React.FC<ConceptBookletPdfViewerProps> = (
                   ))}
 
                 {/* Highlights section */}
-                <div className="text-[11px] font-bold text-slate-400 pt-2 border-t border-slate-800 flex items-center justify-between">
+                <div className="text-[11px] font-bold text-slate-800 pt-2 border-t border-slate-300 flex items-center justify-between">
                   <span>التظليلات الفسفورية ({highlights.length})</span>
                 </div>
 
@@ -1226,18 +1229,18 @@ export const ConceptBookletPdfViewer: React.FC<ConceptBookletPdfViewerProps> = (
                     <div
                       key={hl.id}
                       onClick={() => jumpToPage(hl.pageNumber)}
-                      className="p-2.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-amber-500/50 cursor-pointer space-y-1 transition-all text-xs group"
+                      className="p-2.5 rounded-xl bg-slate-200 border border-slate-300 hover:border-amber-500/50 cursor-pointer space-y-1 transition-all text-xs group"
                     >
                       <div className="flex items-center justify-between text-[10px]">
                         <div className="flex items-center gap-1.5">
                           <span className={`w-2.5 h-2.5 rounded-full ${colorStyles[hl.color]?.dot}`} />
-                          <span className="text-slate-400">{colorStyles[hl.color]?.label}</span>
+                          <span className="text-slate-800">{colorStyles[hl.color]?.label}</span>
                         </div>
-                        <span className="px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 font-mono">
+                        <span className="px-1.5 py-0.5 rounded bg-slate-200 text-slate-800 font-mono">
                           ص {hl.pageNumber}
                         </span>
                       </div>
-                      <p className="text-slate-200 text-[11px] font-mono line-clamp-2 bg-slate-900/60 p-1 rounded">
+                      <p className="text-slate-950 text-[11px] font-mono line-clamp-2 bg-slate-100 p-1 rounded">
                         "{hl.selectedText}"
                       </p>
                     </div>
@@ -1246,9 +1249,9 @@ export const ConceptBookletPdfViewer: React.FC<ConceptBookletPdfViewerProps> = (
             </div>
 
             {/* Drawer Footer Actions */}
-            <div className="pt-3 border-t border-slate-800 space-y-2">
+            <div className="pt-3 border-t border-slate-300 space-y-2">
               {clipboardNotice && (
-                <div className="text-[11px] text-emerald-300 bg-emerald-950/60 border border-emerald-700/40 rounded-lg px-2.5 py-1.5 text-center">
+                <div className="text-[11px] text-emerald-950 bg-emerald-100 border border-emerald-300 rounded-lg px-2.5 py-1.5 text-center">
                   {clipboardNotice}
                 </div>
               )}
@@ -1274,7 +1277,7 @@ export const ConceptBookletPdfViewer: React.FC<ConceptBookletPdfViewerProps> = (
                     }
                   );
                 }}
-                className="w-full bg-slate-800 hover:bg-slate-700 text-white py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                className="w-full bg-slate-200 hover:bg-slate-300 text-slate-950 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>نسخ ملخص الملاحظات بالكامل</span>

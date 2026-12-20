@@ -100,7 +100,7 @@ export const ZatoonahPlatformHub: React.FC<ZatoonahPlatformHubProps> = ({
   return (
     <div className="space-y-5" dir="rtl">
       {/* Calm Green Brand Header */}
-      <section className="rounded-2xl bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-900/70 p-5 sm:p-6 space-y-4 shadow-xs">
+      <section className="rounded-2xl bg-[#f4f6fa] dark:bg-slate-900 border border-emerald-200 dark:border-emerald-900/70 p-5 sm:p-6 space-y-4 shadow-xs">
         <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
           <div className="space-y-1.5 max-w-3xl">
             <p className="text-xs font-bold text-emerald-800 dark:text-emerald-400">
@@ -143,7 +143,7 @@ export const ZatoonahPlatformHub: React.FC<ZatoonahPlatformHubProps> = ({
                 onClick={() => setSection(tab.id)}
                 className={`min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 border transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 ${
                   active
-                    ? 'bg-emerald-700 dark:bg-emerald-600 text-white border-emerald-700 dark:border-emerald-600'
+                    ? 'bg-emerald-700 dark:bg-emerald-600 text-white border-emerald-300 dark:border-emerald-600'
                     : 'bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-emerald-500'
                 }`}
               >
@@ -159,7 +159,7 @@ export const ZatoonahPlatformHub: React.FC<ZatoonahPlatformHubProps> = ({
       {section === 'onboarding_preview' && (
         <div className="space-y-5">
           {/* Desktop Split-Screen Auth Preview */}
-          <section className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden grid grid-cols-1 lg:grid-cols-12 shadow-xs">
+          <section className="rounded-2xl bg-[#f4f6fa] dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden grid grid-cols-1 lg:grid-cols-12 shadow-xs">
             {/* Form Side (7 cols on Desktop) */}
             <div className="lg:col-span-7 p-5 sm:p-7 space-y-5">
               {/* Top Multi-step Progress Bar */}
@@ -168,7 +168,7 @@ export const ZatoonahPlatformHub: React.FC<ZatoonahPlatformHubProps> = ({
                   <span className="font-bold text-emerald-800 dark:text-emerald-400 tabular-nums">
                     معاينة التسجيل — خطوة {onboardingStep} من 4
                   </span>
-                  <span className="text-slate-600 dark:text-slate-400">
+                  <span className="text-slate-900 dark:text-slate-400">
                     محاكاة واجهة محلية
                   </span>
                 </div>
@@ -202,7 +202,7 @@ export const ZatoonahPlatformHub: React.FC<ZatoonahPlatformHubProps> = ({
                     <label htmlFor="zatoonah-phone-input" className="block text-xs font-bold text-slate-800 dark:text-slate-200">
                       رقم الموبايل المصري
                     </label>
-                    <div className="flex items-center rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 overflow-hidden focus-within:ring-2 focus-within:ring-emerald-600" dir="ltr">
+                    <div className="flex items-center rounded-xl border border-slate-300 dark:border-slate-700 bg-[#f4f6fa] dark:bg-slate-950 overflow-hidden focus-within:ring-2 focus-within:ring-emerald-600" dir="ltr">
                       <span className="px-3.5 py-2.5 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-200 font-mono font-bold text-sm border-r border-slate-300 dark:border-slate-700 shrink-0">
                         +20
                       </span>
@@ -262,7 +262,7 @@ export const ZatoonahPlatformHub: React.FC<ZatoonahPlatformHubProps> = ({
                       maxLength={6}
                       value={otpInput}
                       onChange={(e) => setOtpInput(e.target.value)}
-                      className="w-full sm:w-56 min-h-[44px] px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-center font-mono font-extrabold text-lg tracking-widest text-slate-950 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-600"
+                      className="w-full sm:w-56 min-h-[44px] px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-[#f4f6fa] dark:bg-slate-950 text-center font-mono font-extrabold text-lg tracking-widest text-slate-950 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-600"
                     />
                     {otpError && (
                       <p role="alert" className="text-xs font-semibold text-rose-700 dark:text-rose-400">
@@ -314,14 +314,14 @@ export const ZatoonahPlatformHub: React.FC<ZatoonahPlatformHubProps> = ({
                           className={`text-right p-4 rounded-xl border transition-colors cursor-pointer space-y-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 ${
                             active
                               ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-600 dark:border-emerald-500 text-slate-950 dark:text-white'
-                              : 'bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 hover:border-emerald-400'
+                              : 'bg-[#f4f6fa] dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 hover:border-emerald-400'
                           }`}
                         >
                           <div className="flex items-center justify-between gap-2">
                             <span className="text-sm font-extrabold">{track.nameAr}</span>
                             {active && <Check className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />}
                           </div>
-                          <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                          <p className="text-[11px] text-slate-900 dark:text-slate-300 leading-relaxed">
                             {track.taglineAr}
                           </p>
                         </button>
@@ -392,45 +392,45 @@ export const ZatoonahPlatformHub: React.FC<ZatoonahPlatformHubProps> = ({
             </div>
 
             {/* Value Prop Panel (5 cols on Desktop) */}
-            <div className="lg:col-span-5 bg-emerald-950 text-emerald-50 p-6 sm:p-7 flex flex-col justify-between gap-6">
+            <div className="lg:col-span-5 bg-emerald-100 text-emerald-50 p-6 sm:p-7 flex flex-col justify-between gap-6">
               <div className="space-y-4">
                 <div className="space-y-1.5">
-                  <p className="text-xs font-bold text-emerald-300">
+                  <p className="text-xs font-bold text-emerald-950">
                     منصة ثانوية عامة 2026/2027
                   </p>
-                  <h4 className="text-xl font-extrabold text-white leading-snug">
+                  <h4 className="text-xl font-extrabold text-slate-950 leading-snug">
                     ذاكر صح من كتب الوزارة، ونافس صحابك في تحديات سريعة
                   </h4>
                 </div>
 
-                <ul className="space-y-2.5 text-xs text-emerald-100 leading-relaxed">
+                <ul className="space-y-2.5 text-xs text-emerald-950 leading-relaxed">
                   <li className="flex items-start gap-2">
-                    <ShieldCheck className="w-4 h-4 text-emerald-300 shrink-0 mt-0.5" />
+                    <ShieldCheck className="w-4 h-4 text-emerald-950 shrink-0 mt-0.5" />
                     <span>شرح خطوة بخطوة معتمد على الاسترجاع المعزز (RAG) من كتب الوزارة لمنع الهلوسة.</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <BookOpen className="w-4 h-4 text-emerald-300 shrink-0 mt-0.5" />
+                    <BookOpen className="w-4 h-4 text-emerald-950 shrink-0 mt-0.5" />
                     <span>تغطية شاملة لشعب علمي علوم، علمي رياضة، وأدبي + مواد البكالوريا الجديدة.</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <Trophy className="w-4 h-4 text-emerald-300 shrink-0 mt-0.5" />
+                    <Trophy className="w-4 h-4 text-emerald-950 shrink-0 mt-0.5" />
                     <span>أكثر من 26 ألف سؤال تدريب مع تحديات جماعية ولوحة صدارة أسبوعية.</span>
                   </li>
                 </ul>
               </div>
 
               {/* Store Download Buttons Preview */}
-              <div className="space-y-2 pt-4 border-t border-emerald-800/80">
-                <p className="text-[11px] font-semibold text-emerald-200">
+              <div className="space-y-2 pt-4 border-t border-emerald-300">
+                <p className="text-[11px] font-semibold text-emerald-950">
                   تطبيق الموبايل (معاينة متاجر التحميل)
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  <div className="px-3.5 py-2 rounded-xl bg-emerald-900/90 border border-emerald-700 text-xs font-bold text-white flex items-center gap-2">
-                    <Smartphone className="w-4 h-4 text-emerald-300" />
+                  <div className="px-3.5 py-2 rounded-xl bg-emerald-100 border border-emerald-300 text-xs font-bold text-slate-950 flex items-center gap-2">
+                    <Smartphone className="w-4 h-4 text-emerald-950" />
                     <span dir="ltr">Google Play</span>
                   </div>
-                  <div className="px-3.5 py-2 rounded-xl bg-emerald-900/90 border border-emerald-700 text-xs font-bold text-white flex items-center gap-2">
-                    <Smartphone className="w-4 h-4 text-emerald-300" />
+                  <div className="px-3.5 py-2 rounded-xl bg-emerald-100 border border-emerald-300 text-xs font-bold text-slate-950 flex items-center gap-2">
+                    <Smartphone className="w-4 h-4 text-emerald-950" />
                     <span dir="ltr">App Store</span>
                   </div>
                 </div>
@@ -441,7 +441,7 @@ export const ZatoonahPlatformHub: React.FC<ZatoonahPlatformHubProps> = ({
           {/* Track Subjects Matrix + Multiplayer Challenge & Leaderboard Preview */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
             {/* Track Subjects */}
-            <section className="lg:col-span-7 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-4 shadow-xs">
+            <section className="lg:col-span-7 rounded-2xl bg-[#f4f6fa] dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-4 shadow-xs">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h4 className="text-sm font-extrabold text-slate-950 dark:text-white">
                   توزيع المواد وبنك الأسئلة — شعبة {selectedTrack.nameAr}
@@ -457,7 +457,7 @@ export const ZatoonahPlatformHub: React.FC<ZatoonahPlatformHubProps> = ({
                       }}
                       className={`px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer border transition-colors whitespace-nowrap ${
                         t.id === selectedTrackId
-                          ? 'bg-emerald-700 text-white border-emerald-700'
+                          ? 'bg-emerald-700 text-white border-emerald-300'
                           : 'bg-slate-50 dark:bg-slate-950 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
                       }`}
                     >
@@ -470,7 +470,7 @@ export const ZatoonahPlatformHub: React.FC<ZatoonahPlatformHubProps> = ({
               <div className="overflow-x-auto">
                 <table className="w-full text-right text-xs">
                   <thead>
-                    <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400">
+                    <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-400">
                       <th className="py-2 font-bold">المادة</th>
                       <th className="py-2 font-bold">الوحدات</th>
                       <th className="py-2 font-bold">اختيار من متعدد</th>
@@ -499,7 +499,7 @@ export const ZatoonahPlatformHub: React.FC<ZatoonahPlatformHubProps> = ({
             </section>
 
             {/* Multiplayer Challenge + Leaderboard Preview */}
-            <section className="lg:col-span-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-4 shadow-xs">
+            <section className="lg:col-span-5 rounded-2xl bg-[#f4f6fa] dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-4 shadow-xs">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <Users className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
@@ -513,7 +513,7 @@ export const ZatoonahPlatformHub: React.FC<ZatoonahPlatformHubProps> = ({
               </div>
 
               <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2.5">
-                <p className="text-[11px] font-bold text-slate-600 dark:text-slate-400">
+                <p className="text-[11px] font-bold text-slate-900 dark:text-slate-400">
                   {selectedTrack.sampleChallenge.subjectAr} · سؤال من النموذج التفاعلي
                 </p>
                 <div className="text-xs sm:text-sm font-bold text-slate-950 dark:text-white leading-relaxed">
@@ -535,7 +535,7 @@ export const ZatoonahPlatformHub: React.FC<ZatoonahPlatformHubProps> = ({
                             ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-600 text-emerald-950 dark:text-emerald-100 font-bold'
                             : reveal && isPicked && !isCorrect
                             ? 'bg-rose-50 dark:bg-rose-950/50 border-rose-500 text-rose-950 dark:text-rose-100'
-                            : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:border-emerald-500'
+                            : 'bg-[#f4f6fa] dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:border-emerald-500'
                         }`}
                       >
                         {opt.text}
@@ -552,7 +552,7 @@ export const ZatoonahPlatformHub: React.FC<ZatoonahPlatformHubProps> = ({
                         : 'ولا يهمك، شوف التفسير الرسمي وجرب تاني.'}
                     </p>
                     <p>{selectedTrack.sampleChallenge.explanationAr}</p>
-                    <p className="text-[11px] font-semibold text-slate-600 dark:text-slate-400">
+                    <p className="text-[11px] font-semibold text-slate-900 dark:text-slate-400">
                       المرجع: {selectedTrack.sampleChallenge.sourceRefAr}
                     </p>
                   </div>
@@ -573,7 +573,7 @@ export const ZatoonahPlatformHub: React.FC<ZatoonahPlatformHubProps> = ({
                     >
                       <span className="font-bold text-slate-900 dark:text-slate-100 tabular-nums">
                         {entry.rank}. {entry.name}{' '}
-                        <span className="font-normal text-slate-600 dark:text-slate-400">· {entry.gov}</span>
+                        <span className="font-normal text-slate-900 dark:text-slate-400">· {entry.gov}</span>
                       </span>
                       <span className="font-mono font-bold text-emerald-800 dark:text-emerald-400 tabular-nums">
                         {entry.points} XP
@@ -594,7 +594,7 @@ export const ZatoonahPlatformHub: React.FC<ZatoonahPlatformHubProps> = ({
             {DATABASE_SCHEMA_TABLES.map((tbl) => (
               <div
                 key={tbl.tableName}
-                className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2.5 shadow-xs"
+                className="p-4 rounded-xl bg-[#f4f6fa] dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2.5 shadow-xs"
               >
                 <div className="space-y-0.5">
                   <h4 dir="ltr" className="text-sm font-mono font-extrabold text-emerald-800 dark:text-emerald-400 text-right">
@@ -607,29 +607,29 @@ export const ZatoonahPlatformHub: React.FC<ZatoonahPlatformHubProps> = ({
                     <li key={col} className="truncate">• {col}</li>
                   ))}
                 </ul>
-                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed pt-1 border-t border-slate-100 dark:border-slate-800">
+                <p className="text-xs text-slate-900 dark:text-slate-300 leading-relaxed pt-1 border-t border-slate-100 dark:border-slate-800">
                   {tbl.notesAr}
                 </p>
               </div>
             ))}
           </div>
 
-          <div className="rounded-2xl bg-slate-950 border border-slate-800 overflow-hidden">
-            <div className="px-4 py-3 border-b border-slate-800 flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-xs font-bold text-emerald-300">
+          <div className="rounded-2xl bg-slate-200 border border-slate-300 overflow-hidden">
+            <div className="px-4 py-3 border-b border-slate-300 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-bold text-emerald-950">
                 <Code2 className="w-4 h-4" />
                 <span>مخطط SQL DDL مقترح (PostgreSQL + pgvector)</span>
               </div>
               <button
                 type="button"
                 onClick={handleCopySql}
-                className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                className="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-950 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
               >
-                {copiedSql ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                {copiedSql ? <Check className="w-3.5 h-3.5 text-emerald-950" /> : <Copy className="w-3.5 h-3.5" />}
                 <span>{copiedSql ? 'تم النسخ' : 'نسخ SQL'}</span>
               </button>
             </div>
-            <pre dir="ltr" className="p-4 text-[11px] sm:text-xs font-mono text-slate-200 overflow-x-auto leading-relaxed">
+            <pre dir="ltr" className="p-4 text-[11px] sm:text-xs font-mono text-slate-950 overflow-x-auto leading-relaxed">
               {DATABASE_SCHEMA_SQL}
             </pre>
           </div>
@@ -638,7 +638,7 @@ export const ZatoonahPlatformHub: React.FC<ZatoonahPlatformHubProps> = ({
 
       {/* SECTION 3: User Flow */}
       {section === 'flow' && (
-        <section className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 space-y-5 shadow-xs">
+        <section className="rounded-2xl bg-[#f4f6fa] dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 space-y-5 shadow-xs">
           <div className="space-y-1">
             <h4 className="text-base font-extrabold text-slate-950 dark:text-white">
               تدفق الشاشات من التسجيل برقم الموبايل المصري حتى أول جلسة أو تحدٍ
@@ -661,7 +661,7 @@ export const ZatoonahPlatformHub: React.FC<ZatoonahPlatformHubProps> = ({
                   <h5 className="text-sm font-bold text-slate-950 dark:text-white leading-snug">
                     {st.titleAr}
                   </h5>
-                  <p className="text-[11px] font-semibold text-slate-600 dark:text-slate-400">
+                  <p className="text-[11px] font-semibold text-slate-900 dark:text-slate-400">
                     {st.screenNameAr}
                   </p>
                   <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
@@ -680,7 +680,7 @@ export const ZatoonahPlatformHub: React.FC<ZatoonahPlatformHubProps> = ({
       {/* SECTION 4: Tech Stack & Official Ministry RAG Pipeline */}
       {section === 'stack_rag' && (
         <div className="space-y-5">
-          <section className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 space-y-4 shadow-xs">
+          <section className="rounded-2xl bg-[#f4f6fa] dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 space-y-4 shadow-xs">
             <h4 className="text-base font-extrabold text-slate-950 dark:text-white">
               التقنيات المقترحة (ويب + موبايل + AI + تحديات لحظية)
             </h4>
@@ -704,7 +704,7 @@ export const ZatoonahPlatformHub: React.FC<ZatoonahPlatformHubProps> = ({
             </div>
           </section>
 
-          <section className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 space-y-4 shadow-xs">
+          <section className="rounded-2xl bg-[#f4f6fa] dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 space-y-4 shadow-xs">
             <div className="space-y-1">
               <h4 className="text-base font-extrabold text-slate-950 dark:text-white">
                 آلية ربط المساعد الذكي بكتب وزارة التربية والتعليم المصرية (RAG Pipeline)

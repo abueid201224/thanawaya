@@ -30,22 +30,22 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenPracticeHub
 }) => {
   return (
-    <header className="no-print app-navbar border-b border-slate-200 bg-white/95 backdrop-blur sticky top-0 z-50 px-4 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4 shadow-xs">
+    <header className="no-print app-navbar border-b border-slate-300 bg-[#f2f5f9] backdrop-blur sticky top-0 z-50 px-4 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4 shadow-xs">
       {/* Brand & Identity */}
       <div className="flex items-center gap-3">
-        <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-violet-600 flex items-center justify-center shadow-md shadow-blue-500/20 ring-2 ring-blue-500/10">
+        <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-blue-700 via-indigo-700 to-violet-700 flex items-center justify-center shadow-sm">
           <Cpu className="w-6 h-6 text-white" />
         </div>
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-lg lg:text-xl font-bold tracking-tight text-slate-900">
+            <h1 className="text-lg lg:text-xl font-extrabold tracking-tight text-slate-950">
               منظومة المخطط الذكي للثانوية العامة
             </h1>
-            <span className="text-xs text-blue-700 font-semibold">
+            <span className="text-xs text-blue-900 font-bold">
               • علمي رياضة ٢٠٢٦ / ٢٠٢٧
             </span>
           </div>
-          <p className="text-xs text-slate-500 flex items-center gap-2 mt-0.5 font-medium">
+          <p className="text-xs text-slate-800 flex items-center gap-2 mt-0.5 font-semibold">
             <span>حفظ محلي آمن</span>
             <span>•</span>
             <span>تدريب مراجَع</span>

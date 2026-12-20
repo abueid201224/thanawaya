@@ -239,28 +239,28 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 overflow-y-auto"
+      className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-labelledby="settings-modal-title"
     >
-      <div className="bg-slate-900 border border-slate-700/80 rounded-3xl max-w-2xl w-full shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150 my-auto text-slate-100 flex flex-col max-h-[92vh]">
+      <div className="bg-slate-100 border border-slate-300 rounded-3xl max-w-2xl w-full shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150 my-auto text-slate-950 flex flex-col max-h-[92vh]">
         {/* Header */}
-        <div className="p-4 sm:p-5 border-b border-slate-800 bg-slate-950 flex items-center justify-between">
+        <div className="p-4 sm:p-5 border-b border-slate-300 bg-slate-200 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-lg shadow-blue-600/30">
               <Settings className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 id="settings-modal-title" className="text-base font-bold text-white">
+                <h3 id="settings-modal-title" className="text-base font-bold text-slate-950">
                   إعدادات المنظومة ولوحة التحكم
                 </h3>
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 font-bold border border-blue-500/30">
+                <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-100 text-blue-900 font-bold border border-blue-500/30">
                   Ctrl + ,
                 </span>
               </div>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="text-xs text-slate-800 mt-0.5">
                 تأمين المفاتيح عبر Windows DPAPI، إدارة النموذج، الصلاحيات، والاتصال السحابي
               </p>
             </div>
@@ -268,7 +268,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
           <button
             onClick={onClose}
-            className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition-all cursor-pointer"
+            className="p-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 hover:text-slate-950 transition-all cursor-pointer"
             aria-label="إغلاق النافذة"
           >
             <X className="w-5 h-5" />
@@ -276,13 +276,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         </div>
 
         {/* Tab Navigation */}
-        <div className="flex items-center gap-1 p-2 bg-slate-950/70 border-b border-slate-800 text-xs overflow-x-auto">
+        <div className="flex items-center gap-1 p-2 bg-slate-200/70 border-b border-slate-300 text-xs overflow-x-auto">
           <button
             onClick={() => setActiveTab('ai_key')}
             className={`px-3 py-2 rounded-xl font-bold flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
               activeTab === 'ai_key'
                 ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30'
-                : 'text-slate-400 hover:text-slate-200'
+                : 'text-slate-800 hover:text-slate-950'
             }`}
           >
             <KeyRound className="w-3.5 h-3.5" />
@@ -294,7 +294,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             className={`px-3 py-2 rounded-xl font-bold flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
               activeTab === 'profile_role'
                 ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30'
-                : 'text-slate-400 hover:text-slate-200'
+                : 'text-slate-800 hover:text-slate-950'
             }`}
           >
             <User className="w-3.5 h-3.5" />
@@ -306,7 +306,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             className={`px-3 py-2 rounded-xl font-bold flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
               activeTab === 'supabase'
                 ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30'
-                : 'text-slate-400 hover:text-slate-200'
+                : 'text-slate-800 hover:text-slate-950'
             }`}
           >
             <Database className="w-3.5 h-3.5" />
@@ -318,7 +318,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             className={`px-3 py-2 rounded-xl font-bold flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
               activeTab === 'shortcuts'
                 ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30'
-                : 'text-slate-400 hover:text-slate-200'
+                : 'text-slate-800 hover:text-slate-950'
             }`}
           >
             <Keyboard className="w-3.5 h-3.5" />
@@ -332,10 +332,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           {activeTab === 'ai_key' && (
             <div className="space-y-5">
               {/* Privacy Warning */}
-              <div className="p-3.5 rounded-2xl bg-blue-950/40 border border-blue-600/30 text-blue-200 flex items-start gap-3">
-                <Info className="w-4 h-4 text-blue-400 shrink-0 mt-0.5" />
+              <div className="p-3.5 rounded-2xl bg-blue-100 border border-blue-600/30 text-blue-900 flex items-start gap-3">
+                <Info className="w-4 h-4 text-blue-900 shrink-0 mt-0.5" />
                 <div className="space-y-1">
-                  <span className="font-bold text-white">تنبيه الخصوصية والأمان:</span>
+                  <span className="font-bold text-slate-950">تنبيه الخصوصية والأمان:</span>
                   <p className="text-[11px] leading-relaxed text-blue-200/90">
                     عند استخدام المساعد الذكي أو المسح الضوئي (OCR)، يتم إرسال نصوص المسائل وصور المعادلات إلى خوادم Google لمعالجتها عبر نماذج Gemini الرسمية. مفتاحك محمي ومحفوظ محلياً فقط.
                   </p>
@@ -343,17 +343,17 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               </div>
 
               {/* DPAPI Security Status Box */}
-              <div className="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 space-y-2">
+              <div className="p-3.5 rounded-2xl bg-slate-200 border border-slate-300 space-y-2">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <ShieldCheck className="w-4 h-4 text-emerald-400" />
-                    <span className="font-bold text-slate-200">حالة التشفير العتادي (Windows DPAPI):</span>
+                    <ShieldCheck className="w-4 h-4 text-emerald-950" />
+                    <span className="font-bold text-slate-950">حالة التشفير العتادي (Windows DPAPI):</span>
                   </div>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/30">
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-100 text-emerald-950 font-bold border border-emerald-500/30">
                     {keyStatus?.isEncryptionAvailable ? 'مفعل ومشفر عتادياً' : 'بيئة الويب المباشرة'}
                   </span>
                 </div>
-                <p className="text-[11px] text-slate-400 leading-relaxed">
+                <p className="text-[11px] text-slate-800 leading-relaxed">
                   {keyStatus?.isConfigured
                     ? 'المفتاح مفعل ومخزن بتشفير عالي الأمان عبر Electron SafeStorage في نظام ويندوز، ولا يتم تسجيله بنص صريح أبداً.'
                     : 'لم يتم حفظ مفتاح Gemini بعد. يمكنك إدخال مفتاح مجاني من Google AI Studio لتفعيل المساعد وكاميرا المعادلات.'}
@@ -362,13 +362,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
               {/* Key Input Section */}
               <div className="space-y-2">
-                <label className="font-bold text-slate-300 flex items-center justify-between">
+                <label className="font-bold text-slate-900 flex items-center justify-between">
                   <span>إدخال أو تعديل مفتاح Gemini API:</span>
                   <a
                     href="https://aistudio.google.com/app/apikey"
                     target="_blank"
                     rel="noreferrer"
-                    className="text-[11px] text-blue-400 hover:text-blue-300 flex items-center gap-1 underline font-normal"
+                    className="text-[11px] text-blue-900 hover:text-blue-900 flex items-center gap-1 underline font-normal"
                   >
                     <span>الحصول على مفتاح مجاني</span>
                     <ExternalLink className="w-3 h-3" />
@@ -380,12 +380,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     value={apiKeyInput}
                     onChange={(e) => setApiKeyInput(e.target.value)}
                     placeholder={keyStatus?.isConfigured ? 'المفتاح مخزن ومشفر بنجاح (أدخل قيمة جديدة لتحديثه)...' : 'AIzaSy...'}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs font-mono text-white placeholder-slate-600 focus:outline-none focus:border-blue-500 dir-ltr text-left"
+                    className="w-full bg-slate-200 border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs font-mono text-slate-950 placeholder-slate-700 focus:outline-none focus:border-blue-500 dir-ltr text-left"
                   />
                   <button
                     type="button"
                     onClick={() => setShowKey(!showKey)}
-                    className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-800 hover:text-slate-950"
                   >
                     {showKey ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -398,7 +398,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   type="button"
                   onClick={handleSaveKey}
                   disabled={isSaving || !apiKeyInput.trim()}
-                  className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold transition-all disabled:opacity-40 cursor-pointer shadow-md shadow-blue-600/30"
+                  className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold transition-all disabled:opacity-40 cursor-pointer shadow-md shadow-blue-600/30"
                 >
                   {isSaving ? 'جارٍ الحفظ المشفر...' : 'حفظ المفتاح بتشفير DPAPI'}
                 </button>
@@ -407,7 +407,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   type="button"
                   onClick={handleTestKey}
                   disabled={isTesting}
-                  className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold border border-slate-700 transition-all cursor-pointer flex items-center gap-1.5"
+                  className="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-950 font-bold border border-slate-300 transition-all cursor-pointer flex items-center gap-1.5"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${isTesting ? 'animate-spin' : ''}`} />
                   <span>{isTesting ? 'جارٍ اختبار الاتصال...' : 'اختبار صلاحية المفتاح'}</span>
@@ -418,9 +418,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     type="button"
                     onClick={() => setConfirmDeleteKey(true)}
                     disabled={isSaving}
-                    className="px-3 py-2 rounded-xl bg-rose-950/40 hover:bg-rose-900/50 text-rose-300 font-bold border border-rose-800/40 transition-all cursor-pointer flex items-center gap-1 mr-auto"
+                    className="px-3 py-2 rounded-xl bg-rose-100 hover:bg-rose-100 text-rose-900 font-bold border border-rose-300 transition-all cursor-pointer flex items-center gap-1 mr-auto"
                   >
-                    <Trash2 className="w-3.5 h-3.5 text-rose-400" />
+                    <Trash2 className="w-3.5 h-3.5 text-rose-900" />
                     <span>حذف المفتاح</span>
                   </button>
                 )}
@@ -431,7 +431,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       type="button"
                       onClick={handleDeleteKey}
                       disabled={isSaving}
-                      className="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold transition-all cursor-pointer"
+                      className="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold transition-all cursor-pointer"
                     >
                       تأكيد الحذف
                     </button>
@@ -439,7 +439,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       type="button"
                       onClick={() => setConfirmDeleteKey(false)}
                       disabled={isSaving}
-                      className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold border border-slate-700 transition-all cursor-pointer"
+                      className="px-3 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-900 font-bold border border-slate-300 transition-all cursor-pointer"
                     >
                       إلغاء
                     </button>
@@ -452,11 +452,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <div
                   className={`p-3 rounded-xl border flex items-center gap-2 ${
                     statusMessage.isError
-                      ? 'bg-rose-950/30 border-rose-600/40 text-rose-200'
-                      : 'bg-emerald-950/30 border-emerald-600/40 text-emerald-200'
+                      ? 'bg-rose-100 border-rose-600/40 text-rose-900'
+                      : 'bg-emerald-100 border-emerald-600/40 text-emerald-950'
                   }`}
                 >
-                  {statusMessage.isError ? <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" /> : <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />}
+                  {statusMessage.isError ? <AlertTriangle className="w-4 h-4 text-rose-900 shrink-0" /> : <CheckCircle2 className="w-4 h-4 text-emerald-950 shrink-0" />}
                   <span>{statusMessage.text}</span>
                 </div>
               )}
@@ -465,23 +465,23 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <div
                   className={`p-3 rounded-xl border flex items-center gap-2 ${
                     testResult.success
-                      ? 'bg-emerald-950/30 border-emerald-600/40 text-emerald-200'
-                      : 'bg-rose-950/30 border-rose-600/40 text-rose-200'
+                      ? 'bg-emerald-100 border-emerald-600/40 text-emerald-950'
+                      : 'bg-rose-100 border-rose-600/40 text-rose-900'
                   }`}
                 >
-                  {testResult.success ? <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" /> : <XCircle className="w-4 h-4 text-rose-400 shrink-0" />}
+                  {testResult.success ? <CheckCircle2 className="w-4 h-4 text-emerald-950 shrink-0" /> : <XCircle className="w-4 h-4 text-rose-900 shrink-0" />}
                   <span>{testResult.message}</span>
                 </div>
               )}
 
               {/* Model Configuration Priority Section */}
-              <div className="pt-4 border-t border-slate-800 space-y-3">
+              <div className="pt-4 border-t border-slate-300 space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-slate-300 flex items-center gap-1.5">
-                    <Cpu className="w-4 h-4 text-blue-400" />
+                  <span className="font-bold text-slate-900 flex items-center gap-1.5">
+                    <Cpu className="w-4 h-4 text-blue-900" />
                     <span>تحديد نموذج الذكاء الاصطناعي النشط:</span>
                   </span>
-                  <span className="text-[10px] font-mono text-cyan-400">
+                  <span className="text-[10px] font-mono text-cyan-950">
                     النموذج النشط: {modelConfig?.currentModel || 'gemini-flash-latest'}
                   </span>
                 </div>
@@ -498,12 +498,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       onClick={() => handleSaveModel(preset.id)}
                       className={`p-2.5 rounded-xl border text-right transition-all cursor-pointer ${
                         modelConfig?.currentModel === preset.id
-                          ? 'bg-blue-600/20 border-blue-500 text-white shadow-xs'
-                          : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700'
+                          ? 'bg-blue-100 border-blue-500 text-slate-950 shadow-xs'
+                          : 'bg-slate-200 border-slate-300 text-slate-900 hover:border-slate-300'
                       }`}
                     >
                       <div className="font-bold text-xs truncate">{preset.label}</div>
-                      <div className="text-[10px] text-slate-400 font-mono mt-0.5">{preset.id}</div>
+                      <div className="text-[10px] text-slate-800 font-mono mt-0.5">{preset.id}</div>
                     </button>
                   ))}
                 </div>
@@ -515,13 +515,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     value={customModelInput}
                     onChange={(e) => setCustomModelInput(e.target.value)}
                     placeholder="اسم نموذج مخصص (regex: ^[A-Za-z0-9._-]{3,80}$)..."
-                    className="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs font-mono text-white placeholder-slate-600 focus:outline-none focus:border-blue-500 dir-ltr text-left"
+                    className="flex-1 bg-slate-200 border border-slate-300 rounded-xl px-3 py-2 text-xs font-mono text-slate-950 placeholder-slate-700 focus:outline-none focus:border-blue-500 dir-ltr text-left"
                   />
                   <button
                     type="button"
                     onClick={() => handleSaveModel()}
                     disabled={isSavingModel}
-                    className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold border border-slate-700 cursor-pointer"
+                    className="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-950 font-bold border border-slate-300 cursor-pointer"
                   >
                     تطبيق
                   </button>
@@ -531,11 +531,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   <div
                     className={`p-2.5 rounded-xl border text-xs flex items-center gap-2 ${
                       modelStatusMessage.isError
-                        ? 'bg-rose-950/30 border-rose-600/40 text-rose-200'
-                        : 'bg-emerald-950/30 border-emerald-600/40 text-emerald-200'
+                        ? 'bg-rose-100 border-rose-600/40 text-rose-900'
+                        : 'bg-emerald-100 border-emerald-600/40 text-emerald-950'
                     }`}
                   >
-                    {modelStatusMessage.isError ? <AlertTriangle className="w-3.5 h-3.5 text-rose-400" /> : <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />}
+                    {modelStatusMessage.isError ? <AlertTriangle className="w-3.5 h-3.5 text-rose-900" /> : <CheckCircle2 className="w-3.5 h-3.5 text-emerald-950" />}
                     <span>{modelStatusMessage.text}</span>
                   </div>
                 )}
@@ -547,24 +547,24 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           {activeTab === 'profile_role' && (
             <div className="space-y-5">
               {/* Role Switcher Banner */}
-              <div className="p-4 rounded-2xl bg-gradient-to-r from-purple-950/40 to-blue-950/40 border border-purple-800/40 space-y-3">
+              <div className="p-4 rounded-2xl bg-gradient-to-r from-purple-100 to-blue-100 border border-purple-300 space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Award className="w-4 h-4 text-purple-400" />
-                    <span className="font-bold text-white">الرتبة الأكاديمية والصلاحية (RBAC):</span>
+                    <Award className="w-4 h-4 text-purple-950" />
+                    <span className="font-bold text-slate-950">الرتبة الأكاديمية والصلاحية (RBAC):</span>
                   </div>
                   <span
                     className={`text-xs px-2.5 py-1 rounded-full font-bold border ${
                       currentUser.role === 'admin'
-                        ? 'bg-purple-500/20 text-purple-300 border-purple-500/40'
-                        : 'bg-blue-500/20 text-blue-300 border-blue-500/40'
+                        ? 'bg-purple-100 text-purple-950 border-purple-500/40'
+                        : 'bg-blue-100 text-blue-900 border-blue-500/40'
                     }`}
                   >
                     {currentUser.role === 'admin' ? 'مشرف أكاديمي / مدير المنظومة' : 'طالب ثانوية عامة'}
                   </span>
                 </div>
 
-                <p className="text-[11px] text-slate-300 leading-relaxed">
+                <p className="text-[11px] text-slate-900 leading-relaxed">
                   يتم تحديد رتبة المستخدم وصلاحيات الإشراف حصراً من قاعدة البيانات (Supabase RLS &amp; auth metadata).
                 </p>
 
@@ -576,7 +576,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         onSwitchRole('student');
                         resilientAudio.playClickSound();
                       }}
-                      className="px-3 py-1.5 rounded-xl font-bold cursor-pointer transition-all bg-slate-900 text-slate-300 hover:text-white border border-slate-800"
+                      className="px-3 py-1.5 rounded-xl font-bold cursor-pointer transition-all bg-slate-100 text-slate-900 hover:text-slate-950 border border-slate-300"
                     >
                       معاينة واجهة الطالب (Student Preview)
                     </button>
@@ -588,31 +588,31 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <form onSubmit={handleSaveProfile} className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1">
-                    <label className="text-slate-300 font-bold">الاسم الكامل:</label>
+                    <label className="text-slate-900 font-bold">الاسم الكامل:</label>
                     <input
                       type="text"
                       value={profileName}
                       onChange={(e) => setProfileName(e.target.value)}
-                      className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-blue-500"
+                      className="w-full bg-slate-200 border border-slate-300 rounded-xl px-3 py-2 text-slate-950 focus:outline-none focus:border-blue-500"
                     />
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-slate-300 font-bold">المدرسة:</label>
+                    <label className="text-slate-900 font-bold">المدرسة:</label>
                     <input
                       type="text"
                       value={profileSchool}
                       onChange={(e) => setProfileSchool(e.target.value)}
-                      className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-blue-500"
+                      className="w-full bg-slate-200 border border-slate-300 rounded-xl px-3 py-2 text-slate-950 focus:outline-none focus:border-blue-500"
                     />
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-slate-300 font-bold">المحافظة:</label>
+                    <label className="text-slate-900 font-bold">المحافظة:</label>
                     <select
                       value={profileGovernorate}
                       onChange={(e) => setProfileGovernorate(e.target.value)}
-                      className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-blue-500"
+                      className="w-full bg-slate-200 border border-slate-300 rounded-xl px-3 py-2 text-slate-950 focus:outline-none focus:border-blue-500"
                     >
                       {EGYPTIAN_GOVERNORATES.map((gov) => (
                         <option key={gov} value={gov}>
@@ -623,31 +623,31 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-slate-300 font-bold">رقم الجلوس الافتراضي:</label>
+                    <label className="text-slate-900 font-bold">رقم الجلوس الافتراضي:</label>
                     <input
                       type="text"
                       value={profileSeating}
                       onChange={(e) => setProfileSeating(e.target.value)}
-                      className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-blue-500 font-mono"
+                      className="w-full bg-slate-200 border border-slate-300 rounded-xl px-3 py-2 text-slate-950 focus:outline-none focus:border-blue-500 font-mono"
                     />
                   </div>
                 </div>
 
                 <div className="flex items-center justify-between pt-2">
-                  <span className="text-[11px] text-slate-400">
-                    البريد المسجل: <strong className="text-white font-mono">{currentUser.email}</strong>
+                  <span className="text-[11px] text-slate-800">
+                    البريد المسجل: <strong className="text-slate-950 font-mono">{currentUser.email}</strong>
                   </span>
                   <button
                     type="submit"
-                    className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold transition-all cursor-pointer shadow-md shadow-blue-600/30"
+                    className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold transition-all cursor-pointer shadow-md shadow-blue-600/30"
                   >
                     حفظ التعديلات
                   </button>
                 </div>
 
                 {profileSuccessMsg && (
-                  <div className="p-3 rounded-xl bg-emerald-950/30 border border-emerald-600/40 text-emerald-200 flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                  <div className="p-3 rounded-xl bg-emerald-100 border border-emerald-600/40 text-emerald-950 flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-950" />
                     <span>{profileSuccessMsg}</span>
                   </div>
                 )}
@@ -658,33 +658,33 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           {/* TAB 3: SUPABASE & CLOUD SYNC */}
           {activeTab === 'supabase' && (
             <div className="space-y-4">
-              <div className="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-3">
+              <div className="p-4 rounded-2xl bg-slate-200 border border-slate-300 space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Database className="w-4 h-4 text-emerald-400" />
-                    <span className="font-bold text-slate-200">حالة الربط السحابي (Supabase Cloud):</span>
+                    <Database className="w-4 h-4 text-emerald-950" />
+                    <span className="font-bold text-slate-950">حالة الربط السحابي (Supabase Cloud):</span>
                   </div>
                   <span
                     className={`text-[10px] font-bold px-2 py-0.5 rounded border ${
                       supabaseStatus.isConfigured
-                        ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
-                        : 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+                        ? 'bg-emerald-100 text-emerald-950 border-emerald-500/40'
+                        : 'bg-amber-100 text-amber-950 border-amber-500/40'
                     }`}
                   >
                     {supabaseStatus.isConfigured ? 'مهيأ ومتصل' : 'تمهيد كسول / غير مهيأ'}
                   </span>
                 </div>
 
-                <p className="text-[11px] text-slate-400 leading-relaxed">
+                <p className="text-[11px] text-slate-800 leading-relaxed">
                   {supabaseStatus.isConfigured
                     ? `رابط المشروع المعتمد: ${supabaseStatus.url}`
                     : supabaseStatus.error || 'يرجى تهيئة متغيرات البيئة VITE_SUPABASE_URL و VITE_SUPABASE_ANON_KEY في ملف .env.production.'}
                 </p>
               </div>
 
-              <div className="p-4 rounded-2xl bg-slate-950/60 border border-slate-800 space-y-2">
-                <span className="font-bold text-slate-300">ملاحظات مزامنة البيانات والأمان:</span>
-                <ul className="list-disc list-inside space-y-1 text-slate-400 text-[11px]">
+              <div className="p-4 rounded-2xl bg-slate-200/60 border border-slate-300 space-y-2">
+                <span className="font-bold text-slate-900">ملاحظات مزامنة البيانات والأمان:</span>
+                <ul className="list-disc list-inside space-y-1 text-slate-800 text-[11px]">
                   <li>يتم حفظ الجلسة محلياً عبر التخزين المشفر ولا يُعاد طلب كلمة المرور في كل تشغيل.</li>
                   <li>كافة استعلامات قاعدة البيانات محمية بـ Row Level Security (RLS).</li>
                   <li>تُسجل محاولات التدريب والأخطاء محلياً في SQLite مع إمكانية المزامنة السحابية.</li>
@@ -696,7 +696,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           {/* TAB 4: KEYBOARD SHORTCUTS */}
           {activeTab === 'shortcuts' && (
             <div className="space-y-3">
-              <span className="font-bold text-slate-300">اختصارات لوحة المفاتيح السريعة في التطبيق:</span>
+              <span className="font-bold text-slate-900">اختصارات لوحة المفاتيح السريعة في التطبيق:</span>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {[
                   { keys: 'Ctrl + ,', label: 'فتح نافذة الإعدادات ومفتاح Gemini' },
@@ -704,16 +704,16 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   { keys: 'Ctrl + F', label: 'التركيز على مربع البحث والاستكشاف' },
                   { keys: 'Esc', label: 'إغلاق النوافذ المنبثقة النشطة' }
                 ].map((s, idx) => (
-                  <div key={idx} className="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between">
-                    <span className="text-slate-300 font-medium">{s.label}</span>
-                    <kbd className="px-2.5 py-1 rounded-lg bg-slate-800 text-blue-300 font-mono text-[11px] font-bold border border-slate-700">
+                  <div key={idx} className="p-3 rounded-xl bg-slate-200 border border-slate-300 flex items-center justify-between">
+                    <span className="text-slate-900 font-medium">{s.label}</span>
+                    <kbd className="px-2.5 py-1 rounded-lg bg-slate-200 text-blue-900 font-mono text-[11px] font-bold border border-slate-300">
                       {s.keys}
                     </kbd>
                   </div>
                 ))}
               </div>
 
-              <div className="p-3.5 rounded-2xl bg-slate-950/50 border border-slate-800 text-[11px] text-slate-400 mt-4 flex items-center justify-between">
+              <div className="p-3.5 rounded-2xl bg-slate-200/50 border border-slate-300 text-[11px] text-slate-800 mt-4 flex items-center justify-between">
                 <span>إصدار التطبيق: 1.0.0 (Windows x64 Desktop)</span>
                 <span>بيئة التشغيل: Electron + Local Server 127.0.0.1</span>
               </div>
@@ -722,11 +722,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="p-3 bg-slate-950 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+        <div className="p-3 bg-slate-200 border-t border-slate-300 flex items-center justify-between text-xs text-slate-800">
           <span>اختصار الإغلاق السريع: مفتاح Esc</span>
           <button
             onClick={onClose}
-            className="px-4 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold transition-all cursor-pointer"
+            className="px-4 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-950 font-bold transition-all cursor-pointer"
           >
             إغلاق
           </button>

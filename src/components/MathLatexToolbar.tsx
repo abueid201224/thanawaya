@@ -53,19 +53,19 @@ export const MathLatexToolbar: React.FC<MathLatexToolbarProps> = ({
   const [activeCategoryIndex, setActiveCategoryIndex] = React.useState(0);
 
   return (
-    <div className={`p-2 bg-slate-900 border border-slate-800 rounded-xl text-xs space-y-2 ${className}`}>
+    <div className={`p-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs space-y-2 shadow-xs ${className}`}>
       {/* Category Tabs */}
-      <div className="flex items-center gap-1.5 border-b border-slate-800 pb-1.5 overflow-x-auto">
-        <span className="text-[11px] text-slate-400 font-semibold shrink-0 ml-1">لوحة الرموز:</span>
+      <div className="flex items-center gap-1.5 border-b border-slate-200 dark:border-slate-700 pb-2 overflow-x-auto">
+        <span className="text-xs text-slate-700 dark:text-slate-200 font-bold shrink-0 ml-1">لوحة الرموز:</span>
         {symbolCategories.map((cat, idx) => (
           <button
             key={idx}
             type="button"
             onClick={() => setActiveCategoryIndex(idx)}
-            className={`px-2.5 py-0.5 rounded-lg text-[11px] transition-all whitespace-nowrap cursor-pointer ${
+            className={`min-h-[34px] px-3 py-1 rounded-lg text-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
               activeCategoryIndex === idx
-                ? 'bg-blue-600/30 text-blue-300 font-bold border border-blue-500/40'
-                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'
+                ? 'bg-blue-700 text-white font-bold'
+                : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium'
             }`}
           >
             {cat.category}
@@ -81,9 +81,9 @@ export const MathLatexToolbar: React.FC<MathLatexToolbarProps> = ({
             type="button"
             onClick={() => onInsertLatex(`$${item.latex}$`)}
             title={`إدراج ${item.label}`}
-            className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 hover:border-blue-500/50 transition-all flex items-center justify-center shrink-0 cursor-pointer shadow-sm active:scale-95"
+            className="min-h-[38px] px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-slate-700 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-600 hover:border-blue-500 transition-colors flex items-center justify-center shrink-0 cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
           >
-            <MathRenderer latex={item.preview} className="text-xs" />
+            <MathRenderer latex={item.preview} className="text-sm" />
           </button>
         ))}
       </div>

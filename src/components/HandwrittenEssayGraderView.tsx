@@ -135,7 +135,7 @@ export const HandwrittenEssayGraderView: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Honest Self-Assessment Header */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
+      <div className="rounded-2xl border border-slate-200 bg-[#f4f6fa] p-6 shadow-xs space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1.5 max-w-2xl">
             <div className="text-xs font-bold text-blue-700 flex items-center gap-1.5">
@@ -145,13 +145,13 @@ export const HandwrittenEssayGraderView: React.FC = () => {
             <h2 className="text-xl lg:text-2xl font-bold text-slate-900">
               قارن خطوات حلك المكتوبة بمعيار التوزيع المرجعي للمعلم
             </h2>
-            <p className="text-sm text-slate-600 leading-relaxed">
+            <p className="text-sm text-slate-900 leading-relaxed">
               هذا القسم أداة مراجعة ذاتية: اكتب خطواتك في دفترك أو في المسودة أدناه، ثم راجع كل خطوة أمام الحل المرجعي وحدد بنفسك الخطوات التي تحققت في حلك. لا يقوم التطبيق بتصحيح خط اليد آلياً.
             </p>
           </div>
 
           <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 min-w-[230px] text-center space-y-1 tabular-nums">
-            <div className="text-xs text-slate-600 font-semibold">تقييمك الذاتي للخطوات المنجزة</div>
+            <div className="text-xs text-slate-900 font-semibold">تقييمك الذاتي للخطوات المنجزة</div>
             <div className="text-2xl font-bold text-slate-900 font-mono">
               {selfAssessedMarks.toFixed(1)} / {activeProblem.totalMarks.toFixed(1)}
             </div>
@@ -184,8 +184,8 @@ export const HandwrittenEssayGraderView: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Question + Student Notes */}
         <div className="lg:col-span-5 space-y-4">
-          <div className="p-5 rounded-2xl bg-white border border-slate-200 space-y-3 shadow-xs avoid-page-break" data-printable-card="true">
-            <div className="flex items-center justify-between text-xs text-slate-600">
+          <div className="p-5 rounded-2xl bg-[#f4f6fa] border border-slate-200 space-y-3 shadow-xs avoid-page-break" data-printable-card="true">
+            <div className="flex items-center justify-between text-xs text-slate-900">
               <span className="font-bold text-blue-700">{activeProblem.subjectAr}</span>
               <span className="tabular-nums font-bold">{activeProblem.totalMarks} درجات مقالية</span>
             </div>
@@ -194,7 +194,7 @@ export const HandwrittenEssayGraderView: React.FC = () => {
             </h3>
           </div>
 
-          <div className="p-5 rounded-2xl bg-white border border-slate-200 space-y-2 shadow-xs">
+          <div className="p-5 rounded-2xl bg-[#f4f6fa] border border-slate-200 space-y-2 shadow-xs">
             <label
               htmlFor="essay-student-notes"
               className="block text-xs font-bold text-slate-800"
@@ -231,7 +231,7 @@ export const HandwrittenEssayGraderView: React.FC = () => {
                   className={`p-5 rounded-2xl border space-y-3 shadow-xs transition-colors avoid-page-break ${
                     isChecked
                       ? 'bg-emerald-50/40 border-emerald-400'
-                      : 'bg-white border-slate-200'
+                      : 'bg-[#f4f6fa] border-slate-200'
                   }`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -241,7 +241,7 @@ export const HandwrittenEssayGraderView: React.FC = () => {
                       onClick={() => toggleStep(idx)}
                       className={`min-h-[40px] px-3.5 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
                         isChecked
-                          ? 'bg-emerald-700 text-white border-emerald-700'
+                          ? 'bg-emerald-700 text-white border-emerald-300'
                           : 'bg-slate-50 text-slate-800 border-slate-300 hover:bg-slate-100'
                       }`}
                     >

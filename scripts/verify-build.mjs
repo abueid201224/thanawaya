@@ -55,6 +55,18 @@ if (fs.existsSync(mainCjsPath)) {
   assert(mainCjs.includes('Content-Security-Policy'), 'main.cjs contains Content-Security-Policy header enforcement', 'main.cjs missing CSP enforcement');
   assert(mainCjs.includes('setPermissionRequestHandler'), 'main.cjs contains permission request isolation handler', 'main.cjs missing setPermissionRequestHandler');
   assert(mainCjs.includes('requestSingleInstanceLock'), 'main.cjs enforces single-instance lock', 'main.cjs missing single-instance lock');
+  assert(
+    mainCjs.includes('updater:check') &&
+    mainCjs.includes('updater:download') &&
+    mainCjs.includes('updater:quit-and-install'),
+    'main.cjs bundles electron-updater IPC handlers (check/download/quit-and-install)',
+    'main.cjs missing electron-updater IPC handlers'
+  );
+  assert(
+    mainCjs.includes('PORTABLE_EXECUTABLE_DIR') && mainCjs.includes('PORTABLE_EXECUTABLE_FILE'),
+    'main.cjs blocks auto-updates for portable executables',
+    'main.cjs missing portable auto-update guard'
+  );
 } else {
   console.warn('  ⚠️ [WARN] dist-electron/main.cjs not found; compile electron to verify main process invariants.');
 }
@@ -126,7 +138,14 @@ assert(scanNoUnsplash(path.join(rootDir, 'src')), 'Zero external images.unsplash
 const builderYmlPath = path.join(rootDir, 'electron-builder.yml');
 if (fs.existsSync(builderYmlPath)) {
   const builderContent = fs.readFileSync(builderYmlPath, 'utf-8');
-  assert(builderContent.includes('publish:') && builderContent.includes('abueid201224'), 'electron-builder.yml has publish configuration for abueid201224/thanawaya', 'publish configuration missing from electron-builder.yml');
+  assert(
+    builderContent.includes('publish:') &&
+    builderContent.includes('abueid201224') &&
+    builderContent.includes('target: "nsis"') &&
+    builderContent.includes('target: "portable"'),
+    'electron-builder.yml has GitHub publish (abueid201224/thanawaya) plus nsis and portable targets',
+    'electron-builder.yml missing publish, nsis, or portable configuration'
+  );
 }
 
 // 8. Verify Phase 4 Services Invariants

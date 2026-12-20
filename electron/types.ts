@@ -72,6 +72,46 @@ export interface ApiKeyTestResult {
   latencyMs?: number;
 }
 
+export type UpdaterState =
+  | 'idle'
+  | 'disabled'
+  | 'checking'
+  | 'available'
+  | 'not-available'
+  | 'downloading'
+  | 'downloaded'
+  | 'error';
+
+export type UpdaterDisableReason =
+  | 'development'
+  | 'portable'
+  | 'unsupported-platform'
+  | null;
+
+export interface UpdaterStatusSnapshot {
+  status: UpdaterState;
+  currentVersion: string;
+  availableVersion?: string;
+  releaseDate?: string;
+  releaseNotes?: string;
+  percent?: number;
+  bytesPerSecond?: number;
+  transferred?: number;
+  total?: number;
+  error?: string;
+  reason: UpdaterDisableReason;
+  messageAr?: string;
+  canUpdate: boolean;
+  isPortable: boolean;
+  isDev: boolean;
+}
+
+export interface UpdaterActionResult {
+  ok: boolean;
+  snapshot: UpdaterStatusSnapshot;
+  error?: string;
+}
+
 export interface ElectronAPIContract {
   getSystemInfo: () => Promise<SystemInfo>;
   ensureDirectory: (dirPath: string) => Promise<DirectoryEnsureResult>;
@@ -94,6 +134,13 @@ export interface ElectronAPIContract {
   getModelConfig: () => Promise<ModelConfig>;
   saveModelConfig: (model: string) => Promise<{ success: boolean; currentModel: string; error?: string }>;
   getEmbeddedServerUrl: () => Promise<string>;
+  updater?: {
+    getStatus: () => Promise<UpdaterStatusSnapshot>;
+    checkForUpdates: () => Promise<UpdaterActionResult>;
+    downloadUpdate: () => Promise<UpdaterActionResult>;
+    quitAndInstall: () => Promise<UpdaterActionResult>;
+    onStatusChange: (callback: (snapshot: UpdaterStatusSnapshot) => void) => () => void;
+  };
   studyDb?: {
     getSources: () => Promise<{ ok: boolean; sources?: any[]; error?: string }>;
     getCurriculum: () => Promise<{ ok: boolean; units?: any[]; error?: string }>;

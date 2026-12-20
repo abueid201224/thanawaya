@@ -1,10 +1,73 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
+@theme {
+  --font-sans: 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', 'Noto Sans Arabic', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+:root {
+  --app-canvas: #dce4ee;
+  --app-surface: #f5f7fb;
+  --app-surface-muted: #e2e8f0;
+  --app-border: #94a3b8;
+  --app-ink: #020617;
+  --app-ink-secondary: #0f172a;
+  --app-ink-muted: #1e293b;
+  --app-accent: #1e40af;
+  --math-surface: #eaf0f7;
+  --math-border: #8fa0b5;
+  --math-ink: #020617;
+}
+
+.dark {
+  --app-canvas: #dce4ee;
+  --app-surface: #f5f7fb;
+  --app-surface-muted: #e2e8f0;
+  --app-border: #94a3b8;
+  --app-ink: #020617;
+  --app-ink-secondary: #0f172a;
+  --app-ink-muted: #1e293b;
+  --app-accent: #1e40af;
+  --math-surface: #eaf0f7;
+  --math-border: #8fa0b5;
+  --math-ink: #020617;
+}
+
 @layer base {
+  html {
+    font-family: var(--font-sans);
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-size: 16px;
+  }
+
   body {
-    @apply antialiased selection:bg-blue-600 selection:text-white bg-slate-50 text-slate-900;
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans Arabic', 'Cairo', sans-serif;
+    @apply antialiased selection:bg-blue-800 selection:text-white;
+    background-color: var(--app-canvas);
+    color: var(--app-ink);
+    font-family: var(--font-sans);
+    font-weight: 500;
+    line-height: 1.72;
+    font-feature-settings: "kern" 1;
+  }
+
+  h1, h2, h3, h4 {
+    text-wrap: balance;
+    line-height: 1.4;
+    color: #020617;
+  }
+
+  /* High-visibility keyboard focus ring */
+  :focus-visible {
+    outline: 2px solid var(--app-accent);
+    outline-offset: 2px;
+  }
+
+  code, pre, .font-mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
   }
 
   /* Theme-adaptive KaTeX styling and RTL/LTR bidirectional isolation */
@@ -12,30 +75,97 @@
     color: inherit;
     direction: ltr;
     unicode-bidi: isolate;
+    font-size: 1.08em;
+    line-height: 1.65;
+    letter-spacing: normal;
   }
   .katex * {
     color: inherit;
   }
+  /* Crisp joined Arabic AND accurate LTR units (m/s, cm) inside LaTeX \text{...} blocks */
+  .katex .text,
+  .katex .mord.text {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    letter-spacing: 0;
+    direction: ltr;
+    unicode-bidi: plaintext;
+  }
+  /* Full-size crisp fractions & unmistakable fraction bar */
+  .katex .mfrac {
+    font-size: 1.06em;
+    vertical-align: middle;
+  }
+  .katex .frac-line {
+    border-bottom-width: 0.09em;
+    border-color: currentColor;
+  }
+  .katex .sqrt > .sqrt-line,
+  .katex .overline .overline-line,
+  .katex .underline .underline-line {
+    border-bottom-width: 0.07em;
+    border-color: currentColor;
+  }
   .katex-display {
-    margin: 0.4rem 0;
-    padding: 0.5rem 0.75rem;
+    margin: 0.35rem 0;
+    padding: 0.55rem 0.7rem;
     max-width: 100%;
     overflow-x: auto;
     overflow-y: hidden;
     direction: ltr;
     unicode-bidi: isolate;
     text-align: center;
+    line-height: 1.85;
+  }
+  .katex-display > .katex {
+    display: inline-block;
+    white-space: nowrap;
+    font-size: 1.06em;
   }
   .math-bidi-isolate {
     direction: ltr;
     unicode-bidi: isolate;
     max-width: 100%;
   }
+  .math-ltr-inline {
+    direction: ltr;
+    unicode-bidi: isolate;
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    font-size: 0.93em;
+    color: #020617;
+    padding: 0.04rem 0.28rem;
+    margin: 0 0.14rem;
+    border-radius: 0.3rem;
+    background-color: #dce5f0;
+    border: 1px solid #b0bdd0;
+    vertical-align: baseline;
+  }
   .math-block-scroll {
     max-width: 100%;
     overflow-x: auto;
     overflow-y: hidden;
     -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(100, 116, 139, 0.45) transparent;
+  }
+  .math-formula-surface {
+    background-color: var(--math-surface);
+    border: 1px solid var(--math-border);
+    color: var(--math-ink);
+    border-radius: 0.75rem;
+    padding: 0.85rem 1rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 
@@ -150,7 +280,7 @@
     color: #0f172a !important;
     direction: rtl !important;
     text-align: right !important;
-    font-family: 'Cairo', system-ui, -apple-system, sans-serif !important;
+    font-family: 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif !important;
   }
 
   /* 4. Individual Standardized A4 Page */
@@ -317,13 +447,27 @@
   }
 
   .print-math-latex, .katex, .math-rendered, .math-bidi-isolate {
-    color: #0f172a !important;
+    color: #020617 !important;
     direction: ltr !important;
     unicode-bidi: isolate !important;
-    font-size: 1.03em !important;
+    font-size: 1.08em !important;
   }
   .katex * {
     color: inherit !important;
+  }
+  .katex .mfrac {
+    font-size: 1.1em !important;
+  }
+  .katex .frac-line {
+    border-bottom-width: 0.95pt !important;
+    border-color: #020617 !important;
+  }
+  .katex .text,
+  .katex .mord.text {
+    font-family: 'IBM Plex Sans Arabic', sans-serif !important;
+    font-weight: 600 !important;
+    direction: ltr !important;
+    unicode-bidi: plaintext !important;
   }
 
   .print-section-desc {

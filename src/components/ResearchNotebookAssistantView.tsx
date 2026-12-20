@@ -432,17 +432,17 @@ export const ResearchNotebookAssistantView: React.FC<ResearchNotebookAssistantVi
   return (
     <div dir="rtl" className="space-y-6 pb-8">
       {/* Header Banner */}
-      <section className="rounded-2xl bg-slate-900 text-white p-5 sm:p-6 border border-slate-800 shadow-sm">
+      <section className="rounded-2xl bg-slate-100 text-slate-950 p-5 sm:p-6 border border-slate-300 shadow-sm">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div className="space-y-1.5">
-            <div className="flex items-center gap-2 text-cyan-300 text-xs font-bold">
+            <div className="flex items-center gap-2 text-cyan-950 text-xs font-bold">
               <Sparkles className="w-4 h-4 shrink-0" />
               <span>المساعد البحثي الذكي وجيمناي نوتبوك — الثانوية العامة 2026 / 2027</span>
             </div>
-            <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
+            <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-950">
               المصادر الرسمية، تحليل المستندات، البحث الدلالي، والفلاش كارد
             </h1>
-            <p className="text-sm text-slate-300 max-w-3xl leading-relaxed">
+            <p className="text-sm text-slate-900 max-w-3xl leading-relaxed">
               ابحث في بوابات الوزارة وبنك المعرفة، حلل ملفات PDF وWord وExcel وPowerPoint، نفّذ
               بحثاً دلالياً ومتعدد الوسائط، وأنشئ ملخصات وتدريبات وفلاش كارد تفاعلية وفق الخبرة
               التربوية المصرية.
@@ -451,10 +451,10 @@ export const ResearchNotebookAssistantView: React.FC<ResearchNotebookAssistantVi
 
           {/* Subject Selector + Quick Stats */}
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
-            <div className="bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2 text-right">
+            <div className="bg-slate-200 border border-slate-300 rounded-xl px-3.5 py-2 text-right">
               <label
                 htmlFor="assistant-subject-select"
-                className="block text-[11px] font-bold text-cyan-300 mb-1"
+                className="block text-[11px] font-bold text-cyan-950 mb-1"
               >
                 المادة الدراسية المستهدفة
               </label>
@@ -462,7 +462,7 @@ export const ResearchNotebookAssistantView: React.FC<ResearchNotebookAssistantVi
                 id="assistant-subject-select"
                 value={selectedSubject}
                 onChange={(e) => setSelectedSubject(e.target.value as AssistantSubjectCode)}
-                className="bg-slate-900 text-white text-xs font-bold rounded-lg px-2.5 py-1.5 border border-slate-600 focus:outline-none focus:ring-2 focus:ring-cyan-400"
+                className="bg-slate-100 text-slate-950 text-xs font-bold rounded-lg px-2.5 py-1.5 border border-slate-600 focus:outline-none focus:ring-2 focus:ring-cyan-400"
               >
                 {ASSISTANT_SUBJECT_OPTIONS.map((opt) => (
                   <option key={opt.code} value={opt.code}>
@@ -473,31 +473,31 @@ export const ResearchNotebookAssistantView: React.FC<ResearchNotebookAssistantVi
             </div>
 
             <div className="grid grid-cols-2 gap-2 text-center">
-              <div className="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2">
-                <div className="text-lg font-extrabold font-mono tabular-nums text-cyan-300">
+              <div className="bg-slate-200 border border-slate-300 rounded-xl px-3 py-2">
+                <div className="text-lg font-extrabold font-mono tabular-nums text-cyan-950">
                   {analyzedDocs.length}
                 </div>
-                <div className="text-[11px] font-semibold text-slate-300">ملفات محللة</div>
+                <div className="text-[11px] font-semibold text-slate-900">ملفات محللة</div>
               </div>
-              <div className="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2">
-                <div className="text-lg font-extrabold font-mono tabular-nums text-emerald-300">
+              <div className="bg-slate-200 border border-slate-300 rounded-xl px-3 py-2">
+                <div className="text-lg font-extrabold font-mono tabular-nums text-emerald-950">
                   {masteredCount}/{flashcards.length}
                 </div>
-                <div className="text-[11px] font-semibold text-slate-300">فلاش كارد متقنة</div>
+                <div className="text-[11px] font-semibold text-slate-900">فلاش كارد متقنة</div>
               </div>
             </div>
           </div>
         </div>
 
         {/* 4 Navigation Tabs */}
-        <div className="mt-5 pt-4 border-t border-slate-800 grid grid-cols-2 lg:grid-cols-4 gap-2">
+        <div className="mt-5 pt-4 border-t border-slate-300 grid grid-cols-2 lg:grid-cols-4 gap-2">
           <button
             type="button"
             onClick={() => setActiveTab('sources_search')}
             className={`min-h-[44px] px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer ${
               activeTab === 'sources_search'
                 ? 'bg-cyan-500 text-slate-950 shadow-sm'
-                : 'bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700'
+                : 'bg-slate-200 text-slate-950 hover:bg-slate-300 border border-slate-300'
             }`}
           >
             <Search className="w-4 h-4 shrink-0" />
@@ -510,7 +510,7 @@ export const ResearchNotebookAssistantView: React.FC<ResearchNotebookAssistantVi
             className={`min-h-[44px] px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer ${
               activeTab === 'doc_analyzer'
                 ? 'bg-cyan-500 text-slate-950 shadow-sm'
-                : 'bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700'
+                : 'bg-slate-200 text-slate-950 hover:bg-slate-300 border border-slate-300'
             }`}
           >
             <FileText className="w-4 h-4 shrink-0" />
@@ -523,7 +523,7 @@ export const ResearchNotebookAssistantView: React.FC<ResearchNotebookAssistantVi
             className={`min-h-[44px] px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer ${
               activeTab === 'study_generator'
                 ? 'bg-cyan-500 text-slate-950 shadow-sm'
-                : 'bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700'
+                : 'bg-slate-200 text-slate-950 hover:bg-slate-300 border border-slate-300'
             }`}
           >
             <GraduationCap className="w-4 h-4 shrink-0" />
@@ -536,7 +536,7 @@ export const ResearchNotebookAssistantView: React.FC<ResearchNotebookAssistantVi
             className={`min-h-[44px] px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer ${
               activeTab === 'flashcards_notebook'
                 ? 'bg-cyan-500 text-slate-950 shadow-sm'
-                : 'bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700'
+                : 'bg-slate-200 text-slate-950 hover:bg-slate-300 border border-slate-300'
             }`}
           >
             <Layers className="w-4 h-4 shrink-0" />
@@ -549,14 +549,14 @@ export const ResearchNotebookAssistantView: React.FC<ResearchNotebookAssistantVi
       {activeTab === 'sources_search' && (
         <div className="space-y-6">
           {/* Curated Trusted Official Sources & Missing Resource Alert */}
-          <section className="rounded-2xl bg-white border border-slate-200 p-5 shadow-xs space-y-4">
+          <section className="rounded-2xl bg-[#f4f6fa] border border-slate-200 p-5 shadow-xs space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-3">
               <div>
                 <h2 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
                   <BookOpen className="w-5 h-5 text-blue-700" />
                   <span>دليل المصادر المصرية المعتمدة وتنبيهات توفير الكتب</span>
                 </h2>
-                <p className="text-xs text-slate-600 mt-1">
+                <p className="text-xs text-slate-900 mt-1">
                   يوضح حالة إتاحة كل مادة في بوابة وزارة التربية والتعليم وبنك المعرفة وينبهك فوراً
                   عند الحاجة لرفع ملفك الخاص.
                 </p>
@@ -617,13 +617,13 @@ export const ResearchNotebookAssistantView: React.FC<ResearchNotebookAssistantVi
                             key={portal.id}
                             type="button"
                             onClick={() => nativeDesktop.openExternalUrl(portal.url)}
-                            className="w-full min-h-[40px] text-right px-3 py-2 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-300 flex items-center justify-between gap-2 transition-colors cursor-pointer"
+                            className="w-full min-h-[40px] text-right px-3 py-2 rounded-lg bg-[#f4f6fa] hover:bg-blue-50 border border-slate-200 hover:border-blue-300 flex items-center justify-between gap-2 transition-colors cursor-pointer"
                           >
                             <div className="min-w-0">
                               <div className="text-xs font-bold text-slate-900 truncate">
                                 {portal.titleAr}
                               </div>
-                              <div className="text-[11px] font-mono text-slate-600 truncate">
+                              <div className="text-[11px] font-mono text-slate-900 truncate">
                                 {portal.domain} —{' '}
                                 {portal.accessType === 'login_required'
                                   ? 'يتطلب حساب EKB'
@@ -644,7 +644,7 @@ export const ResearchNotebookAssistantView: React.FC<ResearchNotebookAssistantVi
                         }
                         setActiveTab('doc_analyzer');
                       }}
-                      className="min-h-[40px] w-full rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3 py-2 flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                      className="min-h-[40px] w-full rounded-lg bg-slate-100 hover:bg-slate-300/80 text-slate-950 text-xs font-bold px-3 py-2 flex items-center justify-center gap-2 transition-colors cursor-pointer"
                     >
                       <Upload className="w-3.5 h-3.5" />
                       <span>رفع ملف هذه المادة للتحليل (PDF / Office)</span>
@@ -658,13 +658,13 @@ export const ResearchNotebookAssistantView: React.FC<ResearchNotebookAssistantVi
           {/* Two-column AI Discovery & Embedding Semantic Search */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Official Grounded Search */}
-            <section className="rounded-2xl bg-white border border-slate-200 p-5 shadow-xs space-y-4">
+            <section className="rounded-2xl bg-[#f4f6fa] border border-slate-200 p-5 shadow-xs space-y-4">
               <div>
                 <h2 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
                   <Search className="w-5 h-5 text-blue-700" />
                   <span>البحث الحي الموثّق في بوابات التعليم المصرية</span>
                 </h2>
-                <p className="text-xs text-slate-600 mt-1">
+                <p className="text-xs text-slate-900 mt-1">
                   يبحث في الروابط الرسمية عبر البحث المباشر ويستخرج نواتج التعلم، أو ينبّهك لتوفير
                   الملف إن كان محمياً.
                 </p>
@@ -676,7 +676,7 @@ export const ResearchNotebookAssistantView: React.FC<ResearchNotebookAssistantVi
                   value={sourceQuery}
                   onChange={(e) => setSourceQuery(e.target.value)}
                   placeholder="مثال: تكامل الدوال الأسية واللوغاريتمية أو الاتزان الأيوني..."
-                  className="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  className="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-slate-300 bg-[#f4f6fa] text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
                 />
                 <button
                   type="submit"
@@ -745,11 +745,11 @@ export const ResearchNotebookAssistantView: React.FC<ResearchNotebookAssistantVi
                           key={`${cit.url}_${i}`}
                           type="button"
                           onClick={() => nativeDesktop.openExternalUrl(cit.url)}
-                          className="w-full min-h-[40px] text-right px-3 py-2 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 flex items-center justify-between gap-2 text-xs cursor-pointer"
+                          className="w-full min-h-[40px] text-right px-3 py-2 rounded-lg bg-[#f4f6fa] hover:bg-blue-50 border border-slate-200 flex items-center justify-between gap-2 text-xs cursor-pointer"
                         >
                           <div className="min-w-0">
                             <div className="font-bold text-slate-900 truncate">{cit.title}</div>
-                            <div className="text-[11px] font-mono text-slate-500 truncate">
+                            <div className="text-[11px] font-mono text-slate-800 truncate">
                               {cit.url}
                             </div>
                           </div>
@@ -783,13 +783,13 @@ export const ResearchNotebookAssistantView: React.FC<ResearchNotebookAssistantVi
             </section>
 
             {/* Semantic & Multimodal Search (gemini-embedding-2 + cosine similarity) */}
-            <section className="rounded-2xl bg-white border border-slate-200 p-5 shadow-xs space-y-4">
+            <section className="rounded-2xl bg-[#f4f6fa] border border-slate-200 p-5 shadow-xs space-y-4">
               <div>
                 <h2 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
                   <Sparkles className="w-5 h-5 text-cyan-700" />
                   <span>البحث الدلالي ومتعدد الوسائط (Cosine Similarity)</span>
                 </h2>
-                <p className="text-xs text-slate-600 mt-1">
+                <p className="text-xs text-slate-900 mt-1">
                   يقارن استفسارك النصي أو صورة المسألة أو المقطع الصوتي دلالياً مع مستنداتك
                   المحللة وبطاقات المفاهيم ووحدات المنهج.
                 </p>
@@ -801,7 +801,7 @@ export const ResearchNotebookAssistantView: React.FC<ResearchNotebookAssistantVi
                   value={semanticQuery}
                   onChange={(e) => setSemanticQuery(e.target.value)}
                   placeholder="ابحث بالمعنى: مثال (مساحة محصورة بين منحنيين أو اتزان سلم خشن)..."
-                  className="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-600"
+                  className="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-slate-300 bg-[#f4f6fa] text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-600"
                 />
 
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
@@ -898,13 +898,13 @@ export const ResearchNotebookAssistantView: React.FC<ResearchNotebookAssistantVi
       {activeTab === 'doc_analyzer' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Upload & Config Column */}
-          <section className="lg:col-span-5 rounded-2xl bg-white border border-slate-200 p-5 shadow-xs space-y-4">
+          <section className="lg:col-span-5 rounded-2xl bg-[#f4f6fa] border border-slate-200 p-5 shadow-xs space-y-4">
             <div>
               <h2 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
                 <FileSpreadsheet className="w-5 h-5 text-blue-700" />
                 <span>رفع وتحليل المستندات الدراسية</span>
               </h2>
-              <p className="text-xs text-slate-600 mt-1">
+              <p className="text-xs text-slate-900 mt-1">
                 يدعم ملفات الوزارة والمذكرات بصيغ: <strong>PDF (.pdf)</strong> و{' '}
                 <strong>Word (.docx)</strong> و <strong>Excel (.xlsx)</strong> و{' '}
                 <strong>PowerPoint (.pptx)</strong> بحد أقصى 25 ميجابايت.
@@ -917,7 +917,7 @@ export const ResearchNotebookAssistantView: React.FC<ResearchNotebookAssistantVi
                 <div className="text-sm font-extrabold text-slate-900">
                   {selectedDocFile ? selectedDocFile.name : 'اضغط لاختيار ملف أو اسحبه هنا'}
                 </div>
-                <div className="text-xs text-slate-600 mt-1">
+                <div className="text-xs text-slate-900 mt-1">
                   {selectedDocFile
                     ? `${(selectedDocFile.size / (1024 * 1024)).toFixed(2)} MB`
                     : 'PDF, DOCX, XLSX, PPTX'}
@@ -948,7 +948,7 @@ export const ResearchNotebookAssistantView: React.FC<ResearchNotebookAssistantVi
                       onClick={() => setDocMode(mode.id as typeof docMode)}
                       className={`min-h-[40px] px-2.5 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
                         docMode === mode.id
-                          ? 'bg-slate-900 text-white border-slate-900'
+                          ? 'bg-slate-100 text-slate-950 border-slate-300'
                           : 'bg-slate-50 text-slate-800 border-slate-200 hover:bg-slate-100'
                       }`}
                     >
@@ -1015,7 +1015,7 @@ export const ResearchNotebookAssistantView: React.FC<ResearchNotebookAssistantVi
                       }`}
                     >
                       <span className="truncate">{doc.fileName}</span>
-                      <span className="text-[11px] font-mono text-slate-500 shrink-0">
+                      <span className="text-[11px] font-mono text-slate-900 shrink-0">
                         {doc.subjectCode}
                       </span>
                     </button>
@@ -1026,11 +1026,11 @@ export const ResearchNotebookAssistantView: React.FC<ResearchNotebookAssistantVi
           </section>
 
           {/* Analysis Results Column */}
-          <section className="lg:col-span-7 rounded-2xl bg-white border border-slate-200 p-5 shadow-xs space-y-5">
+          <section className="lg:col-span-7 rounded-2xl bg-[#f4f6fa] border border-slate-200 p-5 shadow-xs space-y-5">
             {!activeDocAnalysis ? (
-              <div className="h-full min-h-[320px] flex flex-col items-center justify-center text-center p-6 text-slate-500 space-y-2">
-                <FileText className="w-10 h-10 text-slate-400" />
-                <p className="text-sm font-bold text-slate-700">
+              <div className="h-full min-h-[320px] flex flex-col items-center justify-center text-center p-6 text-slate-900 space-y-2">
+                <FileText className="w-10 h-10 text-slate-800" />
+                <p className="text-sm font-bold text-slate-800">
                   لم يتم تحليل أي مستند بعد
                 </p>
                 <p className="text-xs max-w-md leading-relaxed">
@@ -1045,7 +1045,7 @@ export const ResearchNotebookAssistantView: React.FC<ResearchNotebookAssistantVi
                     <h3 className="text-base font-extrabold text-slate-900">
                       نتائج تحليل: {activeDocAnalysis.fileName}
                     </h3>
-                    <div className="text-xs text-slate-600 mt-0.5">
+                    <div className="text-xs text-slate-900 mt-0.5">
                       المادة: {activeDocAnalysis.subjectCode} — الصيغة: {activeDocAnalysis.mimeType}
                     </div>
                   </div>
@@ -1113,11 +1113,11 @@ export const ResearchNotebookAssistantView: React.FC<ResearchNotebookAssistantVi
                           <div className="text-xs font-bold text-slate-900">
                             <MixedTextRenderer text={formula.title} inline />
                           </div>
-                          <div className="bg-white rounded-lg border border-slate-200 p-2 overflow-x-auto">
+                          <div className="bg-[#f4f6fa] rounded-lg border border-slate-200 p-2 overflow-x-auto">
                             <MathRenderer latex={formula.latex} block />
                           </div>
                           {formula.note && (
-                            <p className="text-[11px] text-slate-600">
+                            <p className="text-[11px] text-slate-900">
                               <MixedTextRenderer text={formula.note} inline />
                             </p>
                           )}
@@ -1157,13 +1157,13 @@ export const ResearchNotebookAssistantView: React.FC<ResearchNotebookAssistantVi
       {/* TAB 3: EGYPTIAN PEDAGOGICAL STUDY PACK GENERATOR */}
       {activeTab === 'study_generator' && (
         <div className="space-y-6">
-          <section className="rounded-2xl bg-white border border-slate-200 p-5 shadow-xs space-y-4">
+          <section className="rounded-2xl bg-[#f4f6fa] border border-slate-200 p-5 shadow-xs space-y-4">
             <div>
               <h2 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
                 <GraduationCap className="w-5 h-5 text-emerald-700" />
                 <span>إعداد الملخصات والتدريبات والاختبارات (مواصفات الثانوية المصرية)</span>
               </h2>
-              <p className="text-xs text-slate-600 mt-1">
+              <p className="text-xs text-slate-900 mt-1">
                 ينتج حقيبة دراسية متكاملة + إضافتها تلقائياً إلى بطاقات جيمناي نوتبوك للمراجعة.
               </p>
             </div>
@@ -1241,7 +1241,7 @@ export const ResearchNotebookAssistantView: React.FC<ResearchNotebookAssistantVi
               {/* Summary & Traps */}
               <section
                 data-printable-card="true"
-                className="rounded-2xl bg-white border border-slate-200 p-5 shadow-xs space-y-4 avoid-page-break"
+                className="rounded-2xl bg-[#f4f6fa] border border-slate-200 p-5 shadow-xs space-y-4 avoid-page-break"
               >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-3">
                   <h3 className="text-base font-extrabold text-slate-900">
@@ -1288,7 +1288,7 @@ export const ResearchNotebookAssistantView: React.FC<ResearchNotebookAssistantVi
                         <div className="text-xs font-bold text-slate-900">
                           <MixedTextRenderer text={f.title} inline />
                         </div>
-                        <div className="bg-white rounded-lg border border-slate-200 p-2 overflow-x-auto">
+                        <div className="bg-[#f4f6fa] rounded-lg border border-slate-200 p-2 overflow-x-auto">
                           <MathRenderer latex={f.latex} block />
                         </div>
                       </div>
@@ -1298,7 +1298,7 @@ export const ResearchNotebookAssistantView: React.FC<ResearchNotebookAssistantVi
               </section>
 
               {/* Guided Exercises */}
-              <section className="rounded-2xl bg-white border border-slate-200 p-5 shadow-xs space-y-3">
+              <section className="rounded-2xl bg-[#f4f6fa] border border-slate-200 p-5 shadow-xs space-y-3">
                 <h3 className="text-base font-extrabold text-slate-900">
                   التدريبات الموجّهة بالتلميحات المتدرجة ({studyPack.exercises.length})
                 </h3>
@@ -1359,7 +1359,7 @@ export const ResearchNotebookAssistantView: React.FC<ResearchNotebookAssistantVi
               </section>
 
               {/* Interactive Quiz */}
-              <section className="rounded-2xl bg-white border border-slate-200 p-5 shadow-xs space-y-3">
+              <section className="rounded-2xl bg-[#f4f6fa] border border-slate-200 p-5 shadow-xs space-y-3">
                 <h3 className="text-base font-extrabold text-slate-900">
                   اختبار تقييمي مطابق لنواتج التعلم ({studyPack.quizQuestions.length} أسئلة)
                 </h3>
@@ -1373,7 +1373,7 @@ export const ResearchNotebookAssistantView: React.FC<ResearchNotebookAssistantVi
                         data-printable-card="true"
                         className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3 avoid-page-break"
                       >
-                        <div className="text-[11px] font-bold text-slate-600">
+                        <div className="text-[11px] font-bold text-slate-900">
                           ناتج التعلم: {q.learningOutcome}
                         </div>
                         <div className="text-sm font-extrabold text-slate-900 leading-relaxed">
@@ -1383,7 +1383,7 @@ export const ResearchNotebookAssistantView: React.FC<ResearchNotebookAssistantVi
                           {q.options.map((opt, optIdx) => {
                             const isSelected = chosen === optIdx;
                             const isCorrect = q.correctIndex === optIdx;
-                            let btnStyle = 'bg-white border-slate-200 text-slate-900 hover:bg-slate-100';
+                            let btnStyle = 'bg-[#f4f6fa] border-slate-200 text-slate-900 hover:bg-slate-100';
                             if (isAnswered) {
                               if (isCorrect) {
                                 btnStyle = 'bg-emerald-100 border-emerald-500 text-emerald-950 font-bold';
@@ -1406,7 +1406,7 @@ export const ResearchNotebookAssistantView: React.FC<ResearchNotebookAssistantVi
                           })}
                         </div>
                         {isAnswered && (
-                          <div className="rounded-lg bg-white border border-slate-200 p-3 text-xs text-slate-800 leading-relaxed">
+                          <div className="rounded-lg bg-[#f4f6fa] border border-slate-200 p-3 text-xs text-slate-800 leading-relaxed">
                             <strong>التفسير التربوي:</strong> <MixedTextRenderer text={q.explanation} />
                           </div>
                         )}
@@ -1424,14 +1424,14 @@ export const ResearchNotebookAssistantView: React.FC<ResearchNotebookAssistantVi
       {activeTab === 'flashcards_notebook' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Interactive Study Deck */}
-          <section className="lg:col-span-7 rounded-2xl bg-white border border-slate-200 p-5 shadow-xs space-y-4">
+          <section className="lg:col-span-7 rounded-2xl bg-[#f4f6fa] border border-slate-200 p-5 shadow-xs space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-3">
               <div>
                 <h2 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
                   <Layers className="w-5 h-5 text-cyan-700" />
                   <span>بطاقات الاستذكار التفاعلية (Gemini Notebook Flashcards)</span>
                 </h2>
-                <p className="text-xs text-slate-600 mt-0.5">
+                <p className="text-xs text-slate-900 mt-0.5">
                   انقر على البطاقة لقلبها بين السؤال والإجابة، وحدد مستوى إتقانك.
                 </p>
               </div>
@@ -1450,9 +1450,9 @@ export const ResearchNotebookAssistantView: React.FC<ResearchNotebookAssistantVi
             </div>
 
             {!currentCard ? (
-              <div className="min-h-[260px] flex flex-col items-center justify-center text-center text-slate-500 space-y-2">
-                <Layers className="w-9 h-9 text-slate-400" />
-                <p className="text-sm font-bold text-slate-700">لا توجد بطاقات لهذه المادة بعد</p>
+              <div className="min-h-[260px] flex flex-col items-center justify-center text-center text-slate-900 space-y-2">
+                <Layers className="w-9 h-9 text-slate-800" />
+                <p className="text-sm font-bold text-slate-800">لا توجد بطاقات لهذه المادة بعد</p>
                 <p className="text-xs">أضف بطاقة يدوياً من الجانب أو ولّد حزمة بطاقات من مستنداتك.</p>
               </div>
             ) : (
@@ -1480,33 +1480,33 @@ export const ResearchNotebookAssistantView: React.FC<ResearchNotebookAssistantVi
                   }}
                   className={`min-h-[260px] rounded-2xl border-2 p-6 flex flex-col justify-between transition-colors cursor-pointer select-none avoid-page-break ${
                     isCardFlipped
-                      ? 'bg-emerald-950 border-emerald-700 text-white'
-                      : 'bg-slate-900 border-slate-700 text-white'
+                      ? 'bg-emerald-100 border-emerald-300 text-slate-950'
+                      : 'bg-slate-100 border-slate-300 text-slate-950'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2 text-xs font-bold">
-                    <span className={isCardFlipped ? 'text-emerald-300' : 'text-cyan-300'}>
+                    <span className={isCardFlipped ? 'text-emerald-950' : 'text-cyan-950'}>
                       {isCardFlipped ? 'الظهر — الإجابة النموذجية' : 'الوجه — سؤال المفهوم'}
                     </span>
-                    <span className="flex items-center gap-1 text-slate-300">
+                    <span className="flex items-center gap-1 text-slate-900">
                       <FlipHorizontal2 className="w-4 h-4" />
                       <span>انقر للقلب</span>
                     </span>
                   </div>
 
                   <div className="my-auto py-4 text-center space-y-3">
-                    <div className="text-base sm:text-lg font-extrabold leading-relaxed text-white">
+                    <div className="text-base sm:text-lg font-extrabold leading-relaxed text-slate-950">
                       <MixedTextRenderer text={isCardFlipped ? currentCard.back : currentCard.front} />
                     </div>
 
                     {isCardFlipped && currentCard.formulaLatex && (
-                      <div className="rounded-xl bg-white text-slate-900 p-3 overflow-x-auto">
+                      <div className="rounded-xl bg-[#f4f6fa] text-slate-900 p-3 overflow-x-auto">
                         <MathRenderer latex={currentCard.formulaLatex} block />
                       </div>
                     )}
                   </div>
 
-                  <div className="flex items-center justify-between text-[11px] text-slate-300">
+                  <div className="flex items-center justify-between text-[11px] text-slate-900">
                     <span>{currentCard.sourceLabel || 'جيمناي نوتبوك'}</span>
                     <span>
                       الحالة: {currentCard.masteryStatus === 'mastered' ? 'متقنة' : 'قيد المراجعة'}
@@ -1591,13 +1591,13 @@ export const ResearchNotebookAssistantView: React.FC<ResearchNotebookAssistantVi
           </section>
 
           {/* Add Custom Flashcard Panel */}
-          <section className="lg:col-span-5 rounded-2xl bg-white border border-slate-200 p-5 shadow-xs space-y-4">
+          <section className="lg:col-span-5 rounded-2xl bg-[#f4f6fa] border border-slate-200 p-5 shadow-xs space-y-4">
             <div>
               <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
                 <Plus className="w-5 h-5 text-blue-700" />
                 <span>إضافة بطاقة فلاش كارد جديدة يدوياً</span>
               </h3>
-              <p className="text-xs text-slate-600 mt-1">
+              <p className="text-xs text-slate-900 mt-1">
                 تُحفظ تلقائياً في متصفحك وتُدرج ضمن ملف النسخ الاحتياطي JSON.
               </p>
             </div>
@@ -1663,7 +1663,7 @@ export const ResearchNotebookAssistantView: React.FC<ResearchNotebookAssistantVi
               <button
                 type="submit"
                 disabled={!newCardFront.trim() || !newCardBack.trim()}
-                className="w-full min-h-[42px] rounded-xl bg-slate-900 hover:bg-slate-800 disabled:bg-slate-300 text-white text-xs font-bold px-4 py-2 flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full min-h-[42px] rounded-xl bg-slate-100 hover:bg-slate-300/80 disabled:bg-slate-300 text-slate-950 text-xs font-bold px-4 py-2 flex items-center justify-center gap-2 cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 <span>حفظ البطاقة في نوتبوك</span>

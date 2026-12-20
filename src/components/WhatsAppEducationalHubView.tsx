@@ -457,19 +457,19 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
     <div className="space-y-6 animate-in fade-in duration-300">
       {/* Toast Notification */}
       {toastNotice && (
-        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-emerald-600 text-white px-5 py-2.5 rounded-2xl shadow-xl flex items-center gap-2 text-xs font-bold border border-emerald-400/30 animate-in slide-in-from-top-3">
+        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-emerald-700 text-white px-5 py-2.5 rounded-2xl shadow-xl flex items-center gap-2 text-xs font-bold border border-emerald-400/30 animate-in slide-in-from-top-3">
           <CheckCircle2 className="w-4 h-4 shrink-0" />
           <span>{toastNotice}</span>
         </div>
       )}
 
       {/* Top Banner & Hub Header - Windows Light Theme UI */}
-      <div className="rounded-2xl bg-white border border-slate-200 p-6 lg:p-7 shadow-xs relative overflow-hidden">
+      <div className="rounded-2xl bg-[#f4f6fa] border border-slate-200 p-6 lg:p-7 shadow-xs relative overflow-hidden">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
           <div className="space-y-2 max-w-2xl">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold border border-blue-200">
-                <MessageCircle className="w-3.5 h-3.5 text-blue-600" />
+                <MessageCircle className="w-3.5 h-3.5 text-blue-800" />
                 <span>منظومة ربط منصات الواتساب التعليمية</span>
               </span>
 
@@ -479,14 +479,14 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
                 className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border transition-all cursor-pointer shadow-xs ${
                   pollingConfig.isEnabled
                     ? 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100'
-                    : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200'
+                    : 'bg-slate-100 text-slate-900 border-slate-200 hover:bg-slate-200'
                 }`}
                 title="انقر لفتح شاشة رادار الكشف وقائمة الانتظار"
               >
-                <Radio className={`w-3.5 h-3.5 ${pollingConfig.isEnabled ? 'text-emerald-600 animate-pulse' : 'text-slate-400'}`} />
+                <Radio className={`w-3.5 h-3.5 ${pollingConfig.isEnabled ? 'text-emerald-800 animate-pulse' : 'text-slate-800'}`} />
                 <span>رادار واتساب ويب: {pollingConfig.isEnabled ? `نشط (فحص كل ${pollingConfig.intervalSeconds}ث)` : 'متوقف'}</span>
                 {pendingQueueCount > 0 && (
-                  <span className="px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[10px] font-mono">
+                  <span className="px-1.5 py-0.2 rounded-full bg-rose-700 text-white text-[10px] font-mono">
                     {pendingQueueCount} جديد
                   </span>
                 )}
@@ -499,7 +499,7 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
                 Live Polling Engine
               </span>
             </h2>
-            <p className="text-slate-600 text-xs sm:text-sm leading-relaxed">
+            <p className="text-slate-900 text-xs sm:text-sm leading-relaxed">
               فحص دوري لرسائل واتساب ويب لاكتشاف روابط شيتات الـ PDF وفيديوهات الحصص تلقائياً، وإدراجها في قائمة انتظار ذكية لتأكيد الحفظ في مسار جهاز الطالب المخصص لكل مادة.
             </p>
           </div>
@@ -522,14 +522,14 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
               className="bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200 px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-xs"
               title="محاكاة وصول رابط شيت أو فيديو جديد من المدرسين لاختبار الكشف الآلي"
             >
-              <Zap className="w-4 h-4 text-violet-600" />
+              <Zap className="w-4 h-4 text-violet-800" />
               <span>محاكاة وصول رابط</span>
             </button>
 
             {pendingQueueCount > 0 && (
               <button
                 onClick={handleImportAllPending}
-                className="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-xs"
+                className="bg-emerald-700 hover:bg-emerald-700 text-white px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-xs"
                 title="استيراد كافة الروابط المعلقة في قائمة الانتظار دفعة واحدة"
               >
                 <CheckCheck className="w-4 h-4" />
@@ -539,10 +539,10 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
 
             <button
               onClick={() => setIsAddTeacherModalOpen(true)}
-              className="bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-xs"
+              className="bg-[#f4f6fa] hover:bg-slate-50 text-slate-800 border border-slate-300 px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-xs"
               title="تسجيل مدرس جديد أو منصة جديدة"
             >
-              <Plus className="w-4 h-4 text-blue-600" />
+              <Plus className="w-4 h-4 text-blue-800" />
               <span>تسجيل مدرس</span>
             </button>
           </div>
@@ -556,7 +556,7 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
                 <Smartphone className="w-4 h-4" />
               </div>
               <div>
-                <div className="text-[11px] text-slate-500">رقم الطالب المشترك بالخدمة:</div>
+                <div className="text-[11px] text-slate-800">رقم الطالب المشترك بالخدمة:</div>
                 <div className="font-bold text-slate-900 font-mono text-sm">{studentConfig.phoneNumber}</div>
               </div>
             </div>
@@ -567,7 +567,7 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
                 setEditDirInput(studentConfig.defaultStorageDirectory);
                 setIsEditStudentModalOpen(true);
               }}
-              className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-emerald-700 text-[11px] font-bold transition-all cursor-pointer shadow-xs"
+              className="px-2.5 py-1 rounded-lg bg-[#f4f6fa] border border-slate-200 hover:bg-slate-100 text-emerald-700 text-[11px] font-bold transition-all cursor-pointer shadow-xs"
             >
               تعديل الرقم
             </button>
@@ -579,7 +579,7 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
                 <HardDrive className="w-4 h-4" />
               </div>
               <div className="min-w-0">
-                <div className="text-[11px] text-slate-500">دليل حفظ الوسائط الرئيسي:</div>
+                <div className="text-[11px] text-slate-800">دليل حفظ الوسائط الرئيسي:</div>
                 <div className="font-mono text-slate-800 text-[11px] truncate font-semibold" title={studentConfig.defaultStorageDirectory}>
                   {studentConfig.defaultStorageDirectory}
                 </div>
@@ -600,10 +600,10 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
               )}
               <button
                 onClick={() => handleCopyText('storage_root', studentConfig.defaultStorageDirectory, 'دليل الحفظ')}
-                className="p-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 hover:text-slate-900 transition-all cursor-pointer shrink-0 shadow-xs"
+                className="p-1.5 rounded-lg bg-[#f4f6fa] border border-slate-200 hover:bg-slate-100 text-slate-900 hover:text-slate-900 transition-all cursor-pointer shrink-0 shadow-xs"
                 title="نسخ مسار مجلد التخزين"
               >
-                {copiedId === 'storage_root' ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                {copiedId === 'storage_root' ? <Check className="w-3.5 h-3.5 text-emerald-800" /> : <Copy className="w-3.5 h-3.5" />}
               </button>
             </div>
           </div>
@@ -614,9 +614,9 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
                 <Radio className="w-4 h-4" />
               </div>
               <div>
-                <div className="text-[11px] text-slate-500">إحصاءات كشف الرادار:</div>
+                <div className="text-[11px] text-slate-800">إحصاءات كشف الرادار:</div>
                 <div className="font-bold text-slate-900">
-                  <span className="text-blue-600 font-mono">{pollingConfig.totalDetectedCount}</span> روابط مكتشفة • <span className="text-violet-600 font-mono">{pollingConfig.totalPolledCount}</span> دورات فحص
+                  <span className="text-blue-800 font-mono">{pollingConfig.totalDetectedCount}</span> روابط مكتشفة • <span className="text-violet-800 font-mono">{pollingConfig.totalPolledCount}</span> دورات فحص
                 </div>
               </div>
             </div>
@@ -631,14 +631,14 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
       </div>
 
       {/* Main Nav Tabs - Clean Windows Light segmented control */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-1.5 bg-white border border-slate-200 rounded-2xl shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-1.5 bg-[#f4f6fa] border border-slate-200 rounded-2xl shadow-xs">
         <div className="flex flex-wrap items-center gap-1.5 p-1 bg-slate-100/80 rounded-xl">
           <button
             onClick={() => setActiveTab('teachers')}
             className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer ${
               activeTab === 'teachers'
                 ? 'bg-blue-600 text-white shadow-xs'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'
+                : 'text-slate-900 hover:text-slate-900 hover:bg-slate-200/50'
             }`}
           >
             <User className="w-4 h-4" />
@@ -650,7 +650,7 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
             className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer ${
               activeTab === 'library'
                 ? 'bg-blue-600 text-white shadow-xs'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'
+                : 'text-slate-900 hover:text-slate-900 hover:bg-slate-200/50'
             }`}
           >
             <FolderOpen className="w-4 h-4" />
@@ -663,13 +663,13 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
             className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer ${
               activeTab === 'radar_queue'
                 ? 'bg-blue-600 text-white shadow-xs'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'
+                : 'text-slate-900 hover:text-slate-900 hover:bg-slate-200/50'
             }`}
           >
             <Radio className="w-4 h-4" />
             <span>رادار الكشف وقائمة الانتظار</span>
             {pendingQueueCount > 0 && (
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-rose-500 text-white">
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-rose-700 text-white">
                 {pendingQueueCount}
               </span>
             )}
@@ -680,7 +680,7 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
             className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer ${
               activeTab === 'monthly_pacing'
                 ? 'bg-blue-600 text-white shadow-xs'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'
+                : 'text-slate-900 hover:text-slate-900 hover:bg-slate-200/50'
             }`}
           >
             <Calendar className="w-4 h-4" />
@@ -688,8 +688,8 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
           </button>
         </div>
 
-        <div className="text-xs text-slate-500 px-3 py-1 flex items-center gap-2 font-medium">
-          <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+        <div className="text-xs text-slate-800 px-3 py-1 flex items-center gap-2 font-medium">
+          <Sparkles className="w-3.5 h-3.5 text-amber-950" />
           <span>كشف آلي للميتاداتا وروابط الـ PDF والفيديوهات</span>
         </div>
       </div>
@@ -713,7 +713,7 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
               return (
                 <div
                   key={teacher.id}
-                  className="bg-white border border-slate-200 hover:border-blue-400 rounded-2xl p-5 space-y-4 shadow-xs flex flex-col justify-between transition-all"
+                  className="bg-[#f4f6fa] border border-slate-200 hover:border-blue-400 rounded-2xl p-5 space-y-4 shadow-xs flex flex-col justify-between transition-all"
                 >
                   <div className="space-y-3">
                     {/* Header: Avatar, Name & Subject */}
@@ -747,40 +747,40 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
                     {/* Platform & Group Details */}
                     <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2 text-xs">
                       <div className="flex items-center justify-between text-slate-700">
-                        <span className="text-slate-500">المنصة:</span>
+                        <span className="text-slate-800">المنصة:</span>
                         <span className="font-semibold text-slate-800">{teacher.platformName}</span>
                       </div>
                       <div className="flex items-center justify-between text-slate-700">
-                        <span className="text-slate-500">جروب الواتساب:</span>
+                        <span className="text-slate-800">جروب الواتساب:</span>
                         <span className="font-semibold text-emerald-700 truncate max-w-[170px]" title={teacher.groupName}>
                           {teacher.groupName}
                         </span>
                       </div>
                       <div className="flex items-center justify-between text-slate-700">
-                        <span className="text-slate-500">مواعيد الحصص:</span>
+                        <span className="text-slate-800">مواعيد الحصص:</span>
                         <span className="font-medium text-amber-700">{teacher.lectureDays}</span>
                       </div>
                     </div>
 
                     {/* Local Folder Path Tag */}
                     <div className="bg-slate-50 border border-slate-200 rounded-xl p-2.5 flex items-center justify-between gap-2 text-[11px]">
-                      <div className="flex items-center gap-1.5 text-slate-600 min-w-0">
-                        <Folder className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                      <div className="flex items-center gap-1.5 text-slate-900 min-w-0">
+                        <Folder className="w-3.5 h-3.5 text-blue-800 shrink-0" />
                         <span className="font-mono text-slate-700 truncate" title={teacher.localFolderPath}>
                           {teacher.localFolderPath}
                         </span>
                       </div>
                       <button
                         onClick={() => handleCopyText(`path_${teacher.id}`, teacher.localFolderPath, 'مسار مجلد المدرس')}
-                        className="p-1 rounded-md bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 hover:text-slate-900 transition-all cursor-pointer shrink-0 shadow-xs"
+                        className="p-1 rounded-md bg-[#f4f6fa] border border-slate-200 hover:bg-slate-100 text-slate-900 hover:text-slate-900 transition-all cursor-pointer shrink-0 shadow-xs"
                         title="نسخ مسار المجلد على جهازك"
                       >
-                        {copiedId === `path_${teacher.id}` ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
+                        {copiedId === `path_${teacher.id}` ? <Check className="w-3 h-3 text-emerald-800" /> : <Copy className="w-3 h-3" />}
                       </button>
                     </div>
 
                     {teacher.activeNotes && (
-                      <p className="text-[11px] text-slate-600 bg-amber-50/70 p-2.5 rounded-xl border border-amber-200/80 leading-relaxed">
+                      <p className="text-[11px] text-slate-900 bg-amber-50/70 p-2.5 rounded-xl border border-amber-200/80 leading-relaxed">
                         💡 {teacher.activeNotes}
                       </p>
                     )}
@@ -802,7 +802,7 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
                               }).catch(() => handleCopyText(`wa_chat_${teacher.id}`, chatUrl, 'رابط WhatsApp Web'));
                             }
                           }}
-                          className="flex-1 flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all shadow-xs"
+                          className="flex-1 flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-700 text-white text-xs font-bold transition-all shadow-xs"
                           title="فتح WhatsApp Web للتواصل المباشر مع المدرس"
                         >
                           <MessageCircle className="w-3.5 h-3.5" />
@@ -810,10 +810,10 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
                         </a>
                         <button
                           onClick={() => handleCopyText(`wa_chat_${teacher.id}`, chatUrl, 'رابط WhatsApp Web')}
-                          className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 border border-slate-200 transition-all cursor-pointer shrink-0"
+                          className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 hover:text-slate-900 border border-slate-200 transition-all cursor-pointer shrink-0"
                           title="نسخ رابط WhatsApp Web في حال تعذر الفتح التلقائي"
                         >
-                          {copiedId === `wa_chat_${teacher.id}` ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                          {copiedId === `wa_chat_${teacher.id}` ? <Check className="w-3.5 h-3.5 text-emerald-800" /> : <Copy className="w-3.5 h-3.5" />}
                         </button>
                       </div>
 
@@ -830,18 +830,18 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
                               }).catch(() => handleCopyText(`wa_hw_${teacher.id}`, homeworkUrl, 'رابط إرسال الواجب'));
                             }
                           }}
-                          className="flex-1 flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-bold transition-all shadow-xs"
+                          className="flex-1 flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-[#f4f6fa] hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-bold transition-all shadow-xs"
                           title="إرسال شيت الواجب وحل التدريبات للمساعدين عبر WhatsApp Web"
                         >
-                          <Send className="w-3.5 h-3.5 text-blue-600" />
+                          <Send className="w-3.5 h-3.5 text-blue-800" />
                           <span className="truncate">إرسال الواجب</span>
                         </a>
                         <button
                           onClick={() => handleCopyText(`wa_hw_${teacher.id}`, homeworkUrl, 'رابط إرسال الواجب')}
-                          className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 border border-slate-200 transition-all cursor-pointer shrink-0"
+                          className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 hover:text-slate-900 border border-slate-200 transition-all cursor-pointer shrink-0"
                           title="نسخ رابط تسليم الواجب في حال تعذر الفتح التلقائي"
                         >
-                          {copiedId === `wa_hw_${teacher.id}` ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                          {copiedId === `wa_hw_${teacher.id}` ? <Check className="w-3.5 h-3.5 text-emerald-800" /> : <Copy className="w-3.5 h-3.5" />}
                         </button>
                       </div>
                     </div>
@@ -857,7 +857,7 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
                         className="py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-700 hover:text-slate-900 flex items-center justify-center gap-1 transition-all cursor-pointer"
                       >
                         <span>الوسائط ({teacher.materialsCount || 0})</span>
-                        <ChevronRight className="w-3 h-3 text-blue-600" />
+                        <ChevronRight className="w-3 h-3 text-blue-800" />
                       </button>
 
                       <button
@@ -865,7 +865,7 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
                         className="py-1.5 rounded-xl bg-violet-50 hover:bg-violet-100 border border-violet-200 text-[11px] font-bold text-violet-700 flex items-center justify-center gap-1 transition-all cursor-pointer"
                         title="محاكاة إرسال رابط شيت جديد من هذا المدرس تحديداً"
                       >
-                        <Zap className="w-3 h-3 text-violet-600" />
+                        <Zap className="w-3 h-3 text-violet-800" />
                         <span>محاكاة إرسال رابط</span>
                       </button>
                     </div>
@@ -883,12 +883,12 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
       {activeTab === 'library' && (
         <div className="space-y-5">
           {/* Storage & Organization Dashboard Bar */}
-          <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xs">
+          <div className="bg-[#f4f6fa] border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xs">
             {/* Top row: Search, Filter, and Organization Mode Switcher */}
             <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
               {/* Search Box */}
               <div className="relative flex-1 max-w-md">
-                <Search className="w-4 h-4 text-slate-400 absolute right-3 top-3" />
+                <Search className="w-4 h-4 text-slate-800 absolute right-3 top-3" />
                 <input
                   id="contextual-search-input"
                   data-search-input="true"
@@ -896,13 +896,13 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="ابحث في عنوان الحصة، اسم المدرس، أو مسار الملف (Ctrl+F)..."
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl pr-9 pl-4 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-600 focus:bg-white transition-all"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl pr-9 pl-4 py-2 text-xs text-slate-900 placeholder-slate-700 focus:outline-none focus:border-blue-600 focus:bg-white transition-all"
                 />
               </div>
 
               {/* View / Grouping Mode Selector */}
               <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs self-start lg:self-auto">
-                <span className="text-slate-500 px-2 font-medium flex items-center gap-1">
+                <span className="text-slate-800 px-2 font-medium flex items-center gap-1">
                   <SlidersHorizontal className="w-3.5 h-3.5" />
                   <span>طريقة التنظيم:</span>
                 </span>
@@ -914,7 +914,7 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
                   className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer font-bold flex items-center gap-1.5 ${
                     libraryGroupBy === 'subject'
                       ? 'bg-blue-600 text-white shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
+                      : 'text-slate-900 hover:text-slate-900'
                   }`}
                   title="تنظيم تلقائي مصنف حسب المادة الدراسية"
                 >
@@ -930,7 +930,7 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
                   className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer font-bold flex items-center gap-1.5 ${
                     libraryGroupBy === 'teacher'
                       ? 'bg-blue-600 text-white shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
+                      : 'text-slate-900 hover:text-slate-900'
                   }`}
                   title="تنظيم تلقائي مصنف حسب المدرس والمنصة"
                 >
@@ -946,7 +946,7 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
                   className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer font-bold flex items-center gap-1.5 ${
                     libraryGroupBy === 'flat'
                       ? 'bg-blue-600 text-white shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
+                      : 'text-slate-900 hover:text-slate-900'
                   }`}
                   title="عرض شبكي موحد لكافة الملفات"
                 >
@@ -969,8 +969,8 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
                     onClick={() => setSelectedFileType(ft.id)}
                     className={`px-2.5 py-1.5 rounded-lg transition-all cursor-pointer font-bold flex items-center gap-1 ${
                       selectedFileType === ft.id
-                        ? 'bg-white text-blue-700 shadow-xs border border-slate-200'
-                        : 'text-slate-600 hover:text-slate-900'
+                        ? 'bg-[#f4f6fa] text-blue-700 shadow-xs border border-slate-200'
+                        : 'text-slate-900 hover:text-slate-900'
                     }`}
                   >
                     {ft.icon && <ft.icon className="w-3 h-3" />}
@@ -982,7 +982,7 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
 
             {/* Subject Indicator Chips & Quick Filter */}
             <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs pt-1 border-t border-slate-100">
-              <span className="text-slate-500 shrink-0 font-medium">مؤشرات الكورسات:</span>
+              <span className="text-slate-800 shrink-0 font-medium">مؤشرات الكورسات:</span>
               {[
                 { code: 'ALL', name: 'كافة المواد' },
                 { code: 'CALCULUS', name: 'التفاضل والتكامل' },
@@ -1046,7 +1046,7 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
                   return (
                     <div
                       key={grp.key}
-                      className="bg-white border border-slate-200 rounded-2xl p-5 space-y-4 shadow-xs"
+                      className="bg-[#f4f6fa] border border-slate-200 rounded-2xl p-5 space-y-4 shadow-xs"
                     >
                       {/* Course Header Banner */}
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
@@ -1065,7 +1065,7 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
                                 </span>
                               )}
                             </div>
-                            <div className="text-xs text-slate-500 flex items-center gap-2 mt-0.5 font-medium">
+                            <div className="text-xs text-slate-800 flex items-center gap-2 mt-0.5 font-medium">
                               <span>مسار الحفظ:</span>
                               <span className="font-mono text-slate-700 bg-slate-100 px-2 py-0.5 rounded">
                                 {grp.folderPath}
@@ -1119,7 +1119,7 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
                   return (
                     <div
                       key={grp.key}
-                      className="bg-white border border-slate-200 rounded-2xl p-5 space-y-4 shadow-xs"
+                      className="bg-[#f4f6fa] border border-slate-200 rounded-2xl p-5 space-y-4 shadow-xs"
                     >
                       {/* Teacher Header Banner */}
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
@@ -1138,7 +1138,7 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
                                 </span>
                               )}
                             </div>
-                            <div className="text-xs text-slate-500 mt-0.5 font-medium">{grp.subtitle}</div>
+                            <div className="text-xs text-slate-800 mt-0.5 font-medium">{grp.subtitle}</div>
                           </div>
                         </div>
 
@@ -1187,10 +1187,10 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
           )}
 
           {filteredMaterials.length === 0 && (
-            <div className="bg-white border border-slate-200 rounded-2xl p-12 text-center space-y-3">
-              <FolderArchive className="w-12 h-12 text-slate-400 mx-auto" />
+            <div className="bg-[#f4f6fa] border border-slate-200 rounded-2xl p-12 text-center space-y-3">
+              <FolderArchive className="w-12 h-12 text-slate-800 mx-auto" />
               <h4 className="text-base font-bold text-slate-800">لا توجد وسائط تطابق معايير البحث</h4>
-              <p className="text-xs text-slate-500 max-w-md mx-auto">
+              <p className="text-xs text-slate-800 max-w-md mx-auto">
                 جرب تغيير خيارات الفلترة أو استخدام كلمة بحث مختلفة للوصول إلى مذكراتك وفيديوهاتك.
               </p>
               <button
@@ -1215,7 +1215,7 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
       {activeTab === 'radar_queue' && (
         <div className="space-y-6">
           {/* Radar Control & Status Dashboard */}
-          <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs space-y-5">
+          <div className="bg-[#f4f6fa] border border-slate-200 rounded-2xl p-5 shadow-xs space-y-5">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-100">
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-xs">
@@ -1228,14 +1228,14 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
                       className={`text-[11px] px-2.5 py-0.5 rounded-full font-bold border ${
                         pollingConfig.isEnabled
                           ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                          : 'bg-slate-100 text-slate-600 border-slate-200'
+                          : 'bg-slate-100 text-slate-900 border-slate-200'
                       }`}
                     >
                       {pollingConfig.isEnabled ? 'المراقبة الآلية نشطة' : 'المراقبة متوقفة'}
                     </span>
                   </div>
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    يفحص الميتاداتا دورياً كل <span className="font-bold text-blue-600 font-mono">{pollingConfig.intervalSeconds} ثانية</span> لكشف ملفات PDF والفيديوهات والروابط المشتركة.
+                  <p className="text-xs text-slate-800 mt-0.5">
+                    يفحص الميتاداتا دورياً كل <span className="font-bold text-blue-800 font-mono">{pollingConfig.intervalSeconds} ثانية</span> لكشف ملفات PDF والفيديوهات والروابط المشتركة.
                   </p>
                 </div>
               </div>
@@ -1257,7 +1257,7 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
                   className="bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200 px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-xs"
                   title="محاكاة وصول رابط شيت أو فيديو جديد من المدرسين"
                 >
-                  <Zap className="w-3.5 h-3.5 text-violet-600" />
+                  <Zap className="w-3.5 h-3.5 text-violet-800" />
                   <span>محاكاة وصول رابط</span>
                 </button>
 
@@ -1266,13 +1266,13 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
                   className="bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer shadow-xs"
                   title="لصق نص رسالة من واتساب ويب لتحليلها واستخراج الروابط فورياً"
                 >
-                  <ClipboardPaste className="w-3.5 h-3.5 text-blue-600" />
+                  <ClipboardPaste className="w-3.5 h-3.5 text-blue-800" />
                   <span>تحليل رسالة يدوياً</span>
                 </button>
 
                 <button
                   onClick={() => setIsPollingSettingsModalOpen(true)}
-                  className="p-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-600 hover:text-slate-900 transition-all cursor-pointer shadow-xs"
+                  className="p-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-900 hover:text-slate-900 transition-all cursor-pointer shadow-xs"
                   title="إعدادات الرادار والفحص الدوري"
                 >
                   <Sliders className="w-4 h-4" />
@@ -1283,25 +1283,25 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
             {/* Quick Metrics Bar */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
               <div className="bg-slate-50 border border-slate-200 rounded-xl p-3">
-                <span className="text-slate-500 block text-[11px]">إجمالي دورات الفحص:</span>
+                <span className="text-slate-800 block text-[11px]">إجمالي دورات الفحص:</span>
                 <span className="text-lg font-bold text-slate-900 font-mono">{pollingConfig.totalPolledCount}</span>
-                <span className="text-[10px] text-slate-400 block mt-0.5">كل {pollingConfig.intervalSeconds} ثانية</span>
+                <span className="text-[10px] text-slate-800 block mt-0.5">كل {pollingConfig.intervalSeconds} ثانية</span>
               </div>
 
               <div className="bg-slate-50 border border-slate-200 rounded-xl p-3">
-                <span className="text-slate-500 block text-[11px]">الروابط المكتشفة:</span>
-                <span className="text-lg font-bold text-blue-600 font-mono">{pollingConfig.totalDetectedCount}</span>
-                <span className="text-[10px] text-slate-400 block mt-0.5">PDF وفيديوهات وكبسولات</span>
+                <span className="text-slate-800 block text-[11px]">الروابط المكتشفة:</span>
+                <span className="text-lg font-bold text-blue-800 font-mono">{pollingConfig.totalDetectedCount}</span>
+                <span className="text-[10px] text-slate-800 block mt-0.5">PDF وفيديوهات وكبسولات</span>
               </div>
 
               <div className="bg-slate-50 border border-slate-200 rounded-xl p-3">
-                <span className="text-slate-500 block text-[11px]">بانتظار الاستيراد:</span>
-                <span className="text-lg font-bold text-amber-600 font-mono">{pendingQueueCount}</span>
-                <span className="text-[10px] text-slate-400 block mt-0.5">تتطلب المراجعة والتأكيد</span>
+                <span className="text-slate-800 block text-[11px]">بانتظار الاستيراد:</span>
+                <span className="text-lg font-bold text-amber-800 font-mono">{pendingQueueCount}</span>
+                <span className="text-[10px] text-slate-800 block mt-0.5">تتطلب المراجعة والتأكيد</span>
               </div>
 
               <div className="bg-slate-50 border border-slate-200 rounded-xl p-3">
-                <span className="text-slate-500 block text-[11px]">نمط الاستيراد المباشر:</span>
+                <span className="text-slate-800 block text-[11px]">نمط الاستيراد المباشر:</span>
                 <div className="flex items-center gap-1.5 mt-0.5">
                   <span
                     className={`font-bold ${
@@ -1323,7 +1323,7 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
                         : 'تم إيقاف الاستيراد الفوري: الروابط ستنتظر مراجعتك في الطابور.'
                     );
                   }}
-                  className="text-[10px] text-blue-600 hover:underline font-bold mt-1 block cursor-pointer"
+                  className="text-[10px] text-blue-800 hover:underline font-bold mt-1 block cursor-pointer"
                 >
                   تبديل النمط
                 </button>
@@ -1347,8 +1347,8 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
                     }}
                     className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer font-bold ${
                       queueFilter === f.id
-                        ? 'bg-white text-blue-700 shadow-xs border border-slate-200'
-                        : 'text-slate-600 hover:text-slate-900'
+                        ? 'bg-[#f4f6fa] text-blue-700 shadow-xs border border-slate-200'
+                        : 'text-slate-900 hover:text-slate-900'
                     }`}
                   >
                     {f.label}
@@ -1359,7 +1359,7 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
               {pendingQueueCount > 0 && (
                 <button
                   onClick={handleImportAllPending}
-                  className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-xs self-start sm:self-auto"
+                  className="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-xs self-start sm:self-auto"
                 >
                   <CheckCheck className="w-4 h-4" />
                   <span>استيراد كافة الروابط المعلقة ({pendingQueueCount})</span>
@@ -1392,24 +1392,24 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
                   <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                     <div className="flex items-start gap-3">
                       <div className="w-10 h-10 rounded-xl bg-blue-100 text-blue-700 font-bold flex items-center justify-center shrink-0">
-                        {meta.detectedFileType === 'video_lecture' && <Video className="w-5 h-5 text-blue-600" />}
-                        {meta.detectedFileType === 'voice_summary' && <Headphones className="w-5 h-5 text-amber-600" />}
+                        {meta.detectedFileType === 'video_lecture' && <Video className="w-5 h-5 text-blue-800" />}
+                        {meta.detectedFileType === 'voice_summary' && <Headphones className="w-5 h-5 text-amber-800" />}
                         {(meta.detectedFileType === 'pdf_sheet' || meta.detectedFileType === 'model_answer' || meta.detectedFileType === 'exam_file') && (
-                          <FileText className="w-5 h-5 text-rose-600" />
+                          <FileText className="w-5 h-5 text-rose-800" />
                         )}
                       </div>
 
                       <div>
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className="font-bold text-slate-900 text-sm">{meta.matchedTeacherName}</span>
-                          <span className="text-xs text-slate-400">•</span>
+                          <span className="text-xs text-slate-800">•</span>
                           <span className="text-xs text-blue-700 font-bold">{meta.matchedSubjectNameAr}</span>
                           {indicator && (
                             <span className={`text-[10px] px-1.5 py-0.2 rounded font-mono font-bold ${indicator.badgeBg} ${indicator.badgeText}`}>
                               {indicator.shortCode}
                             </span>
                           )}
-                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-medium">
+                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-900 font-medium">
                             جروب: {meta.chatGroupName}
                           </span>
                         </div>
@@ -1421,8 +1421,8 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
                     </div>
 
                     <div className="flex items-center gap-2 self-start">
-                      <span className="text-[11px] text-slate-500 font-mono flex items-center gap-1">
-                        <Clock className="w-3 h-3 text-slate-400" />
+                      <span className="text-[11px] text-slate-800 font-mono flex items-center gap-1">
+                        <Clock className="w-3 h-3 text-slate-800" />
                         <span>{meta.timestamp}</span>
                       </span>
 
@@ -1432,7 +1432,7 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
                             ? 'bg-amber-50 text-amber-800 border-amber-200'
                             : isImported
                             ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                            : 'bg-slate-100 text-slate-600 border-slate-200'
+                            : 'bg-slate-100 text-slate-900 border-slate-200'
                         }`}
                       >
                         {isPending ? 'بانتظار الاستيراد' : isImported ? 'تم الاستيراد بنجاح' : 'تم التجاهل'}
@@ -1442,7 +1442,7 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
 
                   {/* Message Quote & Detected URL preview */}
                   <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2 text-xs">
-                    <div className="text-slate-600 leading-relaxed font-medium">
+                    <div className="text-slate-900 leading-relaxed font-medium">
                       💬 <span className="font-semibold text-slate-800">نص الرسالة الملتقطة:</span> "{meta.rawMessageText}"
                     </div>
 
@@ -1455,7 +1455,7 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
                           href={meta.detectedUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="font-mono text-blue-600 hover:underline truncate max-w-md block"
+                          className="font-mono text-blue-800 hover:underline truncate max-w-md block"
                           title={meta.detectedUrl}
                         >
                           {meta.detectedUrl}
@@ -1464,9 +1464,9 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
 
                       <button
                         onClick={() => handleCopyText(`link_${item.id}`, meta.detectedUrl, 'الرابط')}
-                        className="p-1 rounded-md bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 hover:text-slate-900 text-[11px] font-semibold flex items-center gap-1 transition-all cursor-pointer shrink-0"
+                        className="p-1 rounded-md bg-[#f4f6fa] border border-slate-200 hover:bg-slate-100 text-slate-900 hover:text-slate-900 text-[11px] font-semibold flex items-center gap-1 transition-all cursor-pointer shrink-0"
                       >
-                        {copiedId === `link_${item.id}` ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
+                        {copiedId === `link_${item.id}` ? <Check className="w-3 h-3 text-emerald-800" /> : <Copy className="w-3 h-3" />}
                         <span>نسخ الرابط</span>
                       </button>
                     </div>
@@ -1475,26 +1475,26 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
                   {/* Destination Specs Box */}
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-2 bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs">
                     <div>
-                      <span className="text-slate-500 block text-[11px]">اسم الملف والنوع:</span>
+                      <span className="text-slate-800 block text-[11px]">اسم الملف والنوع:</span>
                       <span className="font-mono font-bold text-slate-800 truncate block" title={meta.suggestedFileName}>
                         {meta.suggestedFileName} ({meta.fileSizeHuman})
                       </span>
                     </div>
 
                     <div>
-                      <span className="text-slate-500 block text-[11px]">الخطة والشهر المخصص:</span>
+                      <span className="text-slate-800 block text-[11px]">الخطة والشهر المخصص:</span>
                       <span className="font-bold text-blue-700">{meta.targetMonthName}</span>
                     </div>
 
                     <div>
-                      <span className="text-slate-500 block text-[11px]">مسار الحفظ المقترح:</span>
+                      <span className="text-slate-800 block text-[11px]">مسار الحفظ المقترح:</span>
                       <div className="flex items-center justify-between gap-1">
                         <span className="font-mono text-[11px] text-slate-700 truncate" title={meta.suggestedLocalPath}>
                           {meta.suggestedLocalPath}
                         </span>
                         <button
                           onClick={() => handleCopyText(`path_${item.id}`, meta.suggestedLocalPath, 'مسار الحفظ')}
-                          className="text-blue-600 hover:text-blue-800 shrink-0 cursor-pointer"
+                          className="text-blue-800 hover:text-blue-800 shrink-0 cursor-pointer"
                           title="نسخ المسار"
                         >
                           <Copy className="w-3 h-3" />
@@ -1521,7 +1521,7 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
                           onClick={() => handleDismissQueuedItem(item.id)}
                           className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer"
                         >
-                          <X className="w-3.5 h-3.5 text-slate-500" />
+                          <X className="w-3.5 h-3.5 text-slate-800" />
                           <span>تجاهل هذا الرابط</span>
                         </button>
                       )}
@@ -1529,7 +1529,7 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
                       {isImported && (
                         <div className="flex items-center gap-2">
                           <span className="text-xs font-bold text-emerald-700 flex items-center gap-1 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200">
-                            <CheckCheck className="w-4 h-4 text-emerald-600" />
+                            <CheckCheck className="w-4 h-4 text-emerald-800" />
                             <span>تم حفظ وفهرسة المادة في المكتبة</span>
                           </span>
 
@@ -1561,7 +1561,7 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
                         whatsAppPollingService.removeQueueItem(item.id);
                         resilientAudio.playClickSound();
                       }}
-                      className="text-slate-400 hover:text-rose-600 p-1.5 rounded-lg hover:bg-slate-50 cursor-pointer"
+                      className="text-slate-800 hover:text-rose-800 p-1.5 rounded-lg hover:bg-slate-50 cursor-pointer"
                       title="حذف من السجل نهائياً"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -1572,10 +1572,10 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
             })}
 
             {filteredQueueItems.length === 0 && (
-              <div className="bg-white border border-slate-200 rounded-2xl p-12 text-center space-y-3">
-                <Radio className="w-12 h-12 text-blue-400 mx-auto" />
+              <div className="bg-[#f4f6fa] border border-slate-200 rounded-2xl p-12 text-center space-y-3">
+                <Radio className="w-12 h-12 text-blue-900 mx-auto" />
                 <h4 className="text-base font-bold text-slate-800">طابور الاستيراد خالٍ حالياً</h4>
-                <p className="text-xs text-slate-500 max-w-md mx-auto">
+                <p className="text-xs text-slate-800 max-w-md mx-auto">
                   رادار الفحص نشط في الخلفية لمراقبة واتساب ويب. عند مشاركة أي مدرس لرابط شيت أو فيديو جديد، سيظهر تلقائياً هنا!
                 </p>
                 <div className="pt-2 flex items-center justify-center gap-2">
@@ -1598,14 +1598,14 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
       {activeTab === 'monthly_pacing' && (
         <div className="space-y-6">
           {/* Month Selector Bar */}
-          <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs space-y-4">
+          <div className="bg-[#f4f6fa] border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                  <Calendar className="w-5 h-5 text-blue-600" />
+                  <Calendar className="w-5 h-5 text-blue-800" />
                   <span>الخطة الزمنية وتوزيع المنهج الوزاري شهرياً</span>
                 </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-slate-800 mt-0.5">
                   فهرسة وجدولة الحصص والمذكرات لكل شهر بما يتطابق مع الخريطة الزمنية للعام الدراسي
                 </p>
               </div>
@@ -1645,7 +1645,7 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
                     <span className="font-bold">{m.monthNameAr}</span>
                     <span
                       className={`text-[10px] font-mono ${
-                        isSelected ? 'text-blue-100' : 'text-slate-500'
+                        isSelected ? 'text-blue-900' : 'text-slate-800'
                       }`}
                     >
                       {mCompleted} / {mMaterials.length} مكتمل
@@ -1657,20 +1657,20 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
           </div>
 
           {/* Active Month Detail Card */}
-          <div className="bg-white border border-slate-200 rounded-2xl p-5 space-y-5 shadow-xs">
+          <div className="bg-[#f4f6fa] border border-slate-200 rounded-2xl p-5 space-y-5 shadow-xs">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
               <div>
-                <span className="text-xs font-mono font-bold text-blue-600 uppercase">
+                <span className="text-xs font-mono font-bold text-blue-800 uppercase">
                   {activeMonthData.monthKey}
                 </span>
                 <h3 className="text-xl font-bold text-slate-900 mt-0.5">{activeMonthData.monthNameAr}</h3>
-                <p className="text-xs text-slate-600 mt-1 font-medium">🎯 {activeMonthData.themeTitle}</p>
+                <p className="text-xs text-slate-900 mt-1 font-medium">🎯 {activeMonthData.themeTitle}</p>
               </div>
 
               {/* Progress ring or bar */}
               <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 min-w-[200px] space-y-1.5">
                 <div className="flex items-center justify-between text-xs font-bold">
-                  <span className="text-slate-600">نسبة الإنجاز الشهري:</span>
+                  <span className="text-slate-900">نسبة الإنجاز الشهري:</span>
                   <span className="text-blue-700 font-mono">{monthCompletionPercent}%</span>
                 </div>
                 <div className="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
@@ -1679,7 +1679,7 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
                     style={{ width: `${monthCompletionPercent}%` }}
                   />
                 </div>
-                <div className="text-[10px] text-slate-500 text-left font-mono">
+                <div className="text-[10px] text-slate-800 text-left font-mono">
                   {activeMonthCompleted} من {activeMonthMaterials.length} عناصر مكتملة
                 </div>
               </div>
@@ -1688,7 +1688,7 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
             {/* Weekly Syllabus Plan for this Month */}
             <div className="space-y-4">
               <h4 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                <Layers className="w-4 h-4 text-violet-600" />
+                <Layers className="w-4 h-4 text-violet-800" />
                 <span>الخطة الأسبوعية وتوزيع نواتج التعلم:</span>
               </h4>
 
@@ -1705,20 +1705,20 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
                       <span className="text-xs font-bold text-slate-800">{week.weekTitle}</span>
                     </div>
 
-                    <p className="text-xs text-slate-600 bg-white p-2.5 rounded-lg border border-slate-200 leading-relaxed font-medium">
+                    <p className="text-xs text-slate-900 bg-[#f4f6fa] p-2.5 rounded-lg border border-slate-200 leading-relaxed font-medium">
                       🎯 <span className="font-semibold text-slate-700">الهدف:</span> {week.focusOutcome}
                     </p>
 
                     <div className="space-y-1.5">
-                      <span className="text-[11px] font-bold text-slate-500 block">المواد المستهدفة:</span>
+                      <span className="text-[11px] font-bold text-slate-800 block">المواد المستهدفة:</span>
                       {week.subjectsPlan.map((sp, idx) => (
                         <div
                           key={idx}
-                          className="flex items-center justify-between text-xs bg-white p-2 rounded-lg border border-slate-200"
+                          className="flex items-center justify-between text-xs bg-[#f4f6fa] p-2 rounded-lg border border-slate-200"
                         >
                           <div className="flex items-center gap-2">
                             <span className="font-bold text-slate-800">{sp.subjectName}:</span>
-                            <span className="text-slate-600">{sp.targetChapter}</span>
+                            <span className="text-slate-900">{sp.targetChapter}</span>
                           </div>
                           <span className="text-[11px] font-mono font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-100">
                             {sp.requiredLectures} حصص
@@ -1734,7 +1734,7 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
             {/* Scheduled Materials for this month */}
             <div className="space-y-3 pt-3 border-t border-slate-100">
               <h4 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                <FolderOpen className="w-4 h-4 text-blue-600" />
+                <FolderOpen className="w-4 h-4 text-blue-800" />
                 <span>المواد والمذكرات المجدولة لشهر {activeMonthData.monthNameAr}:</span>
               </h4>
 
@@ -1760,16 +1760,16 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
       {/* MODAL 1: REGISTER / EDIT STUDENT WHATSAPP & STORAGE PATH */}
       {/* ========================================================================= */}
       {isEditStudentModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs animate-in fade-in duration-200">
-          <div className="bg-white border border-slate-200 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-xs animate-in fade-in duration-200">
+          <div className="bg-[#f4f6fa] border border-slate-200 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h3 className="font-bold text-slate-900 text-sm flex items-center gap-2">
-                <Smartphone className="w-4 h-4 text-blue-600" />
+                <Smartphone className="w-4 h-4 text-blue-800" />
                 <span>تسجيل وتعديل رقم الطالب المشترك</span>
               </h3>
               <button
                 onClick={() => setIsEditStudentModalOpen(false)}
-                className="p-1 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100 cursor-pointer"
+                className="p-1 text-slate-800 hover:text-slate-700 rounded-lg hover:bg-slate-100 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1797,7 +1797,7 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
                   className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-slate-900 font-mono focus:outline-none focus:border-blue-600"
                   required
                 />
-                <span className="text-[10px] text-slate-500 block">
+                <span className="text-[10px] text-slate-800 block">
                   يجب أن يكون الرقم بصيغة مصرية (+201...) لتمكين إرسال الواجبات والتواصل المباشر.
                 </span>
               </div>
@@ -1818,7 +1818,7 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
                 <button
                   type="button"
                   onClick={() => setIsEditStudentModalOpen(false)}
-                  className="px-4 py-2 rounded-xl text-slate-600 hover:text-slate-900 bg-slate-100 cursor-pointer font-bold"
+                  className="px-4 py-2 rounded-xl text-slate-900 hover:text-slate-900 bg-slate-100 cursor-pointer font-bold"
                 >
                   إلغاء
                 </button>
@@ -1838,16 +1838,16 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
       {/* MODAL 2: REGISTER TEACHER & PLATFORM */}
       {/* ========================================================================= */}
       {isAddTeacherModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs animate-in fade-in duration-200">
-          <div className="bg-white border border-slate-200 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-xs animate-in fade-in duration-200">
+          <div className="bg-[#f4f6fa] border border-slate-200 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-xl">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h3 className="font-bold text-slate-900 text-sm flex items-center gap-2">
-                <User className="w-4 h-4 text-blue-600" />
+                <User className="w-4 h-4 text-blue-800" />
                 <span>تسجيل مدرس جديد وربط منصة الواتساب</span>
               </h3>
               <button
                 onClick={() => setIsAddTeacherModalOpen(false)}
-                className="p-1 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100 cursor-pointer"
+                className="p-1 text-slate-800 hover:text-slate-700 rounded-lg hover:bg-slate-100 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1962,7 +1962,7 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
                 <button
                   type="button"
                   onClick={() => setIsAddTeacherModalOpen(false)}
-                  className="px-4 py-2 rounded-xl text-slate-600 hover:text-slate-900 bg-slate-100 cursor-pointer font-bold"
+                  className="px-4 py-2 rounded-xl text-slate-900 hover:text-slate-900 bg-slate-100 cursor-pointer font-bold"
                 >
                   إلغاء
                 </button>
@@ -1982,16 +1982,16 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
       {/* MODAL 3: MANUAL WHATSAPP MESSAGE INSPECTOR */}
       {/* ========================================================================= */}
       {isManualInspectModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs animate-in fade-in duration-200">
-          <div className="bg-white border border-slate-200 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-xs animate-in fade-in duration-200">
+          <div className="bg-[#f4f6fa] border border-slate-200 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-xl">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h3 className="font-bold text-slate-900 text-sm flex items-center gap-2">
-                <ClipboardPaste className="w-4 h-4 text-blue-600" />
+                <ClipboardPaste className="w-4 h-4 text-blue-800" />
                 <span>تحليل رسالة واتساب ويب واستخراج الروابط</span>
               </h3>
               <button
                 onClick={() => setIsManualInspectModalOpen(false)}
-                className="p-1 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100 cursor-pointer"
+                className="p-1 text-slate-800 hover:text-slate-700 rounded-lg hover:bg-slate-100 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -2023,7 +2023,7 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
                   className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-slate-900 focus:outline-none focus:border-blue-600 font-sans"
                   required
                 />
-                <span className="text-[10px] text-slate-500 block">
+                <span className="text-[10px] text-slate-800 block">
                   سيقوم محرك الفحص بالتقاط الرابط، واكتشاف نوع الملف (PDF أو فيديو)، ومطابقته مع مجلد المدرس على جهازك.
                 </span>
               </div>
@@ -2032,7 +2032,7 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
                 <button
                   type="button"
                   onClick={() => setIsManualInspectModalOpen(false)}
-                  className="px-4 py-2 rounded-xl text-slate-600 hover:text-slate-900 bg-slate-100 cursor-pointer font-bold"
+                  className="px-4 py-2 rounded-xl text-slate-900 hover:text-slate-900 bg-slate-100 cursor-pointer font-bold"
                 >
                   إلغاء
                 </button>
@@ -2052,16 +2052,16 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
       {/* MODAL 4: POLLING RADAR SETTINGS CONFIGURATION */}
       {/* ========================================================================= */}
       {isPollingSettingsModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs animate-in fade-in duration-200">
-          <div className="bg-white border border-slate-200 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-xs animate-in fade-in duration-200">
+          <div className="bg-[#f4f6fa] border border-slate-200 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h3 className="font-bold text-slate-900 text-sm flex items-center gap-2">
-                <Sliders className="w-4 h-4 text-blue-600" />
+                <Sliders className="w-4 h-4 text-blue-800" />
                 <span>إعدادات رادار فحص رسائل الواتساب</span>
               </h3>
               <button
                 onClick={() => setIsPollingSettingsModalOpen(false)}
-                className="p-1 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100 cursor-pointer"
+                className="p-1 text-slate-800 hover:text-slate-700 rounded-lg hover:bg-slate-100 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -2072,7 +2072,7 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
               <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
                 <div>
                   <div className="font-bold text-slate-900">تشغيل الفحص الدوري التلقائي:</div>
-                  <div className="text-[11px] text-slate-500">فحص خلفي هادئ لميتاداتا رسائل واتساب ويب</div>
+                  <div className="text-[11px] text-slate-800">فحص خلفي هادئ لميتاداتا رسائل واتساب ويب</div>
                 </div>
                 <input
                   type="checkbox"
@@ -2080,7 +2080,7 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
                   onChange={(e) => {
                     whatsAppPollingService.updateConfig({ isEnabled: e.target.checked });
                   }}
-                  className="w-4 h-4 rounded text-blue-600 cursor-pointer"
+                  className="w-4 h-4 rounded text-blue-800 cursor-pointer"
                 />
               </div>
 
@@ -2106,7 +2106,7 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
               <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
                 <div>
                   <div className="font-bold text-slate-900">الاستيراد الفوري دون مراجعة:</div>
-                  <div className="text-[11px] text-slate-500">حفظ الملف في المكتبة مباشرة بمجرد اكتشاف الرابط</div>
+                  <div className="text-[11px] text-slate-800">حفظ الملف في المكتبة مباشرة بمجرد اكتشاف الرابط</div>
                 </div>
                 <input
                   type="checkbox"
@@ -2114,7 +2114,7 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
                   onChange={(e) => {
                     whatsAppPollingService.updateConfig({ autoImportWithoutPrompt: e.target.checked });
                   }}
-                  className="w-4 h-4 rounded text-blue-600 cursor-pointer"
+                  className="w-4 h-4 rounded text-blue-800 cursor-pointer"
                 />
               </div>
 
@@ -2122,7 +2122,7 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
               <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
                 <div>
                   <div className="font-bold text-slate-900">تنبيه صوتي عند اكتشاف رابط جديد:</div>
-                  <div className="text-[11px] text-slate-500">نغمة إشعار فورية لتنبيهك بنزول الشيت أو الفيديو</div>
+                  <div className="text-[11px] text-slate-800">نغمة إشعار فورية لتنبيهك بنزول الشيت أو الفيديو</div>
                 </div>
                 <input
                   type="checkbox"
@@ -2130,7 +2130,7 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
                   onChange={(e) => {
                     whatsAppPollingService.updateConfig({ notifyOnDetection: e.target.checked });
                   }}
-                  className="w-4 h-4 rounded text-blue-600 cursor-pointer"
+                  className="w-4 h-4 rounded text-blue-800 cursor-pointer"
                 />
               </div>
 
@@ -2141,7 +2141,7 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
                     whatsAppPollingService.clearCompletedHistory();
                     showToast('تم تنظيف سجل الروابط المستوردة والمتجاهلة.');
                   }}
-                  className="text-rose-600 hover:text-rose-800 text-xs font-semibold cursor-pointer"
+                  className="text-rose-800 hover:text-rose-800 text-xs font-semibold cursor-pointer"
                 >
                   مسح السجل القديم
                 </button>
@@ -2163,8 +2163,8 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
       {/* MODAL 5: MATERIAL PREVIEW & MEDIA VIEWER */}
       {/* ========================================================================= */}
       {previewMaterial && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200">
-          <div className="bg-white border border-slate-200 rounded-2xl max-w-2xl w-full p-6 space-y-5 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-xs animate-in fade-in duration-200">
+          <div className="bg-[#f4f6fa] border border-slate-200 rounded-2xl max-w-2xl w-full p-6 space-y-5 shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2.5">
                 <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center font-bold">
@@ -2172,14 +2172,14 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
                 </div>
                 <div>
                   <h3 className="font-bold text-slate-900 text-sm">{previewMaterial.title}</h3>
-                  <div className="text-xs text-slate-500 font-medium">
+                  <div className="text-xs text-slate-800 font-medium">
                     {previewMaterial.subjectNameAr} • {previewMaterial.teacherName}
                   </div>
                 </div>
               </div>
               <button
                 onClick={() => setPreviewMaterial(null)}
-                className="p-1.5 text-slate-400 hover:text-slate-700 rounded-xl hover:bg-slate-100 cursor-pointer"
+                className="p-1.5 text-slate-800 hover:text-slate-700 rounded-xl hover:bg-slate-100 cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -2187,23 +2187,23 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
 
             {/* Viewer presentation */}
             <div className="bg-slate-50 border border-slate-200 rounded-xl p-6 text-center space-y-4">
-              <div className="w-16 h-16 rounded-2xl bg-white border border-slate-200 flex items-center justify-center mx-auto text-blue-600 shadow-xs">
-                {previewMaterial.fileType === 'video_lecture' && <Video className="w-8 h-8 text-blue-600" />}
-                {previewMaterial.fileType === 'voice_summary' && <Headphones className="w-8 h-8 text-amber-600" />}
+              <div className="w-16 h-16 rounded-2xl bg-[#f4f6fa] border border-slate-200 flex items-center justify-center mx-auto text-blue-800 shadow-xs">
+                {previewMaterial.fileType === 'video_lecture' && <Video className="w-8 h-8 text-blue-800" />}
+                {previewMaterial.fileType === 'voice_summary' && <Headphones className="w-8 h-8 text-amber-800" />}
                 {(previewMaterial.fileType === 'pdf_sheet' || previewMaterial.fileType === 'model_answer') && (
-                  <FileText className="w-8 h-8 text-rose-600" />
+                  <FileText className="w-8 h-8 text-rose-800" />
                 )}
               </div>
 
               <div>
                 <h4 className="text-sm font-bold text-slate-900">{previewMaterial.fileName}</h4>
-                <p className="text-xs text-slate-500 mt-1">
+                <p className="text-xs text-slate-800 mt-1">
                   حجم الملف: {previewMaterial.fileSizeHuman} • الخطة: {previewMaterial.targetMonthName}
                 </p>
               </div>
 
-              <div className="bg-white border border-slate-200 rounded-xl p-3 text-xs text-right space-y-1 font-mono">
-                <span className="text-slate-500 block text-[10px]">المسار المباشر على القرص المحلي:</span>
+              <div className="bg-[#f4f6fa] border border-slate-200 rounded-xl p-3 text-xs text-right space-y-1 font-mono">
+                <span className="text-slate-800 block text-[10px]">المسار المباشر على القرص المحلي:</span>
                 <span className="text-blue-700 break-all select-all font-semibold">
                   {previewMaterial.localFolderPath}
                 </span>
@@ -2274,10 +2274,10 @@ const MaterialCardItem: React.FC<{
             <div
               className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 shadow-xs ${
                 isPdf
-                  ? 'bg-rose-50 text-rose-600 border border-rose-200'
+                  ? 'bg-rose-50 text-rose-800 border border-rose-200'
                   : isVideo
-                  ? 'bg-blue-50 text-blue-600 border border-blue-200'
-                  : 'bg-amber-50 text-amber-600 border border-amber-200'
+                  ? 'bg-blue-50 text-blue-800 border border-blue-200'
+                  : 'bg-amber-50 text-amber-800 border border-amber-200'
               }`}
             >
               {isPdf && <FileText className="w-5 h-5" />}
@@ -2295,8 +2295,8 @@ const MaterialCardItem: React.FC<{
                   </span>
                 )}
                 <span className="text-xs font-bold text-slate-800">{material.subjectNameAr}</span>
-                <span className="text-xs text-slate-400">•</span>
-                <span className="text-xs text-slate-600 font-medium">{material.teacherName}</span>
+                <span className="text-xs text-slate-800">•</span>
+                <span className="text-xs text-slate-900 font-medium">{material.teacherName}</span>
               </div>
               <h4 className="text-sm font-bold text-slate-900 mt-1 leading-snug">{material.title}</h4>
             </div>
@@ -2307,7 +2307,7 @@ const MaterialCardItem: React.FC<{
             className={`p-1.5 rounded-xl border transition-all cursor-pointer shrink-0 ${
               material.isCompleted
                 ? 'bg-emerald-100 border-emerald-300 text-emerald-700'
-                : 'bg-slate-50 border-slate-200 text-slate-400 hover:text-slate-700'
+                : 'bg-slate-50 border-slate-200 text-slate-800 hover:text-slate-700'
             }`}
             title={material.isCompleted ? 'تمت دراستها بنجاح' : 'تحديد كمكتمل'}
           >
@@ -2318,17 +2318,17 @@ const MaterialCardItem: React.FC<{
         {/* Metadata Specs: Size, Target Month, Schedule Date */}
         <div className="grid grid-cols-3 gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-[11px] text-slate-700">
           <div>
-            <span className="text-slate-500 block">حجم الملف:</span>
+            <span className="text-slate-800 block">حجم الملف:</span>
             <span className="font-mono font-bold text-slate-800">{material.fileSizeHuman}</span>
           </div>
           <div>
-            <span className="text-slate-500 block">الخطة الشهرية:</span>
+            <span className="text-slate-800 block">الخطة الشهرية:</span>
             <span className="font-bold text-blue-700 truncate block">
               {material.targetMonthName.replace('شهر ', '')}
             </span>
           </div>
           <div>
-            <span className="text-slate-500 block">تاريخ الجدولة:</span>
+            <span className="text-slate-800 block">تاريخ الجدولة:</span>
             <span className="font-mono font-bold text-amber-700">{material.scheduledStudyDate}</span>
           </div>
         </div>
@@ -2336,8 +2336,8 @@ const MaterialCardItem: React.FC<{
         {/* Local Storage Path Box */}
         <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
           <div className="flex items-center justify-between text-[11px]">
-            <span className="text-slate-600 flex items-center gap-1 font-semibold">
-              <HardDrive className="w-3.5 h-3.5 text-blue-600" />
+            <span className="text-slate-900 flex items-center gap-1 font-semibold">
+              <HardDrive className="w-3.5 h-3.5 text-blue-800" />
               <span>مسار الحفظ المحلي في جهاز الطالب:</span>
             </span>
             <button
@@ -2347,7 +2347,7 @@ const MaterialCardItem: React.FC<{
             >
               {copiedId === `file_${material.id}` ? (
                 <>
-                  <Check className="w-3 h-3 text-emerald-600" />
+                  <Check className="w-3 h-3 text-emerald-800" />
                   <span>تم النسخ</span>
                 </>
               ) : (
@@ -2358,13 +2358,13 @@ const MaterialCardItem: React.FC<{
               )}
             </button>
           </div>
-          <div className="font-mono text-[11px] text-slate-700 bg-white p-2 rounded-lg border border-slate-200 break-all select-all font-semibold">
+          <div className="font-mono text-[11px] text-slate-700 bg-[#f4f6fa] p-2 rounded-lg border border-slate-200 break-all select-all font-semibold">
             {material.localFolderPath}
           </div>
         </div>
 
         {material.notes && (
-          <div className="text-[11px] text-slate-600 bg-slate-50 p-2.5 rounded-xl border border-slate-200 leading-relaxed font-medium">
+          <div className="text-[11px] text-slate-900 bg-slate-50 p-2.5 rounded-xl border border-slate-200 leading-relaxed font-medium">
             📝 {material.notes}
           </div>
         )}
@@ -2389,7 +2389,7 @@ const MaterialCardItem: React.FC<{
           className="py-2 px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer"
           title="معاينة تفاصيل الملف والمحتوى"
         >
-          <BookOpen className="w-3.5 h-3.5 text-blue-600" />
+          <BookOpen className="w-3.5 h-3.5 text-blue-800" />
           <span>معاينة وتشغيل</span>
         </button>
       </div>

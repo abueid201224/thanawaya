@@ -88,7 +88,7 @@ export const AiTutorScheduleView: React.FC<AiTutorScheduleViewProps> = ({
   >([
     {
       role: 'assistant',
-      text: `مرحباً يا بطل! 📐 وفقاً لجدولك الدراسي اليوم، حان وقت مذاكرة: "${currentSlot.topic}" (${currentSlot.subjectNameAr}).\n\n🎯 **توجيه الأولوية الذكي:** ${currentSlot.aiPriorityReason || 'حل المسائل النموذجية لتثبيت نواتج التعلم'}.\n\n⚠️ **نقطة لا يخلو منها الامتحان:** وردت في امتحانات الثانوية العامة للأعوام (${matchingEssential?.pastExamOccurrences.join('، ') || '2021 إلى 2025'}).\n\nيمكنك استخدام لوحة الرموز الرياضية $LaTeX$، أو الضغط على زر الميكروفون للتحدث الصوتي، أو التقاط صورة للمسألة عبر Scan & Solve!`,
+      text: `مرحباً يا بطل! 📐 وفقاً لجدولك الدراسي اليوم، حان وقت مذاكرة: "${currentSlot.topic}" (${currentSlot.subjectNameAr}).\n\n🎯 توجيه الأولوية الذكي: ${currentSlot.aiPriorityReason || 'حل المسائل النموذجية لتثبيت نواتج التعلم'}.\n\n⚠️ نقطة لا يخلو منها الامتحان: وردت في امتحانات الثانوية العامة للأعوام (${matchingEssential?.pastExamOccurrences.join('، ') || '2021 إلى 2025'}).\n\nيمكنك استخدام لوحة الرموز الرياضية LaTeX، أو الضغط على زر الميكروفون للتحدث الصوتي، أو التقاط صورة للمسألة عبر Scan & Solve!`,
       time: 'الآن'
     }
   ]);
@@ -239,35 +239,35 @@ export const AiTutorScheduleView: React.FC<AiTutorScheduleViewProps> = ({
   return (
     <div className="space-y-4">
       {/* Top Context & 3-Tab Navigator */}
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-slate-100 border border-slate-300 rounded-2xl p-4 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-blue-600/20 text-blue-400 flex items-center justify-center border border-blue-500/30 shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-blue-100 text-blue-900 flex items-center justify-center border border-blue-500/30 shrink-0">
             <BookOpen className="w-5 h-5" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-xs px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/20 font-bold">
+              <span className="text-xs px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-900 border border-blue-500/20 font-bold">
                 {currentSlot.subjectNameAr}
               </span>
-              <span className="font-mono text-xs text-slate-400">
+              <span className="font-mono text-xs text-slate-800">
                 {currentSlot.timeStart} - {currentSlot.timeEnd}
               </span>
             </div>
-            <h3 className="text-base font-bold text-white mt-0.5 line-clamp-1">{currentSlot.topic}</h3>
+            <h3 className="text-base font-bold text-slate-950 mt-0.5 line-clamp-1">{currentSlot.topic}</h3>
           </div>
         </div>
 
         {/* 3 Tab Switchers */}
-        <div className="flex flex-wrap items-center gap-1.5 bg-slate-950 p-1.5 rounded-xl border border-slate-800 text-xs">
+        <div className="flex flex-wrap items-center gap-1.5 bg-slate-200 p-1.5 rounded-xl border border-slate-300 text-xs">
           <button
             onClick={() => setActiveTab('card')}
             className={`px-3 py-1.5 rounded-lg font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
               activeTab === 'card'
-                ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30 shadow-sm'
-                : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
+                ? 'bg-amber-100 text-amber-950 border border-amber-500/30 shadow-sm'
+                : 'text-slate-800 hover:text-slate-950 hover:bg-slate-300/80'
             }`}
           >
-            <Zap className="w-3.5 h-3.5 text-amber-400" />
+            <Zap className="w-3.5 h-3.5 text-amber-950" />
             <span>بطاقة الدرس والنقاط الامتحانية</span>
           </button>
 
@@ -276,7 +276,7 @@ export const AiTutorScheduleView: React.FC<AiTutorScheduleViewProps> = ({
             className={`px-3 py-1.5 rounded-lg font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
               activeTab === 'tutor'
                 ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30'
-                : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
+                : 'text-slate-800 hover:text-slate-950 hover:bg-slate-300/80'
             }`}
           >
             <MessageSquare className="w-3.5 h-3.5" />
@@ -287,11 +287,11 @@ export const AiTutorScheduleView: React.FC<AiTutorScheduleViewProps> = ({
             onClick={() => setActiveTab('resources')}
             className={`px-3 py-1.5 rounded-lg font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
               activeTab === 'resources'
-                ? 'bg-purple-600/30 text-purple-200 border border-purple-500/40'
-                : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
+                ? 'bg-purple-100 text-purple-950 border border-purple-500/40'
+                : 'text-slate-800 hover:text-slate-950 hover:bg-slate-300/80'
             }`}
           >
-            <ShieldCheck className="w-3.5 h-3.5 text-purple-400" />
+            <ShieldCheck className="w-3.5 h-3.5 text-purple-950" />
             <span>المصادر والمراجع الحكومية</span>
           </button>
 
@@ -301,7 +301,7 @@ export const AiTutorScheduleView: React.FC<AiTutorScheduleViewProps> = ({
             className={`px-3 py-1.5 rounded-lg font-bold transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
               activeTab === 'zatoonah_hub'
                 ? 'bg-emerald-700 text-white border border-emerald-500/60 shadow-sm'
-                : 'text-emerald-300 hover:text-white hover:bg-emerald-900/40'
+                : 'text-emerald-950 hover:text-slate-950 hover:bg-emerald-100'
             }`}
           >
             <Layers className="w-3.5 h-3.5 shrink-0" />
@@ -317,25 +317,25 @@ export const AiTutorScheduleView: React.FC<AiTutorScheduleViewProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {/* Card Left: Weight, Trap, and Golden Rule */}
           <div className="space-y-4">
-            <div className="rounded-2xl border border-amber-800/40 bg-gradient-to-br from-amber-950/20 via-slate-900 to-slate-900 p-6 space-y-4 shadow-xl">
+            <div className="rounded-2xl border border-amber-300 bg-gradient-to-br from-amber-100 via-slate-100 to-slate-100 p-6 space-y-4 shadow-xl">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 text-amber-400 font-bold text-sm">
-                  <Zap className="w-5 h-5 fill-amber-400" />
+                <div className="flex items-center gap-2 text-amber-950 font-bold text-sm">
+                  <Zap className="w-5 h-5 fill-amber-700" />
                   <span>الوزن النسبي وأهمية الدرس بالامتحان</span>
                 </div>
-                <span className="text-xs px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 font-mono font-bold">
+                <span className="text-xs px-2.5 py-1 rounded-lg bg-amber-100 text-amber-950 font-mono font-bold">
                   تكرار {matchingEssential.importanceRating}%
                 </span>
               </div>
 
               {/* Past Exam Occurrences */}
               <div className="space-y-1.5">
-                <span className="text-xs text-slate-400">تكرر بالامتحانات الوزارية السابقة:</span>
+                <span className="text-xs text-slate-800">تكرر بالامتحانات الوزارية السابقة:</span>
                 <div className="flex flex-wrap gap-2 pt-1">
                   {matchingEssential.pastExamOccurrences.map((occ, i) => (
                     <span
                       key={i}
-                      className="text-xs px-3 py-1 rounded-xl bg-slate-800 text-slate-200 border border-slate-700 font-semibold"
+                      className="text-xs px-3 py-1 rounded-xl bg-slate-200 text-slate-950 border border-slate-300 font-semibold"
                     >
                       {occ}
                     </span>
@@ -344,17 +344,17 @@ export const AiTutorScheduleView: React.FC<AiTutorScheduleViewProps> = ({
               </div>
 
               {/* Golden Rule (القاعدة الذهبية) */}
-              <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-200 space-y-2">
-                <div className="font-bold text-amber-400 flex items-center gap-1.5">
+              <div className="p-4 rounded-xl bg-slate-200 border border-slate-300 text-xs text-slate-950 space-y-2">
+                <div className="font-bold text-amber-950 flex items-center gap-1.5">
                   <Sparkles className="w-4 h-4" />
                   <span>القاعدة الذهبية للحل السريع (كتيب المفاهيم):</span>
                 </div>
-                <MixedTextRenderer text={matchingEssential.coreConcept} className="text-slate-200 text-sm leading-relaxed" />
+                <MixedTextRenderer text={matchingEssential.coreConcept} className="text-slate-950 text-sm leading-relaxed" />
               </div>
 
               {/* Exam Trap Warning (الفخ الامتحاني) */}
-              <div className="p-4 rounded-xl bg-rose-950/25 border border-rose-800/40 text-xs text-rose-200 space-y-1.5">
-                <div className="font-bold text-rose-400 flex items-center gap-1.5">
+              <div className="p-4 rounded-xl bg-rose-100 border border-rose-300 text-xs text-rose-900 space-y-1.5">
+                <div className="font-bold text-rose-900 flex items-center gap-1.5">
                   <AlertTriangle className="w-4 h-4" />
                   <span>الفخ الامتحاني الشهير الذي يقع فيه أغلب الطلاب:</span>
                 </div>
@@ -365,29 +365,29 @@ export const AiTutorScheduleView: React.FC<AiTutorScheduleViewProps> = ({
 
           {/* Card Right: Sample Official Question & Scaffolding Breakdown */}
           <div className="space-y-4">
-            <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6 space-y-4 shadow-xl">
+            <div className="rounded-2xl border border-slate-300 bg-slate-100 p-6 space-y-4 shadow-xl">
               <div className="flex items-center justify-between">
-                <h4 className="text-sm font-bold text-white flex items-center gap-2">
-                  <FileQuestion className="w-4 h-4 text-blue-400" />
+                <h4 className="text-sm font-bold text-slate-950 flex items-center gap-2">
+                  <FileQuestion className="w-4 h-4 text-blue-900" />
                   <span>نموذج مسألة وزارية واردة في الامتحانات:</span>
                 </h4>
                 <button
                   onClick={() => handleSpeakText(matchingEssential.sampleExamQuestion)}
                   title="استماع صوتي للمسألة"
-                  className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition-all cursor-pointer"
+                  className="p-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 hover:text-slate-950 transition-all cursor-pointer"
                 >
                   <Volume2 className="w-4 h-4" />
                 </button>
               </div>
 
-              <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 text-sm font-medium text-slate-100 leading-relaxed">
+              <div className="p-4 rounded-xl bg-slate-200 border border-slate-300 text-sm font-medium text-slate-950 leading-relaxed">
                 <MixedTextRenderer text={matchingEssential.sampleExamQuestion} />
               </div>
 
               {/* Step by Step Breakdown */}
               <div className="space-y-2">
-                <span className="text-xs font-bold text-blue-400">خطوات الحل المعتمدة في نموذج الإجابة الرسمي:</span>
-                <div className="p-4 rounded-xl bg-slate-950/80 border border-slate-800 text-xs text-slate-300 leading-relaxed">
+                <span className="text-xs font-bold text-blue-900">خطوات الحل المعتمدة في نموذج الإجابة الرسمي:</span>
+                <div className="p-4 rounded-xl bg-slate-200/80 border border-slate-300 text-xs text-slate-900 leading-relaxed">
                   <MixedTextRenderer text={matchingEssential.stepByStepSolution} />
                 </div>
               </div>
@@ -399,16 +399,16 @@ export const AiTutorScheduleView: React.FC<AiTutorScheduleViewProps> = ({
                     setActiveTab('tutor');
                     handleSendMessage('هات لي مسألة مشابهة من امتحان سابق مع خطوات الحل');
                   }}
-                  className="flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer shadow-md shadow-blue-600/20"
+                  className="flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer shadow-md shadow-blue-600/20"
                 >
                   <MessageSquare className="w-4 h-4" />
                   <span>ناقش هذه المسألة مع المعلم الذكي</span>
                 </button>
                 <button
                   onClick={handleSaveToOfflineCache}
-                  className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer border border-slate-700"
+                  className="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-950 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer border border-slate-300"
                 >
-                  {savedLocally ? <Check className="w-4 h-4 text-emerald-400" /> : <Download className="w-4 h-4" />}
+                  {savedLocally ? <Check className="w-4 h-4 text-emerald-950" /> : <Download className="w-4 h-4" />}
                   <span>{savedLocally ? 'تم الحفظ للعمل دون اتصال' : 'حفظ دون اتصال'}</span>
                 </button>
               </div>
@@ -421,22 +421,22 @@ export const AiTutorScheduleView: React.FC<AiTutorScheduleViewProps> = ({
       {/* TAB 2: المعلم الذكي والتفاعل السقالي (Conversational Tutor) */}
       {/* ============================================================== */}
       {activeTab === 'tutor' && (
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/60 flex flex-col h-[640px] overflow-hidden shadow-2xl">
+        <div className="rounded-2xl border border-slate-300 bg-slate-100 flex flex-col h-[640px] overflow-hidden shadow-2xl">
           {/* Quick Action Chips & Controls Bar */}
-          <div className="p-3 bg-slate-950/80 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="p-3 bg-slate-200/80 border-b border-slate-300 flex flex-wrap items-center justify-between gap-2 text-xs">
             <div className="flex items-center gap-2 overflow-x-auto">
-              <span className="text-slate-400 shrink-0 font-medium text-[11px]">مفاتيح تفاعلية:</span>
+              <span className="text-slate-800 shrink-0 font-medium text-[11px]">مفاتيح تفاعلية:</span>
               <button
                 disabled={!isOnline}
                 onClick={() => handleSendMessage('ما هي الخدعة الامتحانية التي يقع فيها الطلاب في هذا الدرس؟')}
-                className="min-h-[36px] px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-500/25 text-amber-300 hover:bg-amber-500/20 disabled:opacity-40 whitespace-nowrap transition-all cursor-pointer text-[11px]"
+                className="min-h-[36px] px-2.5 py-1 rounded-lg bg-amber-100 border border-amber-500/60 text-amber-950 hover:bg-amber-200 font-bold disabled:opacity-75 disabled:cursor-not-allowed whitespace-nowrap transition-all cursor-pointer text-[11px]"
               >
                 الفخ الامتحاني المتكرر
               </button>
               <button
                 disabled={!isOnline}
                 onClick={() => handleSendMessage('هات لي مسألة مشابهة من امتحان سابق مع خطوات الحل')}
-                className="min-h-[36px] px-2.5 py-1 rounded-lg bg-blue-500/10 border border-blue-500/25 text-blue-300 hover:bg-blue-500/20 disabled:opacity-40 whitespace-nowrap transition-all cursor-pointer text-[11px]"
+                className="min-h-[36px] px-2.5 py-1 rounded-lg bg-blue-100 border border-blue-500/60 text-blue-950 hover:bg-blue-200 font-bold disabled:opacity-75 disabled:cursor-not-allowed whitespace-nowrap transition-all cursor-pointer text-[11px]"
               >
                 مسألة من امتحانات سابقة
               </button>
@@ -457,7 +457,7 @@ export const AiTutorScheduleView: React.FC<AiTutorScheduleViewProps> = ({
                 className={`px-3 py-1 rounded-lg text-xs font-bold flex items-center gap-1.5 border transition-all cursor-pointer ${
                   showMathToolbar
                     ? 'bg-blue-600 text-white border-blue-500'
-                    : 'bg-slate-800 text-slate-300 border-slate-700 hover:text-white'
+                    : 'bg-slate-200 text-slate-900 border-slate-300 hover:text-slate-950'
                 }`}
               >
                 <MathRenderer latex="f(x)" className="text-xs" />
@@ -468,15 +468,15 @@ export const AiTutorScheduleView: React.FC<AiTutorScheduleViewProps> = ({
 
           {/* Math LaTeX Toolbar (when open) */}
           {showMathToolbar && (
-            <div className="p-2 bg-slate-950 border-b border-slate-800">
+            <div className="p-2 bg-slate-200 border-b border-slate-300">
               <MathLatexToolbar onInsertLatex={handleInsertLatex} />
             </div>
           )}
 
           {/* Voice Listening Notice Banner */}
           {voiceNotice && (
-            <div className="p-2 bg-blue-950/80 border-b border-blue-800/50 text-blue-300 text-xs flex items-center justify-center gap-2 animate-pulse">
-              <Mic className="w-4 h-4 text-blue-400" />
+            <div className="p-2 bg-blue-100 border-b border-blue-300 text-blue-900 text-xs flex items-center justify-center gap-2 animate-pulse">
+              <Mic className="w-4 h-4 text-blue-900" />
               <span>{voiceNotice}</span>
             </div>
           )}
@@ -492,17 +492,17 @@ export const AiTutorScheduleView: React.FC<AiTutorScheduleViewProps> = ({
                   className={`max-w-[88%] rounded-2xl p-4 text-sm leading-relaxed shadow-md ${
                     msg.role === 'user'
                       ? 'bg-blue-600 text-white rounded-bl-sm'
-                      : 'bg-slate-800/90 text-slate-100 rounded-br-sm border border-slate-700/60'
+                      : 'bg-slate-200/90 text-slate-950 rounded-br-sm border border-slate-300'
                   }`}
                 >
                   <MixedTextRenderer text={msg.text} />
 
                   {/* Speech Narration Button for Assistant */}
                   {msg.role === 'assistant' && (
-                    <div className="mt-2 flex items-center justify-between border-t border-slate-700/60 pt-2 text-[11px] text-slate-400">
+                    <div className="mt-2 flex items-center justify-between border-t border-slate-300 pt-2 text-[11px] text-slate-800">
                       <button
                         onClick={() => handleSpeakText(msg.text)}
-                        className="flex items-center gap-1 hover:text-cyan-300 transition-colors cursor-pointer"
+                        className="flex items-center gap-1 hover:text-cyan-950 transition-colors cursor-pointer"
                         title="استماع صوتي للشرح"
                       >
                         <Volume2 className="w-3.5 h-3.5" />
@@ -514,8 +514,8 @@ export const AiTutorScheduleView: React.FC<AiTutorScheduleViewProps> = ({
 
                   {/* Links from Assistant */}
                   {msg.links && msg.links.length > 0 && (
-                    <div className="mt-3 pt-3 border-t border-slate-700/80 space-y-1.5">
-                      <div className="text-xs font-bold text-emerald-400">
+                    <div className="mt-3 pt-3 border-t border-slate-300 space-y-1.5">
+                      <div className="text-xs font-bold text-emerald-950">
                         روابط ومذكرات معتمدة متوفرة:
                       </div>
                       {msg.links.map((link, lIdx) => (
@@ -524,7 +524,7 @@ export const AiTutorScheduleView: React.FC<AiTutorScheduleViewProps> = ({
                           href={link.url}
                           target="_blank"
                           rel="noreferrer"
-                          className="flex items-center gap-1.5 text-xs text-blue-300 hover:text-blue-200 underline font-mono"
+                          className="flex items-center gap-1.5 text-xs text-blue-900 hover:text-blue-900 underline font-mono"
                         >
                           <ExternalLink className="w-3.5 h-3.5" />
                           <span>{link.title}</span>
@@ -537,7 +537,7 @@ export const AiTutorScheduleView: React.FC<AiTutorScheduleViewProps> = ({
             ))}
 
             {isAiThinking && (
-              <div className="flex items-center gap-2 text-xs text-blue-400 p-2">
+              <div className="flex items-center gap-2 text-xs text-blue-900 p-2">
                 <Sparkles className="w-4 h-4 animate-spin" />
                 <span>المعلم الذكي يحلل العلاقة الرياضية ويربطها بنواتج التعلم...</span>
               </div>
@@ -547,16 +547,16 @@ export const AiTutorScheduleView: React.FC<AiTutorScheduleViewProps> = ({
 
           {/* Formula Preview Banner if chat input contains math */}
           {chatInput.includes('$') && (
-            <div className="px-4 py-2 bg-slate-950 border-t border-cyan-900/40 flex items-center justify-between gap-3 text-xs animate-in fade-in">
+            <div className="px-4 py-2 bg-slate-200 border-t border-cyan-300 flex items-center justify-between gap-3 text-xs animate-in fade-in">
               <div className="flex items-center gap-2 overflow-x-auto min-w-0">
-                <span className="text-[11px] text-cyan-400 font-bold shrink-0">معاينة المعادلة الرياضية:</span>
-                <div className="text-cyan-200 font-mono bg-slate-900 px-2.5 py-1 rounded-lg border border-cyan-800/40">
+                <span className="text-[11px] text-cyan-950 font-bold shrink-0">معاينة المعادلة الرياضية:</span>
+                <div className="text-cyan-950 font-mono bg-slate-100 px-2.5 py-1 rounded-lg border border-cyan-300">
                   <MixedTextRenderer text={chatInput} />
                 </div>
               </div>
               <button
                 onClick={() => setChatInput('')}
-                className="text-[10px] text-slate-500 hover:text-rose-400 cursor-pointer shrink-0"
+                className="text-[10px] text-slate-800 hover:text-rose-900 cursor-pointer shrink-0"
               >
                 مسح
               </button>
@@ -565,14 +565,14 @@ export const AiTutorScheduleView: React.FC<AiTutorScheduleViewProps> = ({
 
           {/* Scanned Formula Loaded Notice */}
           {inputNotice && (
-            <div className="px-4 py-1.5 bg-emerald-950/80 border-t border-emerald-800/50 text-emerald-300 text-xs flex items-center justify-between gap-2">
+            <div className="px-4 py-1.5 bg-emerald-100 border-t border-emerald-300 text-emerald-950 text-xs flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-950" />
                 <span>{inputNotice}</span>
               </div>
               <button
                 onClick={() => setInputNotice(null)}
-                className="text-emerald-500 hover:text-emerald-300 text-[10px] cursor-pointer"
+                className="text-emerald-950 hover:text-emerald-950 text-[10px] cursor-pointer"
               >
                 ✕
               </button>
@@ -580,18 +580,18 @@ export const AiTutorScheduleView: React.FC<AiTutorScheduleViewProps> = ({
           )}
 
           {!isOnline && (
-            <div className="px-4 py-2 bg-amber-950/60 border-t border-amber-700/40 text-amber-200 text-xs">
+            <div className="px-4 py-2 bg-amber-100 border-t border-amber-300 text-amber-950 text-xs">
               أنت في وضع عدم الاتصال: أزرار الإرسال التفاعلي معطلة، يمكنك مراجعة بطاقة الدرس المحفوظة محلياً.
             </div>
           )}
 
           {/* Chat Input Box with Camera, Voice Mic & Send */}
-          <div className="p-3 border-t border-slate-800 bg-slate-950 flex items-center gap-2">
+          <div className="p-3 border-t border-slate-300 bg-slate-200 flex items-center gap-2">
             {/* Quick Camera OCR button directly in the chat input bar */}
             <button
               onClick={() => setIsOcrModalOpen(true)}
               title="التقاط أو مسح مسألة رياضية بالكاميرا (Scan & Solve OCR)"
-              className="p-2.5 rounded-xl bg-slate-900 text-cyan-400 border border-slate-800 hover:text-cyan-300 hover:bg-slate-800 hover:border-cyan-500/40 transition-all cursor-pointer flex items-center justify-center shrink-0 shadow-sm"
+              className="p-2.5 rounded-xl bg-slate-100 text-cyan-950 border border-slate-300 hover:text-cyan-950 hover:bg-slate-300/80 hover:border-cyan-500/40 transition-all cursor-pointer flex items-center justify-center shrink-0 shadow-sm"
             >
               <Camera className="w-5 h-5" />
             </button>
@@ -602,7 +602,7 @@ export const AiTutorScheduleView: React.FC<AiTutorScheduleViewProps> = ({
               className={`p-2.5 rounded-xl border transition-all cursor-pointer ${
                 isListening
                   ? 'bg-rose-600 text-white border-rose-500'
-                  : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-white hover:bg-slate-800'
+                  : 'bg-slate-100 text-slate-800 border-slate-300 hover:text-slate-950 hover:bg-slate-300/80'
               }`}
             >
               {isListening ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
@@ -620,13 +620,13 @@ export const AiTutorScheduleView: React.FC<AiTutorScheduleViewProps> = ({
                   ? 'اكتب استفسارك، أو امسح مسألة بالكاميرا، أو استخدم لوحة الرموز...'
                   : 'الإرسال غير متاح في وضع عدم الاتصال'
               }
-              className="flex-1 bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 disabled:opacity-50"
+              className="flex-1 bg-slate-100 border border-slate-300 rounded-xl px-4 py-2.5 text-sm text-slate-950 placeholder-slate-700 focus:outline-none focus:border-cyan-500 disabled:opacity-50"
             />
 
             <button
               onClick={() => handleSendMessage()}
               disabled={!isOnline || !chatInput.trim()}
-              className="bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white px-5 py-2.5 rounded-xl font-bold text-sm flex items-center gap-1.5 transition-all cursor-pointer shadow-md shadow-blue-600/30"
+              className="bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white px-5 py-2.5 rounded-xl font-bold text-sm flex items-center gap-1.5 transition-all cursor-pointer shadow-md shadow-blue-600/30"
             >
               <Send className="w-4 h-4" />
               <span>إرسال</span>
@@ -640,23 +640,23 @@ export const AiTutorScheduleView: React.FC<AiTutorScheduleViewProps> = ({
       {/* ============================================================== */}
       {activeTab === 'resources' && (
         <div className="space-y-4">
-          <div className="rounded-2xl border border-purple-800/40 bg-slate-900 p-6 space-y-4 shadow-xl">
+          <div className="rounded-2xl border border-purple-300 bg-slate-100 p-6 space-y-4 shadow-xl">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <div className="flex items-center gap-2 text-purple-400 font-bold text-sm">
-                  <ShieldCheck className="w-5 h-5 text-purple-400" />
+                <div className="flex items-center gap-2 text-purple-950 font-bold text-sm">
+                  <ShieldCheck className="w-5 h-5 text-purple-950" />
                   <span>المصادر المعتمدة رسمياً لموضوع: {currentSlot.topic}</span>
                 </div>
-                <p className="text-xs text-slate-400 mt-1">
+                <p className="text-xs text-slate-800 mt-1">
                   روابط ومذكرات رقمية مستقاة ومطابقة لنواتج تعلم وزارة التربية والتعليم وبنك المعرفة المصري
                 </p>
               </div>
 
               <button
                 onClick={handleSaveToOfflineCache}
-                className="px-4 py-2 rounded-xl bg-purple-600/20 hover:bg-purple-600/30 text-purple-300 border border-purple-500/40 text-xs font-bold transition-all flex items-center gap-2 cursor-pointer shrink-0"
+                className="px-4 py-2 rounded-xl bg-purple-100 hover:bg-purple-100 text-purple-950 border border-purple-500/40 text-xs font-bold transition-all flex items-center gap-2 cursor-pointer shrink-0"
               >
-                {savedLocally ? <Check className="w-4 h-4 text-emerald-400" /> : <Download className="w-4 h-4" />}
+                {savedLocally ? <Check className="w-4 h-4 text-emerald-950" /> : <Download className="w-4 h-4" />}
                 <span>{savedLocally ? 'تم التخزين دون اتصال (IndexedDB)' : 'تخزين المذكرات دون اتصال'}</span>
               </button>
             </div>
@@ -664,16 +664,16 @@ export const AiTutorScheduleView: React.FC<AiTutorScheduleViewProps> = ({
             {/* Resources List Cards */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
               {/* Resource 1: Ministry of Education */}
-              <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-3 flex flex-col justify-between">
+              <div className="p-4 rounded-xl bg-slate-200 border border-slate-300 space-y-3 flex flex-col justify-between">
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] px-2 py-0.5 rounded font-mono font-bold bg-blue-500/20 text-blue-300">
+                    <span className="text-[10px] px-2 py-0.5 rounded font-mono font-bold bg-blue-100 text-blue-900">
                       moe.gov.eg
                     </span>
-                    <span className="text-[10px] text-emerald-400 font-bold">معتمد 100%</span>
+                    <span className="text-[10px] text-emerald-950 font-bold">معتمد 100%</span>
                   </div>
-                  <h5 className="text-sm font-bold text-white">كتيب المفاهيم والنماذج الاسترشادية</h5>
-                  <p className="text-xs text-slate-400">
+                  <h5 className="text-sm font-bold text-slate-950">كتيب المفاهيم والنماذج الاسترشادية</h5>
+                  <p className="text-xs text-slate-800">
                     ملخص القوانين المسموح به في لجان الامتحانات مع نماذج البابل شيت الحديثة.
                   </p>
                 </div>
@@ -681,7 +681,7 @@ export const AiTutorScheduleView: React.FC<AiTutorScheduleViewProps> = ({
                   href="https://moe.gov.eg"
                   target="_blank"
                   rel="noreferrer"
-                  className="w-full py-2 rounded-lg bg-slate-900 hover:bg-blue-600 hover:text-white text-blue-400 text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer border border-slate-800"
+                  className="w-full py-2 rounded-lg bg-slate-100 hover:bg-blue-600 hover:text-white text-blue-900 text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer border border-slate-300"
                 >
                   <span>فتح الرابط الرسمي</span>
                   <ExternalLink className="w-3.5 h-3.5" />
@@ -689,16 +689,16 @@ export const AiTutorScheduleView: React.FC<AiTutorScheduleViewProps> = ({
               </div>
 
               {/* Resource 2: EKB */}
-              <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-3 flex flex-col justify-between">
+              <div className="p-4 rounded-xl bg-slate-200 border border-slate-300 space-y-3 flex flex-col justify-between">
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] px-2 py-0.5 rounded font-mono font-bold bg-amber-500/20 text-amber-300">
+                    <span className="text-[10px] px-2 py-0.5 rounded font-mono font-bold bg-amber-100 text-amber-950">
                       ekb.eg
                     </span>
-                    <span className="text-[10px] text-amber-400 font-bold">بنك المعرفة المصري</span>
+                    <span className="text-[10px] text-amber-950 font-bold">بنك المعرفة المصري</span>
                   </div>
-                  <h5 className="text-sm font-bold text-white">بنك أسئلة نواتج التعلم المتقدمة</h5>
-                  <p className="text-xs text-slate-400">
+                  <h5 className="text-sm font-bold text-slate-950">بنك أسئلة نواتج التعلم المتقدمة</h5>
+                  <p className="text-xs text-slate-800">
                     تدريبات تفاعلية على المستويات العليا من التفكير والتطبيقات الرياضية الحياتية.
                   </p>
                 </div>
@@ -706,7 +706,7 @@ export const AiTutorScheduleView: React.FC<AiTutorScheduleViewProps> = ({
                   href="https://ekb.eg"
                   target="_blank"
                   rel="noreferrer"
-                  className="w-full py-2 rounded-lg bg-slate-900 hover:bg-amber-600 hover:text-white text-amber-400 text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer border border-slate-800"
+                  className="w-full py-2 rounded-lg bg-slate-100 hover:bg-amber-800 hover:text-white text-amber-950 text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer border border-slate-300"
                 >
                   <span>فتح الرابط الرسمي</span>
                   <ExternalLink className="w-3.5 h-3.5" />
@@ -714,16 +714,16 @@ export const AiTutorScheduleView: React.FC<AiTutorScheduleViewProps> = ({
               </div>
 
               {/* Resource 3: Nagwa */}
-              <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-3 flex flex-col justify-between">
+              <div className="p-4 rounded-xl bg-slate-200 border border-slate-300 space-y-3 flex flex-col justify-between">
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] px-2 py-0.5 rounded font-mono font-bold bg-purple-500/20 text-purple-300">
+                    <span className="text-[10px] px-2 py-0.5 rounded font-mono font-bold bg-purple-100 text-purple-950">
                       nagwa.com
                     </span>
-                    <span className="text-[10px] text-purple-400 font-bold">تقييم 4.9 / 5</span>
+                    <span className="text-[10px] text-purple-950 font-bold">تقييم 4.9 / 5</span>
                   </div>
-                  <h5 className="text-sm font-bold text-white">أوراق عمل ومسائل تفاعلية خطوة بخطوة</h5>
-                  <p className="text-xs text-slate-400">
+                  <h5 className="text-sm font-bold text-slate-950">أوراق عمل ومسائل تفاعلية خطوة بخطوة</h5>
+                  <p className="text-xs text-slate-800">
                     تمارين متدرجة من المستوى A إلى C مع شروح تفصيلية بالفيديو والرسوم المتحركة.
                   </p>
                 </div>
@@ -731,7 +731,7 @@ export const AiTutorScheduleView: React.FC<AiTutorScheduleViewProps> = ({
                   href="https://nagwa.com"
                   target="_blank"
                   rel="noreferrer"
-                  className="w-full py-2 rounded-lg bg-slate-900 hover:bg-purple-600 hover:text-white text-purple-400 text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer border border-slate-800"
+                  className="w-full py-2 rounded-lg bg-slate-100 hover:bg-purple-600 hover:text-white text-purple-950 text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer border border-slate-300"
                 >
                   <span>فتح الرابط الرسمي</span>
                   <ExternalLink className="w-3.5 h-3.5" />

@@ -150,14 +150,14 @@ export const StudentBackupRestoreCard: React.FC<StudentBackupRestoreCardProps> =
       {/* Header */}
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-3">
-          <div className="w-10 h-10 rounded-xl bg-blue-600/10 border border-blue-600/20 text-blue-700 flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-blue-100 border border-blue-600/20 text-blue-700 flex items-center justify-center shrink-0">
             <HardDrive className="w-5 h-5" />
           </div>
           <div className="space-y-1">
             <h3 id="student-backup-heading" className="text-sm font-bold text-slate-900">
               النسخ الاحتياطي واستعادة البيانات (JSON)
             </h3>
-            <p className="text-xs text-slate-600 leading-relaxed">
+            <p className="text-xs text-slate-900 leading-relaxed">
               احفظ تقدم المذاكرة، دفتر الأخطاء، المعادلات المحفوظة، وملاحظات الطالب في ملف JSON آمن أو استعده على أي جهاز دون فقدان بياناتك.
             </p>
           </div>
@@ -166,26 +166,26 @@ export const StudentBackupRestoreCard: React.FC<StudentBackupRestoreCardProps> =
 
       {/* Current Local Snapshot Summary */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-        <div className="p-2.5 rounded-xl bg-white border border-slate-200">
-          <div className="text-[11px] text-slate-500">محاولات الدراسة</div>
+        <div className="p-2.5 rounded-xl bg-[#f4f6fa] border border-slate-200">
+          <div className="text-[11px] text-slate-800">محاولات الدراسة</div>
           <div className="text-sm font-bold text-slate-900 font-mono tabular-nums mt-0.5">
             {currentStats.attemptsCount}
           </div>
         </div>
-        <div className="p-2.5 rounded-xl bg-white border border-slate-200">
-          <div className="text-[11px] text-slate-500">دفتر الأخطاء</div>
+        <div className="p-2.5 rounded-xl bg-[#f4f6fa] border border-slate-200">
+          <div className="text-[11px] text-slate-800">دفتر الأخطاء</div>
           <div className="text-sm font-bold text-slate-900 font-mono tabular-nums mt-0.5">
             {currentStats.mistakesCount}
           </div>
         </div>
-        <div className="p-2.5 rounded-xl bg-white border border-slate-200">
-          <div className="text-[11px] text-slate-500">ملاحظات المفاهيم</div>
+        <div className="p-2.5 rounded-xl bg-[#f4f6fa] border border-slate-200">
+          <div className="text-[11px] text-slate-800">ملاحظات المفاهيم</div>
           <div className="text-sm font-bold text-slate-900 font-mono tabular-nums mt-0.5">
             {currentStats.conceptNotesCount}
           </div>
         </div>
-        <div className="p-2.5 rounded-xl bg-white border border-slate-200">
-          <div className="text-[11px] text-slate-500">المعادلات المحفوظة</div>
+        <div className="p-2.5 rounded-xl bg-[#f4f6fa] border border-slate-200">
+          <div className="text-[11px] text-slate-800">المعادلات المحفوظة</div>
           <div className="text-sm font-bold text-slate-900 font-mono tabular-nums mt-0.5">
             {currentStats.bookmarkedConceptsCount}
           </div>
@@ -206,7 +206,7 @@ export const StudentBackupRestoreCard: React.FC<StudentBackupRestoreCardProps> =
         <button
           type="button"
           onClick={handleTriggerFileSelect}
-          className="min-h-[42px] px-4 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 text-xs font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors whitespace-nowrap"
+          className="min-h-[42px] px-4 py-2 rounded-xl bg-[#f4f6fa] hover:bg-slate-100 border border-slate-300 text-slate-800 text-xs font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors whitespace-nowrap"
         >
           <Upload className="w-4 h-4 shrink-0 text-slate-700" />
           <span>استيراد نسخة احتياطية (JSON)</span>
@@ -261,7 +261,7 @@ export const StudentBackupRestoreCard: React.FC<StudentBackupRestoreCardProps> =
                 </strong>
               </span>
             </div>
-            <div className="text-slate-600 tabular-nums">
+            <div className="text-slate-900 tabular-nums">
               محاولات: {pendingRestore.summary.attemptsCount} · أخطاء:{' '}
               {pendingRestore.summary.mistakesCount} · ملاحظات:{' '}
               {pendingRestore.summary.conceptNotesCount} · معادلات محفوظة:{' '}
@@ -282,7 +282,7 @@ export const StudentBackupRestoreCard: React.FC<StudentBackupRestoreCardProps> =
             <button
               type="button"
               onClick={handleCancelRestore}
-              className="min-h-[40px] px-4 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-bold text-xs cursor-pointer transition-colors whitespace-nowrap"
+              className="min-h-[40px] px-4 py-2 rounded-xl bg-[#f4f6fa] hover:bg-slate-100 border border-slate-300 text-slate-700 font-bold text-xs cursor-pointer transition-colors whitespace-nowrap"
             >
               إلغاء
             </button>

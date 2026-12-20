@@ -355,17 +355,17 @@ export const OfficialConceptBookletView: React.FC<OfficialConceptBookletViewProp
     <div className="space-y-6">
       <div className="no-print space-y-6">
         {/* Top Banner */}
-        <div className="rounded-3xl bg-slate-900 border border-slate-700 p-6 lg:p-7 shadow-xl">
+        <div className="rounded-3xl bg-slate-100 border border-slate-300 p-6 lg:p-7 shadow-xl">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div className="space-y-2 max-w-2xl">
-              <div className="text-xs font-semibold text-emerald-200 flex items-center gap-2">
-                <BookOpen className="w-4 h-4 text-emerald-300" />
+              <div className="text-xs font-semibold text-emerald-950 flex items-center gap-2">
+                <BookOpen className="w-4 h-4 text-emerald-950" />
                 <span>كتيب المفاهيم الرسمي التفاعلي لوزارة التربية والتعليم</span>
               </div>
-              <h2 className="text-2xl lg:text-3xl font-bold text-white tracking-tight">
+              <h2 className="text-2xl lg:text-3xl font-bold text-slate-950 tracking-tight">
                 القوانين والمتطابقات الرسمية والبطاقات التفاعلية
               </h2>
-              <p className="text-slate-200 text-sm leading-relaxed">
+              <p className="text-slate-950 text-sm leading-relaxed">
                 مرجع شامل مصنف حسب فروع الرياضيات الأربعة مع وضع اختبار الحفظ الذاتي وتدوين ملاحظاتك الشخصية مباشرة على كل بطاقة قانون.
               </p>
             </div>
@@ -375,7 +375,7 @@ export const OfficialConceptBookletView: React.FC<OfficialConceptBookletViewProp
                 <button
                   type="button"
                   onClick={() => handleOpenPrintModal('cards')}
-                  className="min-h-[42px] bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap shadow-lg shadow-emerald-600/25"
+                  className="min-h-[42px] bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap shadow-lg shadow-emerald-600/25"
                   title="طباعة أو تصدير البطاقات وملاحظاتك الشخصية إلى PDF (Ctrl+P)"
                 >
                   <Download className="w-4 h-4" />
@@ -385,7 +385,7 @@ export const OfficialConceptBookletView: React.FC<OfficialConceptBookletViewProp
                 <button
                   type="button"
                   onClick={() => handleOpenPrintModal('all')}
-                  className="min-h-[42px] bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap shadow-lg shadow-emerald-600/25"
+                  className="min-h-[42px] bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap shadow-lg shadow-emerald-600/25"
                   title="تصدير الكتيب بالكامل إلى PDF أو الطباعة المعيارية A4 (Ctrl+P)"
                 >
                   <Download className="w-4 h-4" />
@@ -396,10 +396,10 @@ export const OfficialConceptBookletView: React.FC<OfficialConceptBookletViewProp
               <button
                 type="button"
                 onClick={() => handleOpenPrintModal('current', 4)}
-                className="min-h-[42px] bg-slate-950 hover:bg-slate-800 text-slate-200 hover:text-white px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer border border-slate-800 whitespace-nowrap"
+                className="min-h-[42px] bg-slate-200 hover:bg-slate-300/80 text-slate-950 hover:text-slate-950 px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer border border-slate-300 whitespace-nowrap"
                 title="تصدير الصفحة الحالية إلى PDF أو طباعتها"
               >
-                <FileText className="w-4 h-4 text-emerald-400" />
+                <FileText className="w-4 h-4 text-emerald-950" />
                 <span>طباعة صفحة الكتيب الحالية</span>
               </button>
             </div>
@@ -407,15 +407,15 @@ export const OfficialConceptBookletView: React.FC<OfficialConceptBookletViewProp
         </div>
 
         {/* View Mode Switcher Tabs */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-2 bg-slate-900 border border-slate-800 rounded-2xl">
-          <div className="flex flex-wrap items-center gap-1.5 p-1 bg-slate-950 rounded-xl border border-slate-800/80">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-2 bg-slate-100 border border-slate-300 rounded-2xl">
+          <div className="flex flex-wrap items-center gap-1.5 p-1 bg-slate-200 rounded-xl border border-slate-300">
             <button
               type="button"
               onClick={() => setDisplayMode('cards')}
               className={`min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap ${
                 displayMode === 'cards'
-                  ? 'bg-emerald-600 text-white'
-                  : 'text-slate-300 hover:text-white'
+                  ? 'bg-emerald-700 text-white'
+                  : 'text-slate-900 hover:text-slate-950'
               }`}
             >
               <Grid className="w-4 h-4" />
@@ -427,8 +427,8 @@ export const OfficialConceptBookletView: React.FC<OfficialConceptBookletViewProp
               onClick={() => setDisplayMode('pdf_overlay')}
               className={`min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap ${
                 displayMode === 'pdf_overlay'
-                  ? 'bg-emerald-600 text-white'
-                  : 'text-slate-300 hover:text-white'
+                  ? 'bg-emerald-700 text-white'
+                  : 'text-slate-900 hover:text-slate-950'
               }`}
             >
               <FileText className="w-4 h-4" />
@@ -436,11 +436,11 @@ export const OfficialConceptBookletView: React.FC<OfficialConceptBookletViewProp
             </button>
           </div>
 
-          <div className="flex items-center gap-2 text-xs text-slate-300 px-3 py-1 tabular-nums">
-            <StickyNote className="w-4 h-4 text-amber-400 shrink-0" />
+          <div className="flex items-center gap-2 text-xs text-slate-900 px-3 py-1 tabular-nums">
+            <StickyNote className="w-4 h-4 text-amber-950 shrink-0" />
             <span>ملاحظاتك: {allNotes.length}</span>
-            <span className="text-slate-600">·</span>
-            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+            <span className="text-slate-900">·</span>
+            <CheckCircle2 className="w-4 h-4 text-emerald-950 shrink-0" />
             <span>
               متقن: {masteredCount}/{CONCEPTS_BANK.length}
             </span>
@@ -458,7 +458,7 @@ export const OfficialConceptBookletView: React.FC<OfficialConceptBookletViewProp
         {displayMode === 'cards' && (
           <>
             {/* Interactive Toolbar: Subject Tabs + Quick Filter + Recall Toggle + Search */}
-            <div className="p-4 bg-slate-900 border border-slate-800 rounded-2xl space-y-3 text-xs">
+            <div className="p-4 bg-slate-100 border border-slate-300 rounded-2xl space-y-3 text-xs">
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                 {/* Subject Filter */}
                 <div className="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0">
@@ -481,8 +481,8 @@ export const OfficialConceptBookletView: React.FC<OfficialConceptBookletViewProp
                         onClick={() => setSelectedSubject(tab.code)}
                         className={`min-h-[40px] px-3.5 py-2 rounded-xl transition-all cursor-pointer whitespace-nowrap font-bold tabular-nums ${
                           selectedSubject === tab.code
-                            ? 'bg-emerald-600 text-white'
-                            : 'bg-slate-950 text-slate-300 hover:text-white border border-slate-800'
+                            ? 'bg-emerald-700 text-white'
+                            : 'bg-slate-200 text-slate-900 hover:text-slate-950 border border-slate-300'
                         }`}
                       >
                         {tab.label} ({count})
@@ -493,7 +493,7 @@ export const OfficialConceptBookletView: React.FC<OfficialConceptBookletViewProp
 
                 {/* Search Input */}
                 <div className="relative min-w-[260px]">
-                  <Search className="w-4 h-4 text-slate-400 absolute right-3 top-3" />
+                  <Search className="w-4 h-4 text-slate-800 absolute right-3 top-3" />
                   <input
                     id="contextual-search-input"
                     data-search-input="true"
@@ -502,13 +502,13 @@ export const OfficialConceptBookletView: React.FC<OfficialConceptBookletViewProp
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="ابحث في القوانين أو في ملاحظاتك... (Ctrl+F)"
                     title="البحث السريع في القوانين والملاحظات (Ctrl+F)"
-                    className="w-full min-h-[40px] bg-slate-950 border border-slate-800 rounded-xl pr-9 pl-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+                    className="w-full min-h-[40px] bg-slate-200 border border-slate-300 rounded-xl pr-9 pl-3 py-2 text-xs text-slate-950 placeholder-slate-700 focus:outline-none focus:border-emerald-500"
                   />
                 </div>
               </div>
 
               {/* Secondary Bar: Quick Filters & Active Recall Self-Quiz Mode */}
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-800/80">
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-300">
                 <div className="flex flex-wrap items-center gap-2">
                   {(
                     [
@@ -541,8 +541,8 @@ export const OfficialConceptBookletView: React.FC<OfficialConceptBookletViewProp
                       onClick={() => setQuickFilter(f.id)}
                       className={`min-h-[40px] px-3.5 py-1.5 rounded-xl border font-semibold whitespace-nowrap cursor-pointer tabular-nums transition-colors ${
                         quickFilter === f.id
-                          ? 'bg-blue-600/25 border-blue-500 text-white'
-                          : 'bg-slate-950 border-slate-800 text-slate-300 hover:text-white'
+                          ? 'bg-blue-100 border-blue-500 text-slate-950'
+                          : 'bg-slate-200 border-slate-300 text-slate-900 hover:text-slate-950'
                       }`}
                     >
                       {f.label}
@@ -555,18 +555,18 @@ export const OfficialConceptBookletView: React.FC<OfficialConceptBookletViewProp
                   onClick={handleToggleGlobalRecall}
                   className={`min-h-[40px] px-4 py-2 rounded-xl border font-bold flex items-center gap-2 cursor-pointer whitespace-nowrap transition-colors ${
                     globalRecallMode
-                      ? 'bg-amber-500/20 border-amber-500 text-amber-200'
-                      : 'bg-slate-950 border-slate-700 text-slate-200 hover:border-amber-500/50'
+                      ? 'bg-amber-100 border-amber-500 text-amber-950'
+                      : 'bg-slate-200 border-slate-300 text-slate-950 hover:border-amber-500/50'
                   }`}
                 >
                   {globalRecallMode ? (
                     <>
-                      <Eye className="w-4 h-4 text-amber-300" />
+                      <Eye className="w-4 h-4 text-amber-950" />
                       <span>إظهار جميع الصيغ</span>
                     </>
                   ) : (
                     <>
-                      <EyeOff className="w-4 h-4 text-amber-300" />
+                      <EyeOff className="w-4 h-4 text-amber-950" />
                       <span>اختبر حفظك للقوانين (إخفاء الصيغ)</span>
                     </>
                   )}
@@ -587,10 +587,10 @@ export const OfficialConceptBookletView: React.FC<OfficialConceptBookletViewProp
               );
 
               return (
-                <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-3 text-xs">
+                <div className="p-4 rounded-2xl bg-slate-100 border border-slate-300 space-y-3 text-xs">
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex items-center gap-2 font-bold text-slate-100">
-                      <Bookmark className="w-4 h-4 text-amber-400" />
+                    <div className="flex items-center gap-2 font-bold text-slate-950">
+                      <Bookmark className="w-4 h-4 text-amber-950" />
                       <span>الوصول الفوري للمعادلات المحفوظة ({bookmarkedConcepts.length})</span>
                     </div>
 
@@ -599,7 +599,7 @@ export const OfficialConceptBookletView: React.FC<OfficialConceptBookletViewProp
                         <button
                           type="button"
                           onClick={handleBookmarkComplexFormulas}
-                          className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-amber-600/20 hover:bg-amber-600/30 border border-amber-500/40 text-amber-200 font-bold cursor-pointer whitespace-nowrap transition-colors"
+                          className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-100 border border-amber-500/40 text-amber-950 font-bold cursor-pointer whitespace-nowrap transition-colors"
                         >
                           حفظ المعادلات المعقدة تلقائياً ({complexMissingCount})
                         </button>
@@ -612,7 +612,7 @@ export const OfficialConceptBookletView: React.FC<OfficialConceptBookletViewProp
                               prev === 'bookmarked' ? 'all' : 'bookmarked'
                             )
                           }
-                          className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold cursor-pointer whitespace-nowrap"
+                          className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300/80 border border-slate-300 text-slate-950 font-bold cursor-pointer whitespace-nowrap"
                         >
                           {quickFilter === 'bookmarked' ? 'إظهار جميع البطاقات' : 'عرض المحفوظة فقط'}
                         </button>
@@ -621,7 +621,7 @@ export const OfficialConceptBookletView: React.FC<OfficialConceptBookletViewProp
                   </div>
 
                   {bookmarkedConcepts.length === 0 ? (
-                    <p className="text-slate-300">
+                    <p className="text-slate-900">
                       اضغط على زر «حفظ سريع» في أي بطاقة معادلة معقدة للوصول الفوري إليها من هذا الشريط في أي وقت.
                     </p>
                   ) : (
@@ -638,14 +638,14 @@ export const OfficialConceptBookletView: React.FC<OfficialConceptBookletViewProp
                             className={`min-h-[40px] px-3.5 py-2 rounded-xl border text-right font-bold cursor-pointer transition-colors flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
                               isSpotlit
                                 ? 'bg-amber-400 text-slate-950 border-amber-300'
-                                : 'bg-slate-950 border-slate-700 text-slate-100 hover:border-amber-400'
+                                : 'bg-slate-200 border-slate-300 text-slate-950 hover:border-amber-400'
                             }`}
                           >
                             <Bookmark className="w-3.5 h-3.5 shrink-0" />
                             <span>{bc.title}</span>
                             <span
                               className={`text-[11px] font-medium ${
-                                isSpotlit ? 'text-slate-900' : 'text-slate-300'
+                                isSpotlit ? 'text-slate-900' : 'text-slate-900'
                               }`}
                             >
                               · {bc.subjectNameAr}
@@ -657,13 +657,13 @@ export const OfficialConceptBookletView: React.FC<OfficialConceptBookletViewProp
                   )}
 
                   {spotlightConcept && (
-                    <div className="p-4 rounded-xl bg-slate-950 border border-amber-500/40 space-y-3">
+                    <div className="p-4 rounded-xl bg-slate-200 border border-amber-500/40 space-y-3">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
-                          <div className="text-[11px] text-amber-300 font-semibold">
+                          <div className="text-[11px] text-amber-950 font-semibold">
                             معاينة فورية · {spotlightConcept.subjectNameAr} · {spotlightConcept.chapter}
                           </div>
-                          <div className="text-sm font-bold text-white mt-0.5">
+                          <div className="text-sm font-bold text-slate-950 mt-0.5">
                             {spotlightConcept.title}
                           </div>
                         </div>
@@ -674,11 +674,11 @@ export const OfficialConceptBookletView: React.FC<OfficialConceptBookletViewProp
                             onClick={() =>
                               handleCopyFormula(spotlightConcept.id, spotlightConcept.latexFormula)
                             }
-                            className="min-h-[38px] px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-200 hover:text-white font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                            className="min-h-[38px] px-3 py-1.5 rounded-lg bg-slate-100 border border-slate-300 text-slate-950 hover:text-slate-950 font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
                           >
                             {copiedId === spotlightConcept.id ? (
                               <>
-                                <Check className="w-3.5 h-3.5 text-emerald-400" />
+                                <Check className="w-3.5 h-3.5 text-emerald-950" />
                                 <span>تم النسخ</span>
                               </>
                             ) : (
@@ -691,22 +691,22 @@ export const OfficialConceptBookletView: React.FC<OfficialConceptBookletViewProp
                           <button
                             type="button"
                             onClick={() => handleToggleBookmark(spotlightConcept.id)}
-                            className="min-h-[38px] px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-rose-300 hover:bg-slate-800 font-bold cursor-pointer whitespace-nowrap"
+                            className="min-h-[38px] px-3 py-1.5 rounded-lg bg-slate-100 border border-slate-300 text-rose-900 hover:bg-slate-300/80 font-bold cursor-pointer whitespace-nowrap"
                           >
                             إزالة من المحفوظات
                           </button>
                         </div>
                       </div>
 
-                      <div className="p-3.5 rounded-xl bg-slate-900 border border-slate-800 text-center overflow-x-auto">
+                      <div className="p-4 sm:p-5 rounded-xl bg-[#eaf0f7] border border-slate-400/80 text-center overflow-x-auto">
                         <MathRenderer
                           latex={spotlightConcept.latexFormula}
                           block={true}
-                          className="text-base sm:text-lg text-emerald-300 font-bold"
+                          className="text-sm sm:text-[15.5px] text-slate-950"
                         />
                       </div>
 
-                      <div className="text-xs text-slate-300 leading-relaxed">
+                      <div className="text-xs text-slate-900 leading-relaxed">
                         <MixedTextRenderer text={spotlightConcept.examTip} />
                       </div>
                     </div>
@@ -717,11 +717,11 @@ export const OfficialConceptBookletView: React.FC<OfficialConceptBookletViewProp
 
             {/* Interactive Concepts Grid Cards */}
             {filteredConcepts.length === 0 ? (
-              <div className="p-10 rounded-2xl bg-slate-900 border border-slate-700 text-center space-y-2 text-slate-200">
-                <div className="font-bold text-base text-white">
+              <div className="p-10 rounded-2xl bg-slate-100 border border-slate-300 text-center space-y-2 text-slate-950">
+                <div className="font-bold text-base text-slate-950">
                   لا توجد بطاقات مطابقة للتصفية الحالية
                 </div>
-                <p className="text-xs text-slate-300">
+                <p className="text-xs text-slate-900">
                   جرّب مسح نص البحث أو العودة إلى «عرض الكل».
                 </p>
               </div>
@@ -743,23 +743,23 @@ export const OfficialConceptBookletView: React.FC<OfficialConceptBookletViewProp
                       key={item.id}
                       data-concept-id={item.id}
                       data-printable-card="true"
-                      className={`p-5 rounded-2xl bg-slate-900 border transition-all space-y-4 shadow-xl flex flex-col justify-between avoid-page-break ${
+                      className={`p-5 rounded-2xl bg-[#f4f6fa] border transition-all space-y-4 shadow-sm flex flex-col justify-between avoid-page-break ${
                         isLinkedHighlight
-                          ? 'border-blue-400 ring-2 ring-blue-400/50'
+                          ? 'border-blue-600 ring-2 ring-blue-500/40'
                           : mastery === 'mastered'
-                          ? 'border-emerald-500/80'
+                          ? 'border-emerald-600/80'
                           : mastery === 'needs_review'
-                          ? 'border-amber-400/80'
-                          : 'border-slate-700 hover:border-slate-500'
+                          ? 'border-amber-600/80'
+                          : 'border-slate-300 hover:border-slate-400'
                       }`}
                     >
                       {isLinkedHighlight && (
-                        <div className="px-3 py-2 rounded-xl bg-blue-950/90 border border-blue-400/60 text-xs font-bold text-blue-100 flex items-center justify-between gap-2 no-print">
+                        <div className="px-3 py-2 rounded-xl bg-blue-100 border border-blue-400/60 text-xs font-bold text-blue-900 flex items-center justify-between gap-2 no-print">
                           <span>بطاقة القانون المرتبطة بالخطأ من دفتر الأخطاء</span>
                           <button
                             type="button"
                             onClick={() => setLinkedConceptHighlightId(null)}
-                            className="text-blue-200 hover:text-white underline cursor-pointer"
+                            className="text-blue-900 hover:text-slate-950 underline cursor-pointer"
                           >
                             إخفاء التمييز
                           </button>
@@ -769,14 +769,14 @@ export const OfficialConceptBookletView: React.FC<OfficialConceptBookletViewProp
                         {/* Header row: clean unboxed metadata + action toolbar */}
                         <div className="flex items-start justify-between gap-3">
                           <div className="space-y-1 min-w-0">
-                            <div className="text-xs text-slate-300 font-medium flex flex-wrap items-center gap-1.5">
-                              <span className="text-emerald-300 font-bold">
+                            <div className="text-xs text-slate-900 font-medium flex flex-wrap items-center gap-1.5">
+                              <span className="text-emerald-950 font-bold">
                                 {item.subjectNameAr}
                               </span>
                               <span>·</span>
                               <span className="truncate">{item.chapter}</span>
                             </div>
-                            <h4 className="text-base font-bold text-white leading-snug">
+                            <h4 className="text-base font-bold text-slate-950 leading-snug">
                               {item.title}
                             </h4>
                           </div>
@@ -789,11 +789,11 @@ export const OfficialConceptBookletView: React.FC<OfficialConceptBookletViewProp
                               aria-label={isBookmarked ? 'إزالة من الوصول السريع' : 'حفظ سريع للمعادلة'}
                               className={`min-h-[40px] px-3 py-2 rounded-xl border text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
                                 isBookmarked
-                                  ? 'bg-amber-500/20 text-amber-300 border-amber-500/50'
-                                  : 'bg-slate-950 text-slate-200 border-slate-700 hover:border-amber-500/50 hover:text-amber-200'
+                                  ? 'bg-amber-100 text-amber-950 border-amber-500/50'
+                                  : 'bg-slate-200 text-slate-950 border-slate-300 hover:border-amber-500/50 hover:text-amber-950'
                               }`}
                             >
-                              <Bookmark className={`w-4 h-4 ${isBookmarked ? 'fill-amber-300' : ''}`} />
+                              <Bookmark className={`w-4 h-4 ${isBookmarked ? 'fill-amber-700' : ''}`} />
                               <span>{isBookmarked ? 'محفوظة' : 'حفظ سريع'}</span>
                             </button>
 
@@ -807,10 +807,10 @@ export const OfficialConceptBookletView: React.FC<OfficialConceptBookletViewProp
                               }
                               title={isFormulaHidden ? 'كشف القانون' : 'إخفاء للتسميع الذاتي'}
                               aria-label={isFormulaHidden ? 'كشف القانون' : 'إخفاء للتسميع الذاتي'}
-                              className="min-h-[40px] min-w-[40px] p-2 rounded-xl bg-slate-950 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-800 transition-all cursor-pointer flex items-center justify-center"
+                              className="min-h-[40px] min-w-[40px] p-2 rounded-xl bg-slate-200 hover:bg-slate-300/80 text-slate-900 hover:text-slate-950 border border-slate-300 transition-all cursor-pointer flex items-center justify-center"
                             >
                               {isFormulaHidden ? (
-                                <Eye className="w-4 h-4 text-amber-300" />
+                                <Eye className="w-4 h-4 text-amber-950" />
                               ) : (
                                 <EyeOff className="w-4 h-4" />
                               )}
@@ -821,10 +821,10 @@ export const OfficialConceptBookletView: React.FC<OfficialConceptBookletViewProp
                               onClick={() => handleCopyFormula(item.id, item.latexFormula)}
                               title="نسخ صيغة LaTeX"
                               aria-label="نسخ صيغة LaTeX"
-                              className="min-h-[40px] min-w-[40px] p-2 rounded-xl bg-slate-950 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-800 transition-all cursor-pointer flex items-center justify-center"
+                              className="min-h-[40px] min-w-[40px] p-2 rounded-xl bg-slate-200 hover:bg-slate-300/80 text-slate-900 hover:text-slate-950 border border-slate-300 transition-all cursor-pointer flex items-center justify-center"
                             >
                               {isCopied ? (
-                                <Check className="w-4 h-4 text-emerald-400" />
+                                <Check className="w-4 h-4 text-emerald-950" />
                               ) : (
                                 <Copy className="w-4 h-4" />
                               )}
@@ -834,8 +834,8 @@ export const OfficialConceptBookletView: React.FC<OfficialConceptBookletViewProp
 
                         {/* Interactive Formula Stage */}
                         {isFormulaHidden ? (
-                          <div className="p-5 rounded-xl bg-slate-950 border border-dashed border-amber-500/50 text-center space-y-3">
-                            <p className="text-xs text-slate-300">
+                          <div className="p-5 rounded-xl bg-slate-200 border border-dashed border-amber-500/50 text-center space-y-3">
+                            <p className="text-xs text-slate-900">
                               استرجع الصيغة الرياضية في ذهنك أو على ورقة مسودة أولاً
                             </p>
                             <button
@@ -846,33 +846,33 @@ export const OfficialConceptBookletView: React.FC<OfficialConceptBookletViewProp
                                   [item.id]: true
                                 }))
                               }
-                              className="min-h-[40px] px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                              className="min-h-[40px] px-4 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
                             >
                               <Eye className="w-4 h-4" />
                               <span>كشف القانون والتحقق</span>
                             </button>
                           </div>
                         ) : (
-                          <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 text-center overflow-x-auto">
+                          <div className="p-3.5 sm:p-4 rounded-xl bg-[#eaf0f7] border border-slate-400/80 text-center overflow-x-auto">
                             <MathRenderer
                               latex={item.latexFormula}
                               block={true}
-                              className="text-base sm:text-lg text-emerald-300 font-bold"
+                              className="text-sm sm:text-[15.5px] text-slate-950"
                             />
                           </div>
                         )}
 
                         {/* Interactive Card Sub-Tabs */}
-                        <div className="flex flex-wrap items-center gap-1.5 p-1 bg-slate-950 border border-slate-700 rounded-xl text-xs no-print">
+                        <div className="flex flex-wrap items-center gap-1.5 p-1 bg-slate-200 border border-slate-300 rounded-xl text-xs no-print">
                           <button
                             type="button"
                             onClick={() =>
                               setCardActiveTab((prev) => ({ ...prev, [item.id]: 'explanation' }))
                             }
-                            className={`min-h-[38px] flex-1 px-3 py-1.5 rounded-lg font-bold whitespace-nowrap cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
+                            className={`min-h-[38px] flex-1 px-3 py-1.5 rounded-lg font-bold whitespace-nowrap cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 ${
                               activeTab === 'explanation'
-                                ? 'bg-slate-800 text-white'
-                                : 'text-slate-300 hover:text-white'
+                                ? 'bg-white text-slate-950 border border-slate-400 shadow-xs'
+                                : 'text-slate-800 hover:text-slate-950 border border-transparent'
                             }`}
                           >
                             الشرح والتكرار
@@ -883,13 +883,13 @@ export const OfficialConceptBookletView: React.FC<OfficialConceptBookletViewProp
                             onClick={() =>
                               setCardActiveTab((prev) => ({ ...prev, [item.id]: 'tips' }))
                             }
-                            className={`min-h-[38px] flex-1 px-3 py-1.5 rounded-lg font-bold whitespace-nowrap cursor-pointer transition-colors flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
+                            className={`min-h-[38px] flex-1 px-3 py-1.5 rounded-lg font-bold whitespace-nowrap cursor-pointer transition-colors flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 ${
                               activeTab === 'tips'
-                                ? 'bg-slate-800 text-white'
-                                : 'text-slate-300 hover:text-white'
+                                ? 'bg-white text-slate-950 border border-slate-400 shadow-xs'
+                                : 'text-slate-800 hover:text-slate-950 border border-transparent'
                             }`}
                           >
-                            <Lightbulb className="w-3.5 h-3.5 text-amber-300" />
+                            <Lightbulb className="w-3.5 h-3.5 text-amber-800" />
                             <span>نصيحة الموجه</span>
                           </button>
 
@@ -901,7 +901,7 @@ export const OfficialConceptBookletView: React.FC<OfficialConceptBookletViewProp
                             className={`min-h-[38px] flex-1 px-3 py-1.5 rounded-lg font-bold whitespace-nowrap cursor-pointer transition-colors flex items-center justify-center gap-1.5 tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
                               activeTab === 'notes'
                                 ? 'bg-emerald-700 text-white'
-                                : 'text-slate-200 hover:text-white'
+                                : 'text-slate-950 hover:text-slate-950'
                             }`}
                           >
                             <StickyNote className="w-3.5 h-3.5" />
@@ -914,11 +914,11 @@ export const OfficialConceptBookletView: React.FC<OfficialConceptBookletViewProp
                           <div className="space-y-2.5 text-xs">
                             <MixedTextRenderer
                               text={item.explanation}
-                              className="text-slate-100 leading-relaxed"
+                              className="text-slate-950 leading-relaxed"
                             />
-                            <div className="text-[11px] text-slate-300 flex items-center justify-between pt-1">
+                            <div className="text-[11px] text-slate-900 flex items-center justify-between pt-1">
                               <span>الورود في الامتحانات السابقة:</span>
-                              <span className="text-amber-200 font-semibold">
+                              <span className="text-amber-950 font-semibold">
                                 {item.examFrequency}
                               </span>
                             </div>
@@ -926,8 +926,8 @@ export const OfficialConceptBookletView: React.FC<OfficialConceptBookletViewProp
                         )}
 
                         {activeTab === 'tips' && (
-                          <div className="p-3.5 rounded-xl bg-emerald-950/25 border border-emerald-800/40 text-xs text-emerald-100 space-y-1.5 leading-relaxed">
-                            <div className="font-bold text-emerald-300">
+                          <div className="p-3.5 rounded-xl bg-emerald-100 border border-emerald-300 text-xs text-emerald-950 space-y-1.5 leading-relaxed">
+                            <div className="font-bold text-emerald-950">
                               تنبيه الموجه وفخاخ الحل:
                             </div>
                             <MixedTextRenderer text={item.examTip} />
@@ -937,9 +937,9 @@ export const OfficialConceptBookletView: React.FC<OfficialConceptBookletViewProp
                         {activeTab === 'notes' && (
                           <div className="space-y-3 text-xs">
                             {/* New Personal Note Composer */}
-                            <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2.5">
+                            <div className="p-3 rounded-xl bg-slate-200 border border-slate-300 space-y-2.5">
                               <div className="flex flex-wrap items-center justify-between gap-2">
-                                <span className="font-bold text-slate-200">
+                                <span className="font-bold text-slate-950">
                                   إضافة ملاحظة شخصية على هذه البطاقة
                                 </span>
                                 <select
@@ -951,7 +951,7 @@ export const OfficialConceptBookletView: React.FC<OfficialConceptBookletViewProp
                                       [item.id]: e.target.value as ConceptNoteCategory
                                     }))
                                   }
-                                  className="min-h-[36px] bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-[11px] text-slate-200"
+                                  className="min-h-[36px] bg-slate-100 border border-slate-300 rounded-lg px-2.5 py-1 text-[11px] text-slate-950"
                                 >
                                   {Object.entries(CONCEPT_NOTE_CATEGORY_LABELS).map(
                                     ([k, label]) => (
@@ -973,21 +973,21 @@ export const OfficialConceptBookletView: React.FC<OfficialConceptBookletViewProp
                                   }))
                                 }
                                 placeholder="اكتب تلخيصك الخاص، خطأً شائعاً تتجنبه، أو ربطاً بمسألة امتحانية..."
-                                className="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 resize-y"
+                                className="w-full bg-slate-100 border border-slate-300 rounded-xl p-2.5 text-xs text-slate-950 placeholder-slate-700 focus:outline-none focus:border-emerald-500 resize-y"
                               />
 
                               <div className="flex items-center justify-between gap-2">
                                 <button
                                   type="button"
                                   onClick={() => handleAddNote(item.id)}
-                                  className="min-h-[40px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                                  className="min-h-[40px] px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
                                 >
                                   <Plus className="w-3.5 h-3.5" />
                                   <span>حفظ الملاحظة</span>
                                 </button>
 
                                 {noteFeedbackByCard[item.id] && (
-                                  <span className="text-emerald-400 font-bold">
+                                  <span className="text-emerald-950 font-bold">
                                     {noteFeedbackByCard[item.id]}
                                   </span>
                                 )}
@@ -996,7 +996,7 @@ export const OfficialConceptBookletView: React.FC<OfficialConceptBookletViewProp
 
                             {/* Saved Personal Notes List */}
                             {cardNotes.length === 0 ? (
-                              <p className="text-[11px] text-slate-300 text-center py-2">
+                              <p className="text-[11px] text-slate-900 text-center py-2">
                                 لا توجد ملاحظات شخصية مسجلة على هذه البطاقة بعد.
                               </p>
                             ) : (
@@ -1006,7 +1006,7 @@ export const OfficialConceptBookletView: React.FC<OfficialConceptBookletViewProp
                                   return (
                                     <div
                                       key={note.id}
-                                      className="p-3 rounded-xl bg-slate-950 border border-slate-700 space-y-2 avoid-page-break"
+                                      className="p-3 rounded-xl bg-slate-200 border border-slate-300 space-y-2 avoid-page-break"
                                     >
                                       {isEditing ? (
                                         <div className="space-y-2">
@@ -1017,7 +1017,7 @@ export const OfficialConceptBookletView: React.FC<OfficialConceptBookletViewProp
                                                 e.target.value as ConceptNoteCategory
                                               )
                                             }
-                                            className="min-h-[36px] bg-slate-900 border border-slate-600 rounded-lg px-2.5 py-1 text-[11px] text-slate-100"
+                                            className="min-h-[36px] bg-slate-100 border border-slate-600 rounded-lg px-2.5 py-1 text-[11px] text-slate-950"
                                           >
                                             {Object.entries(CONCEPT_NOTE_CATEGORY_LABELS).map(
                                               ([k, label]) => (
@@ -1031,7 +1031,7 @@ export const OfficialConceptBookletView: React.FC<OfficialConceptBookletViewProp
                                             rows={2}
                                             value={editNoteContent}
                                             onChange={(e) => setEditNoteContent(e.target.value)}
-                                            className="w-full bg-slate-900 border border-slate-600 rounded-xl p-2 text-xs text-white focus:outline-none focus:border-emerald-400"
+                                            className="w-full bg-slate-100 border border-slate-600 rounded-xl p-2 text-xs text-slate-950 focus:outline-none focus:border-emerald-400"
                                           />
                                           <div className="flex items-center gap-2">
                                             <button
@@ -1044,7 +1044,7 @@ export const OfficialConceptBookletView: React.FC<OfficialConceptBookletViewProp
                                             <button
                                               type="button"
                                               onClick={() => setEditingNoteId(null)}
-                                              className="min-h-[36px] px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 font-bold cursor-pointer"
+                                              className="min-h-[36px] px-3 py-1.5 rounded-lg bg-slate-200 text-slate-950 font-bold cursor-pointer"
                                             >
                                               إلغاء
                                             </button>
@@ -1052,9 +1052,9 @@ export const OfficialConceptBookletView: React.FC<OfficialConceptBookletViewProp
                                         </div>
                                       ) : (
                                         <>
-                                          <div className="flex items-center justify-between gap-2 text-[11px] text-slate-300">
+                                          <div className="flex items-center justify-between gap-2 text-[11px] text-slate-900">
                                             <div className="flex items-center gap-1.5">
-                                              <span className="font-bold text-amber-200">
+                                              <span className="font-bold text-amber-950">
                                                 {CONCEPT_NOTE_CATEGORY_LABELS[note.category]}
                                               </span>
                                               <span>·</span>
@@ -1072,7 +1072,7 @@ export const OfficialConceptBookletView: React.FC<OfficialConceptBookletViewProp
                                                 }}
                                                 title="تعديل الملاحظة"
                                                 aria-label="تعديل الملاحظة"
-                                                className="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                                                className="p-1.5 rounded-lg text-slate-900 hover:text-slate-950 hover:bg-slate-300/80 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                                               >
                                                 <Pencil className="w-3.5 h-3.5" />
                                               </button>
@@ -1081,7 +1081,7 @@ export const OfficialConceptBookletView: React.FC<OfficialConceptBookletViewProp
                                                 onClick={() => handleDeleteNote(item.id, note.id)}
                                                 title="حذف الملاحظة"
                                                 aria-label="حذف الملاحظة"
-                                                className="p-1.5 rounded-lg text-slate-300 hover:text-rose-300 hover:bg-slate-800 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
+                                                className="p-1.5 rounded-lg text-slate-900 hover:text-rose-900 hover:bg-slate-300/80 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
                                               >
                                                 <Trash2 className="w-3.5 h-3.5" />
                                               </button>
@@ -1089,7 +1089,7 @@ export const OfficialConceptBookletView: React.FC<OfficialConceptBookletViewProp
                                           </div>
                                           <MixedTextRenderer
                                             text={note.content}
-                                            className="text-slate-100 leading-relaxed whitespace-pre-wrap"
+                                            className="text-slate-950 leading-relaxed whitespace-pre-wrap"
                                           />
                                         </>
                                       )}
@@ -1103,33 +1103,33 @@ export const OfficialConceptBookletView: React.FC<OfficialConceptBookletViewProp
                       </div>
 
                       {/* Card Footer: Mastery Confidence Controls & Personal Note Preview */}
-                      <div className="pt-3 border-t border-slate-700/80 space-y-2.5 text-xs no-print">
+                      <div className="pt-3 border-t border-slate-300 space-y-2.5 text-xs no-print">
                         {activeTab !== 'notes' && cardNotes.length > 0 && (
                           <button
                             type="button"
                             onClick={() =>
                               setCardActiveTab((prev) => ({ ...prev, [item.id]: 'notes' }))
                             }
-                            className="w-full text-right p-2.5 rounded-xl bg-amber-950/60 border border-amber-500/50 text-[11px] text-amber-100 hover:bg-amber-950/80 transition-colors flex items-center justify-between gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                            className="w-full text-right p-2.5 rounded-xl bg-amber-100 border border-amber-500/50 text-[11px] text-amber-950 hover:bg-amber-100 transition-colors flex items-center justify-between gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
                           >
                             <span className="truncate">
                               ملاحظتك ({cardNotes.length}):{' '}
                               <MixedTextRenderer text={cardNotes[0].content} inline />
                             </span>
-                            <span className="text-amber-200 font-bold shrink-0">عرض الكل</span>
+                            <span className="text-amber-950 font-bold shrink-0">عرض الكل</span>
                           </button>
                         )}
 
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="text-[11px] text-slate-300">تقييمك لهذه البطاقة:</span>
+                          <span className="text-[11px] text-slate-900">تقييمك لهذه البطاقة:</span>
                           <div className="flex items-center gap-2">
                             <button
                               type="button"
                               onClick={() => handleSetMastery(item.id, 'mastered')}
                               className={`min-h-[38px] px-3 py-1.5 rounded-xl border text-[11px] font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors ${
                                 mastery === 'mastered'
-                                  ? 'bg-emerald-600 border-emerald-500 text-white'
-                                  : 'bg-slate-950 border-slate-800 text-slate-300 hover:text-white'
+                                  ? 'bg-emerald-700 border-emerald-500 text-white'
+                                  : 'bg-slate-200 border-slate-300 text-slate-900 hover:text-slate-950'
                               }`}
                             >
                               <CheckCircle2 className="w-3.5 h-3.5" />
@@ -1141,8 +1141,8 @@ export const OfficialConceptBookletView: React.FC<OfficialConceptBookletViewProp
                               onClick={() => handleSetMastery(item.id, 'needs_review')}
                               className={`min-h-[38px] px-3 py-1.5 rounded-xl border text-[11px] font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors ${
                                 mastery === 'needs_review'
-                                  ? 'bg-amber-600 border-amber-500 text-white'
-                                  : 'bg-slate-950 border-slate-800 text-slate-300 hover:text-white'
+                                  ? 'bg-amber-700 border-amber-500 text-white'
+                                  : 'bg-slate-200 border-slate-300 text-slate-900 hover:text-slate-950'
                               }`}
                             >
                               <RotateCcw className="w-3.5 h-3.5" />

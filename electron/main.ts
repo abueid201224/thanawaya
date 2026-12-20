@@ -21,6 +21,13 @@ import { ALLOWED_WRITE_EXTENSIONS, PROTECTED_FILENAMES } from './security';
 import { GoogleGenAI } from '@google/genai';
 import { startEmbeddedServer, RunningEmbeddedServer } from '../server/app';
 import { SqliteStudyStore, isValidSpacedIntervalTuple } from '../server/sqliteStore';
+import { autoUpdater } from 'electron-updater';
+import {
+  AppUpdaterController,
+  UPDATER_IPC_CHANNELS,
+  registerUpdaterIpcHandlers,
+  type AutoUpdaterAdapter
+} from './updater';
 import type {
   SystemInfo,
   FileWriteOptions,
@@ -41,6 +48,7 @@ if (!gotTheLock) {
 let mainWindow: BrowserWindow | null = null;
 let embeddedServer: RunningEmbeddedServer | null = null;
 let studyStore: SqliteStudyStore | null = null;
+let updaterController: AppUpdaterController | null = null;
 let boundServerUrl: string = '';
 let isShuttingDown = false;
 
@@ -979,6 +987,14 @@ function setupIpcHandlers(): void {
       return { ok: false, error: err?.message || 'Failed to save schedule' };
     }
   });
+
+  if (updaterController) {
+    registerUpdaterIpcHandlers({
+      ipcMain,
+      isTrustedSender: (event) => isTrustedSender(event as Electron.IpcMainInvokeEvent),
+      controller: updaterController
+    });
+  }
 }
 
 if (gotTheLock) {
@@ -1042,6 +1058,28 @@ if (gotTheLock) {
       studyStore = null;
     }
 
+    updaterController = new AppUpdaterController({
+      currentVersion: app.getVersion(),
+      isPackaged: app.isPackaged,
+      nodeEnv: process.env.NODE_ENV,
+      env: process.env,
+      platform: process.platform,
+      updater: autoUpdater as unknown as AutoUpdaterAdapter,
+      logger: {
+        info: (...args) => logToMainLog(`[Updater INFO] ${args.map(String).join(' ')}`),
+        warn: (...args) => logToMainLog(`[Updater WARN] ${args.map(String).join(' ')}`),
+        error: (...args) => logToMainLog(`[Updater ERROR] ${args.map(String).join(' ')}`)
+      },
+      onStatusChange: (snapshot) => {
+        if (mainWindow && !mainWindow.isDestroyed()) {
+          mainWindow.webContents.send(UPDATER_IPC_CHANNELS.statusChanged, snapshot);
+        }
+      },
+      beforeQuitAndInstall: () => {
+        logToMainLog('[Updater] quitAndInstall triggered by authorized IPC');
+      }
+    });
+
     setupIpcHandlers();
 
     // Initialize embedded Express server on neutral loopback 127.0.0.1
@@ -1092,6 +1130,10 @@ if (gotTheLock) {
         if (embeddedServer) {
           await embeddedServer.close().catch(() => {});
           embeddedServer = null;
+        }
+        if (updaterController) {
+          updaterController.dispose();
+          updaterController = null;
         }
         if (studyStore) {
           try {

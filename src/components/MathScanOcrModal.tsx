@@ -350,19 +350,19 @@ export const MathScanOcrModal: React.FC<MathScanOcrModalProps> = ({
   const hasValidResult = Boolean(extractedLatex.trim()) && !isProcessingOcr && !ocrError;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
-      <div className="bg-slate-900 border border-slate-700/80 rounded-3xl max-w-4xl w-full max-h-[94vh] flex flex-col shadow-2xl overflow-hidden">
+    <div className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+      <div className="bg-slate-100 border border-slate-300 rounded-3xl max-w-4xl w-full max-h-[94vh] flex flex-col shadow-2xl overflow-hidden">
         {/* Header */}
-        <div className="p-4 sm:p-5 border-b border-slate-800 bg-slate-950 flex items-center justify-between">
+        <div className="p-4 sm:p-5 border-b border-slate-300 bg-slate-200 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-cyan-600 to-blue-600 text-white flex items-center justify-center">
               <Camera className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-white">
+              <h3 className="text-base font-bold text-slate-950">
                 كاميرا استخراج المسائل مع تأكيد التفريغ الرياضي
               </h3>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="text-xs text-slate-800 mt-0.5">
                 تحويل الصورة إلى صيغة LaTeX مع مراجعة الطالب وتأكيدها قبل عرض الخطوات الإرشادية
               </p>
             </div>
@@ -371,7 +371,7 @@ export const MathScanOcrModal: React.FC<MathScanOcrModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[40px] min-w-[40px] p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center cursor-pointer"
+            className="min-h-[40px] min-w-[40px] p-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 hover:text-slate-950 flex items-center justify-center cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -379,8 +379,8 @@ export const MathScanOcrModal: React.FC<MathScanOcrModalProps> = ({
 
         {/* Offline Banner */}
         {!isOnline && (
-          <div className="px-4 py-2.5 bg-amber-950/60 border-b border-amber-700/50 text-amber-200 text-xs flex items-center gap-2">
-            <WifiOff className="w-4 h-4 text-amber-400 shrink-0" />
+          <div className="px-4 py-2.5 bg-amber-100 border-b border-amber-300 text-amber-950 text-xs flex items-center gap-2">
+            <WifiOff className="w-4 h-4 text-amber-950 shrink-0" />
             <span>
               أنت في وضع عدم الاتصال: أزرار التحليل الضوئي بالشبكة معطلة. يمكنك تجربة الأمثلة المحلية فقط.
             </span>
@@ -388,7 +388,7 @@ export const MathScanOcrModal: React.FC<MathScanOcrModalProps> = ({
         )}
 
         {/* Source Mode Tabs */}
-        <div className="bg-slate-950/90 px-4 py-2 border-b border-slate-800 flex items-center justify-between gap-2 overflow-x-auto text-xs">
+        <div className="bg-slate-200/90 px-4 py-2 border-b border-slate-300 flex items-center justify-between gap-2 overflow-x-auto text-xs">
           <div className="flex items-center gap-1.5">
             <button
               type="button"
@@ -399,7 +399,7 @@ export const MathScanOcrModal: React.FC<MathScanOcrModalProps> = ({
               className={`min-h-[40px] px-3 py-1.5 rounded-xl font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                 activeMode === 'camera'
                   ? 'bg-blue-600 text-white'
-                  : 'bg-slate-900 text-slate-400 hover:text-slate-200 border border-slate-800'
+                  : 'bg-slate-100 text-slate-800 hover:text-slate-950 border border-slate-300'
               }`}
             >
               <Camera className="w-3.5 h-3.5" />
@@ -415,7 +415,7 @@ export const MathScanOcrModal: React.FC<MathScanOcrModalProps> = ({
               className={`min-h-[40px] px-3 py-1.5 rounded-xl font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                 activeMode === 'upload'
                   ? 'bg-blue-600 text-white'
-                  : 'bg-slate-900 text-slate-400 hover:text-slate-200 border border-slate-800'
+                  : 'bg-slate-100 text-slate-800 hover:text-slate-950 border border-slate-300'
               }`}
             >
               <Upload className="w-3.5 h-3.5" />
@@ -431,7 +431,7 @@ export const MathScanOcrModal: React.FC<MathScanOcrModalProps> = ({
               className={`min-h-[40px] px-3 py-1.5 rounded-xl font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                 activeMode === 'preset'
                   ? 'bg-blue-600 text-white'
-                  : 'bg-slate-900 text-slate-400 hover:text-slate-200 border border-slate-800'
+                  : 'bg-slate-100 text-slate-800 hover:text-slate-950 border border-slate-300'
               }`}
             >
               <FileImage className="w-3.5 h-3.5" />
@@ -443,7 +443,7 @@ export const MathScanOcrModal: React.FC<MathScanOcrModalProps> = ({
             <button
               type="button"
               onClick={handleRetake}
-              className="min-h-[40px] px-3 text-xs text-amber-400 hover:text-amber-300 flex items-center gap-1 cursor-pointer font-medium whitespace-nowrap"
+              className="min-h-[40px] px-3 text-xs text-amber-950 hover:text-amber-950 flex items-center gap-1 cursor-pointer font-medium whitespace-nowrap"
             >
               <RotateCw className="w-3 h-3" />
               <span>البدء من جديد</span>
@@ -455,13 +455,13 @@ export const MathScanOcrModal: React.FC<MathScanOcrModalProps> = ({
         <div className="flex-1 p-5 overflow-y-auto space-y-5">
           {/* CAMERA VIEW */}
           {!capturedImage && activeMode === 'camera' && (
-            <div className="relative rounded-2xl overflow-hidden border border-slate-700 bg-black aspect-video flex flex-col items-center justify-center">
+            <div className="relative rounded-2xl overflow-hidden border border-slate-300 bg-slate-200 aspect-video flex flex-col items-center justify-center">
               <video ref={videoRef} autoPlay playsInline muted className="w-full h-full object-cover" />
 
               {cameraError && (
-                <div className="absolute inset-0 bg-slate-950/95 flex flex-col items-center justify-center p-6 text-center space-y-4">
-                  <VideoOff className="w-8 h-8 text-amber-400" />
-                  <p className="text-xs text-slate-300 max-w-md">{cameraError}</p>
+                <div className="absolute inset-0 bg-slate-200/95 flex flex-col items-center justify-center p-6 text-center space-y-4">
+                  <VideoOff className="w-8 h-8 text-amber-950" />
+                  <p className="text-xs text-slate-900 max-w-md">{cameraError}</p>
                   <div className="flex flex-wrap gap-2">
                     <button
                       type="button"
@@ -473,7 +473,7 @@ export const MathScanOcrModal: React.FC<MathScanOcrModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setActiveMode('upload')}
-                      className="min-h-[40px] px-4 py-2 rounded-xl bg-slate-800 text-slate-200 text-xs font-bold cursor-pointer"
+                      className="min-h-[40px] px-4 py-2 rounded-xl bg-slate-200 text-slate-950 text-xs font-bold cursor-pointer"
                     >
                       رفع صورة
                     </button>
@@ -486,7 +486,7 @@ export const MathScanOcrModal: React.FC<MathScanOcrModalProps> = ({
                   <button
                     type="button"
                     onClick={handleToggleFacingMode}
-                    className="min-h-[40px] px-3 rounded-xl bg-slate-900/90 text-white border border-slate-700 text-xs cursor-pointer"
+                    className="min-h-[40px] px-3 rounded-xl bg-slate-100 text-slate-950 border border-slate-300 text-xs cursor-pointer"
                   >
                     تبديل الكاميرا
                   </button>
@@ -494,7 +494,7 @@ export const MathScanOcrModal: React.FC<MathScanOcrModalProps> = ({
                     type="button"
                     disabled={!isOnline}
                     onClick={handleCaptureSnapshot}
-                    className="min-h-[44px] px-5 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 disabled:opacity-40 text-white text-xs font-bold cursor-pointer flex items-center gap-2"
+                    className="min-h-[44px] px-5 py-2.5 rounded-xl bg-cyan-700 hover:bg-cyan-800 disabled:opacity-40 text-white text-xs font-bold cursor-pointer flex items-center gap-2"
                   >
                     <Camera className="w-4 h-4" />
                     <span>{isOnline ? 'التقاط وتحليل الصورة' : 'غير متاح دون اتصال'}</span>
@@ -506,21 +506,21 @@ export const MathScanOcrModal: React.FC<MathScanOcrModalProps> = ({
 
           {/* UPLOAD VIEW */}
           {!capturedImage && activeMode === 'upload' && (
-            <div className="border-2 border-dashed border-slate-700 rounded-3xl p-8 sm:p-12 text-center bg-slate-950/60 space-y-4">
-              <div className="w-16 h-16 rounded-3xl bg-blue-600/20 text-blue-400 mx-auto flex items-center justify-center border border-blue-500/30">
+            <div className="border-2 border-dashed border-slate-300 rounded-3xl p-8 sm:p-12 text-center bg-slate-200/60 space-y-4">
+              <div className="w-16 h-16 rounded-3xl bg-blue-100 text-blue-900 mx-auto flex items-center justify-center border border-blue-500/30">
                 <Upload className="w-8 h-8" />
               </div>
               <div className="space-y-1">
-                <h4 className="text-base font-bold text-white">اختر صورة المسألة من جهازك</h4>
-                <p className="text-xs text-slate-400 max-w-md mx-auto">
+                <h4 className="text-base font-bold text-slate-950">اختر صورة المسألة من جهازك</h4>
+                <p className="text-xs text-slate-800 max-w-md mx-auto">
                   يدعم صور JPG و PNG و WEBP. بعد الاستخراج سيُطلب منك مراجعة وتأكيد الصيغة الرياضية قبل المتابعة.
                 </p>
               </div>
               <label
-                className={`min-h-[44px] inline-flex items-center gap-2 px-6 py-3 rounded-xl text-white text-xs font-bold ${
+                className={`min-h-[44px] inline-flex items-center gap-2 px-6 py-3 rounded-xl text-xs font-bold ${
                   isOnline
-                    ? 'bg-blue-600 hover:bg-blue-500 cursor-pointer'
-                    : 'bg-slate-700 opacity-50 cursor-not-allowed'
+                    ? 'bg-blue-700 hover:bg-blue-800 text-white cursor-pointer'
+                    : 'bg-slate-300 text-slate-900 border border-slate-400 cursor-not-allowed'
                 }`}
               >
                 <FileImage className="w-4 h-4" />
@@ -539,7 +539,7 @@ export const MathScanOcrModal: React.FC<MathScanOcrModalProps> = ({
           {/* LOCAL PRESETS VIEW (No external Unsplash images) */}
           {!capturedImage && activeMode === 'preset' && (
             <div className="space-y-3">
-              <div className="text-xs text-slate-400 font-semibold">
+              <div className="text-xs text-slate-800 font-semibold">
                 اختر مثالاً محلياً لتجربة تأكيد التفريغ الرياضي والخطوات الإرشادية دون اتصال:
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -548,13 +548,13 @@ export const MathScanOcrModal: React.FC<MathScanOcrModalProps> = ({
                     key={preset.id}
                     type="button"
                     onClick={() => handleSelectPreset(preset)}
-                    className="p-4 rounded-2xl bg-slate-950 border border-slate-800 hover:border-cyan-500/50 text-right space-y-2 cursor-pointer"
+                    className="p-4 rounded-2xl bg-slate-200 border border-slate-300 hover:border-cyan-500/50 text-right space-y-2 cursor-pointer"
                   >
                     <div className="flex items-center justify-between">
-                      <h5 className="text-xs font-bold text-white">{preset.title}</h5>
-                      <span className="text-[11px] text-slate-400">{preset.branch}</span>
+                      <h5 className="text-xs font-bold text-slate-950">{preset.title}</h5>
+                      <span className="text-[11px] text-slate-800">{preset.branch}</span>
                     </div>
-                    <div className="text-xs text-blue-300 font-mono pt-1">
+                    <div className="text-xs text-blue-900 font-mono pt-1">
                       <MathRenderer latex={preset.latex} />
                     </div>
                   </button>
@@ -569,16 +569,16 @@ export const MathScanOcrModal: React.FC<MathScanOcrModalProps> = ({
               {/* Left Column: Image / Extracted LaTeX & Mandatory Student Confirmation */}
               <div className="space-y-3">
                 {capturedImage !== 'preset-local' && (
-                  <div className="relative rounded-2xl overflow-hidden border border-slate-700 bg-black aspect-video flex items-center justify-center">
+                  <div className="relative rounded-2xl overflow-hidden border border-slate-300 bg-slate-200 aspect-video flex items-center justify-center">
                     <img
                       src={capturedImage}
                       alt="الصورة الملتقطة للمسألة"
                       className="w-full h-full object-contain"
                     />
                     {isProcessingOcr && (
-                      <div className="absolute inset-0 bg-slate-950/80 flex flex-col items-center justify-center p-4 text-center space-y-2">
-                        <RefreshCw className="w-6 h-6 text-cyan-400 animate-spin" />
-                        <span className="text-xs font-bold text-cyan-300">{ocrProgressStep}</span>
+                      <div className="absolute inset-0 bg-slate-200/80 flex flex-col items-center justify-center p-4 text-center space-y-2">
+                        <RefreshCw className="w-6 h-6 text-cyan-950 animate-spin" />
+                        <span className="text-xs font-bold text-cyan-950">{ocrProgressStep}</span>
                       </div>
                     )}
                   </div>
@@ -588,13 +588,13 @@ export const MathScanOcrModal: React.FC<MathScanOcrModalProps> = ({
                   <div
                     role="alert"
                     aria-live="assertive"
-                    className="p-4 rounded-2xl bg-rose-950/30 border border-rose-500/40 space-y-3"
+                    className="p-4 rounded-2xl bg-rose-100 border border-rose-500/40 space-y-3"
                   >
-                    <div className="flex items-center gap-2 text-rose-300 font-bold text-xs">
-                      <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />
+                    <div className="flex items-center gap-2 text-rose-900 font-bold text-xs">
+                      <AlertTriangle className="w-4 h-4 text-rose-900 shrink-0" />
                       <span>تنبيه:</span>
                     </div>
-                    <p className="text-xs text-rose-200 leading-relaxed">{ocrError}</p>
+                    <p className="text-xs text-rose-900 leading-relaxed">{ocrError}</p>
                     <div className="flex gap-2">
                       {capturedImage !== 'preset-local' && (
                         <button
@@ -609,35 +609,35 @@ export const MathScanOcrModal: React.FC<MathScanOcrModalProps> = ({
                       <button
                         type="button"
                         onClick={handleRetake}
-                        className="min-h-[40px] px-3 py-1.5 rounded-xl bg-slate-800 text-slate-200 text-xs font-bold cursor-pointer"
+                        className="min-h-[40px] px-3 py-1.5 rounded-xl bg-slate-200 text-slate-950 text-xs font-bold cursor-pointer"
                       >
                         تغيير المصدر
                       </button>
                     </div>
                   </div>
                 ) : hasValidResult ? (
-                  <div className="p-4 rounded-2xl bg-slate-950 border border-cyan-800/40 space-y-3">
+                  <div className="p-4 rounded-2xl bg-slate-200 border border-cyan-300 space-y-3">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="text-slate-300 font-bold flex items-center gap-1.5">
-                        <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
+                      <span className="text-slate-900 font-bold flex items-center gap-1.5">
+                        <Sparkles className="w-3.5 h-3.5 text-cyan-950" />
                         <span>مراجعة وتأكيد التفريغ الرياضي (LaTeX):</span>
                       </span>
                       <button
                         type="button"
                         onClick={handleCopyLatex}
-                        className="text-xs text-cyan-400 hover:text-cyan-300 flex items-center gap-1 cursor-pointer"
+                        className="text-xs text-cyan-950 hover:text-cyan-950 flex items-center gap-1 cursor-pointer"
                       >
-                        {copySuccess ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                        {copySuccess ? <Check className="w-3.5 h-3.5 text-emerald-950" /> : <Copy className="w-3.5 h-3.5" />}
                         <span>{copySuccess ? 'تم النسخ' : 'نسخ LaTeX'}</span>
                       </button>
                     </div>
 
-                    <div className="p-3 bg-slate-900 rounded-xl border border-slate-800 text-center">
-                      <MathRenderer latex={extractedLatex} block={true} className="text-base text-cyan-300" />
+                    <div className="p-3 bg-slate-100 rounded-xl border border-slate-300 text-center">
+                      <MathRenderer latex={extractedLatex} block={true} className="text-base text-cyan-950" />
                     </div>
 
                     <div className="space-y-1.5">
-                      <label htmlFor="ocr-latex-edit" className="block text-[11px] text-slate-400">
+                      <label htmlFor="ocr-latex-edit" className="block text-[11px] text-slate-800">
                         عدّل الصيغة عند الحاجة قبل التأكيد:
                       </label>
                       <input
@@ -649,12 +649,12 @@ export const MathScanOcrModal: React.FC<MathScanOcrModalProps> = ({
                           setExtractedLatex(e.target.value);
                           setIsTranscriptionConfirmed(false);
                         }}
-                        className="w-full min-h-[40px] bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 font-mono text-xs text-slate-200 text-left"
+                        className="w-full min-h-[40px] bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 font-mono text-xs text-slate-950 text-left"
                       />
                     </div>
 
                     <div className="space-y-1.5">
-                      <label htmlFor="ocr-plain-edit" className="block text-[11px] text-slate-400">
+                      <label htmlFor="ocr-plain-edit" className="block text-[11px] text-slate-800">
                         الوصف النصي للمسألة:
                       </label>
                       <input
@@ -665,7 +665,7 @@ export const MathScanOcrModal: React.FC<MathScanOcrModalProps> = ({
                           setPlainText(e.target.value);
                           setIsTranscriptionConfirmed(false);
                         }}
-                        className="w-full min-h-[40px] bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200"
+                        className="w-full min-h-[40px] bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-950"
                       />
                     </div>
 
@@ -675,8 +675,8 @@ export const MathScanOcrModal: React.FC<MathScanOcrModalProps> = ({
                       disabled={isTranscriptionConfirmed}
                       className={`min-h-[44px] w-full py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 cursor-pointer ${
                         isTranscriptionConfirmed
-                          ? 'bg-emerald-950/60 border border-emerald-500 text-emerald-300'
-                          : 'bg-cyan-600 hover:bg-cyan-500 text-white'
+                          ? 'bg-emerald-100 border border-emerald-500 text-emerald-950'
+                          : 'bg-cyan-700 hover:bg-cyan-800 text-white'
                       }`}
                     >
                       <CheckCircle2 className="w-4 h-4" />
@@ -693,20 +693,20 @@ export const MathScanOcrModal: React.FC<MathScanOcrModalProps> = ({
               {/* Right Column: Scaffolding Steps (Gated until student confirms transcription) */}
               <div className="space-y-3 flex flex-col justify-between">
                 <div className="space-y-3">
-                  <div className="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 space-y-1.5">
-                    <div className="flex items-center gap-2 text-indigo-300 font-bold text-xs">
-                      <Brain className="w-4 h-4 text-indigo-400" />
+                  <div className="p-3.5 rounded-2xl bg-slate-200 border border-slate-300 space-y-1.5">
+                    <div className="flex items-center gap-2 text-indigo-950 font-bold text-xs">
+                      <Brain className="w-4 h-4 text-indigo-950" />
                       <span>خطوات التوجيه السقالي (Scaffolding Steps):</span>
                     </div>
-                    <p className="text-[11px] text-slate-400 leading-relaxed">
+                    <p className="text-[11px] text-slate-800 leading-relaxed">
                       تظهر الخطوات الإرشادية بعد تأكيدك أن التفريغ الرياضي للصيغة صحيح.
                     </p>
                   </div>
 
                   {!isTranscriptionConfirmed ? (
-                    <div className="p-6 rounded-2xl bg-slate-950/70 border border-slate-800 text-center space-y-2 text-xs text-slate-400">
-                      <AlertTriangle className="w-6 h-6 text-amber-400 mx-auto" />
-                      <div className="font-bold text-slate-200">بانتظار تأكيد التفريغ الرياضي</div>
+                    <div className="p-6 rounded-2xl bg-slate-200/70 border border-slate-300 text-center space-y-2 text-xs text-slate-800">
+                      <AlertTriangle className="w-6 h-6 text-amber-950 mx-auto" />
+                      <div className="font-bold text-slate-950">بانتظار تأكيد التفريغ الرياضي</div>
                       <p>
                         راجع الصيغة المستخرجة على اليمين واضغط «تأكيد صحة التفريغ الرياضي للمتابعة» لفتح التوجيه.
                       </p>
@@ -721,19 +721,19 @@ export const MathScanOcrModal: React.FC<MathScanOcrModalProps> = ({
                               key={idx}
                               className={`p-3.5 rounded-2xl border ${
                                 isUnlocked
-                                  ? 'bg-slate-900/90 border-slate-700/80'
-                                  : 'bg-slate-950/40 border-slate-900 opacity-60'
+                                  ? 'bg-slate-100 border-slate-300'
+                                  : 'bg-slate-200/40 border-slate-300 opacity-60'
                               }`}
                             >
                               <div className="flex items-center justify-between">
-                                <span className="text-xs font-bold text-white">
+                                <span className="text-xs font-bold text-slate-950">
                                   {step.stepNumber}. {step.title}
                                 </span>
                                 {!isUnlocked && (
                                   <button
                                     type="button"
                                     onClick={() => setRevealedStepIndex(idx)}
-                                    className="text-[11px] text-cyan-400 hover:underline cursor-pointer"
+                                    className="text-[11px] text-cyan-950 hover:underline cursor-pointer"
                                   >
                                     إظهار الخطوة
                                   </button>
@@ -742,11 +742,11 @@ export const MathScanOcrModal: React.FC<MathScanOcrModalProps> = ({
 
                               {isUnlocked && (
                                 <div className="mt-2.5 space-y-2 text-xs">
-                                  <div className="text-slate-200">{step.guidingQuestion}</div>
-                                  <div className="p-2 bg-slate-950 rounded-xl border border-slate-800 text-center">
+                                  <div className="text-slate-950">{step.guidingQuestion}</div>
+                                  <div className="p-2 bg-slate-200 rounded-xl border border-slate-300 text-center">
                                     <MathRenderer latex={step.hintFormulaLatex} block={true} />
                                   </div>
-                                  <div className="text-[11px] text-slate-300 bg-blue-950/20 p-2 rounded-lg border border-blue-900/30">
+                                  <div className="text-[11px] text-slate-900 bg-blue-100 p-2 rounded-lg border border-blue-300">
                                     {step.officialMinistryRule}
                                   </div>
                                 </div>
@@ -760,9 +760,9 @@ export const MathScanOcrModal: React.FC<MathScanOcrModalProps> = ({
                         <button
                           type="button"
                           onClick={() => setRevealedStepIndex((prev) => prev + 1)}
-                          className="min-h-[40px] w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer border border-slate-700"
+                          className="min-h-[40px] w-full py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-950 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer border border-slate-300"
                         >
-                          <Zap className="w-3.5 h-3.5 text-amber-400" />
+                          <Zap className="w-3.5 h-3.5 text-amber-950" />
                           <span>إظهار الخطوة الإرشادية التالية</span>
                         </button>
                       )}
@@ -771,9 +771,9 @@ export const MathScanOcrModal: React.FC<MathScanOcrModalProps> = ({
                 </div>
 
                 {isTranscriptionConfirmed && finalVerification && (
-                  <div className="p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-400 flex items-center justify-between">
+                  <div className="p-2.5 rounded-xl bg-slate-200 border border-slate-300 text-xs text-slate-800 flex items-center justify-between">
                     <span>التحقق النهائي:</span>
-                    <MathRenderer latex={finalVerification} className="text-emerald-400 font-bold" />
+                    <MathRenderer latex={finalVerification} className="text-emerald-950 font-bold" />
                   </div>
                 )}
               </div>
@@ -782,9 +782,9 @@ export const MathScanOcrModal: React.FC<MathScanOcrModalProps> = ({
         </div>
 
         {/* Footer Actions */}
-        <div className="p-4 border-t border-slate-800 bg-slate-950 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <div className="text-xs text-slate-400 flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+        <div className="p-4 border-t border-slate-300 bg-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div className="text-xs text-slate-800 flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-emerald-950 shrink-0" />
             <span>
               {isTranscriptionConfirmed
                 ? 'تم تأكيد التفريغ — يمكنك الإدراج أو الإرسال للمناقشة'
@@ -796,7 +796,7 @@ export const MathScanOcrModal: React.FC<MathScanOcrModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="min-h-[40px] px-4 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-white cursor-pointer"
+              className="min-h-[40px] px-4 py-2 rounded-xl text-xs font-medium text-slate-800 hover:text-slate-950 cursor-pointer"
             >
               إلغاء
             </button>
@@ -805,9 +805,9 @@ export const MathScanOcrModal: React.FC<MathScanOcrModalProps> = ({
               type="button"
               onClick={handleInsertIntoChatInput}
               disabled={!hasValidResult || !isTranscriptionConfirmed}
-              className="min-h-[40px] px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-bold text-xs flex items-center gap-2 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap"
+              className="min-h-[40px] px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 border border-slate-300 text-slate-950 font-bold text-xs flex items-center gap-2 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap"
             >
-              <Edit3 className="w-3.5 h-3.5 text-cyan-400" />
+              <Edit3 className="w-3.5 h-3.5 text-cyan-950" />
               <span>إدراج في مربع الشات</span>
             </button>
 
@@ -815,7 +815,7 @@ export const MathScanOcrModal: React.FC<MathScanOcrModalProps> = ({
               type="button"
               onClick={handleSendDirectlyToChat}
               disabled={!hasValidResult || !isTranscriptionConfirmed}
-              className="min-h-[40px] px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs flex items-center gap-2 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap"
+              className="min-h-[40px] px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center gap-2 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap"
             >
               <Send className="w-3.5 h-3.5" />
               <span>إدراج وإرسال للمناقشة</span>

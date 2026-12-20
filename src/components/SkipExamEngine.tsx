@@ -168,33 +168,33 @@ export const SkipExamEngine: React.FC<SkipExamEngineProps> = ({
   return (
     <div className="space-y-6">
       {/* Top Banner */}
-      <div className="rounded-3xl bg-gradient-to-r from-amber-950/70 via-slate-900 to-indigo-950/60 border border-amber-500/40 p-6 lg:p-7 shadow-2xl">
+      <div className="rounded-3xl bg-gradient-to-r from-amber-100 via-slate-100 to-indigo-100 border border-amber-500/40 p-6 lg:p-7 shadow-2xl">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-semibold border border-amber-500/30">
-              <Zap className="w-3.5 h-3.5 text-amber-400" />
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100 text-amber-950 text-xs font-semibold border border-amber-500/30">
+              <Zap className="w-3.5 h-3.5 text-amber-950" />
               محرك التخطي الذكي والإتقان المسبق (Fast-Track Diagnostic Engine)
             </div>
-            <h2 className="text-2xl lg:text-3xl font-bold text-white tracking-tight">
+            <h2 className="text-2xl lg:text-3xl font-bold text-slate-950 tracking-tight">
               تخطي ما درسته مسبقاً باختبار إتقان تقييمي
             </h2>
-            <p className="text-slate-300 text-sm leading-relaxed">
+            <p className="text-slate-900 text-sm leading-relaxed">
               إذا كنت قد ذاكرت أي وحدة أو درس سابقاً في دروسك الخاصة أو المدرسة، لا تضيع وقتك! خض هذا الاختبار التقييمي القصير؛ وإذا حققت ٨٠٪ فأكثر، سيتم تخطي الوحدة رسمياً واعتمادها كمنجزة، مع تقديم نصائح ذكية مفصلة حسب مستواك.
             </p>
           </div>
 
-          <div className="bg-slate-900/90 border border-slate-700/70 rounded-2xl p-4 min-w-[270px] text-xs space-y-2">
-            <div className="flex justify-between text-slate-300">
+          <div className="bg-slate-100 border border-slate-300 rounded-2xl p-4 min-w-[270px] text-xs space-y-2">
+            <div className="flex justify-between text-slate-900">
               <span>شرط الاعتماد والتخطي:</span>
-              <span className="font-bold text-emerald-400 font-mono">≥ 80%</span>
+              <span className="font-bold text-emerald-950 font-mono">≥ 80%</span>
             </div>
-            <div className="flex justify-between text-slate-300">
+            <div className="flex justify-between text-slate-900">
               <span>التشخيص الذكي:</span>
-              <span className="font-bold text-amber-400 font-mono">تحليل نقاط الضعف والقوة</span>
+              <span className="font-bold text-amber-950 font-mono">تحليل نقاط الضعف والقوة</span>
             </div>
-            <div className="flex justify-between text-slate-300">
+            <div className="flex justify-between text-slate-900">
               <span>التأثير على الخطة:</span>
-              <span className="font-bold text-blue-400 font-mono">تحديث آلي لنسبة الإنجاز</span>
+              <span className="font-bold text-blue-900 font-mono">تحديث آلي لنسبة الإنجاز</span>
             </div>
           </div>
         </div>
@@ -202,11 +202,11 @@ export const SkipExamEngine: React.FC<SkipExamEngineProps> = ({
 
       {/* Target Unit Selection Header */}
       {!examStarted && !evaluationResult && (
-        <div className="bg-slate-900/80 border border-slate-800 rounded-3xl p-6 space-y-6">
+        <div className="bg-slate-100 border border-slate-300 rounded-3xl p-6 space-y-6">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
-              <h3 className="text-base font-bold text-white">اختر الوحدة التي تريد إثبات إتقانها وتخطيها:</h3>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <h3 className="text-base font-bold text-slate-950">اختر الوحدة التي تريد إثبات إتقانها وتخطيها:</h3>
+              <p className="text-xs text-slate-800 mt-0.5">
                 يمكنك اختيار أي وحدة من مواد شعبة علمي رياضة لإجراء الاختبار التشخيصي.
               </p>
             </div>
@@ -215,7 +215,7 @@ export const SkipExamEngine: React.FC<SkipExamEngineProps> = ({
               <select
                 value={selectedUnitId}
                 onChange={(e) => setSelectedUnitId(e.target.value)}
-                className="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-xs text-white"
+                className="w-full bg-slate-200 border border-slate-300 rounded-xl px-4 py-2.5 text-xs text-slate-950"
               >
                 {units.map((u) => (
                   <option key={u.id} value={u.id}>
@@ -227,23 +227,23 @@ export const SkipExamEngine: React.FC<SkipExamEngineProps> = ({
           </div>
 
           {/* Selected Unit Overview Card */}
-          <div className="p-5 rounded-2xl bg-slate-950 border border-slate-800 space-y-3">
+          <div className="p-5 rounded-2xl bg-slate-200 border border-slate-300 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/20 font-bold">
+              <span className="text-xs px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-900 border border-blue-500/20 font-bold">
                 {activeUnit.subjectNameAr}
               </span>
-              <span className="text-xs text-slate-400">
+              <span className="text-xs text-slate-800">
                 {testQuestions.length} أسئلة قياس نواتج تعلم • المدة: ١٥ دقيقة
               </span>
             </div>
 
-            <h4 className="text-base font-bold text-white">{activeUnit.title}</h4>
-            <p className="text-xs text-slate-300 leading-relaxed">{activeUnit.description}</p>
+            <h4 className="text-base font-bold text-slate-950">{activeUnit.title}</h4>
+            <p className="text-xs text-slate-900 leading-relaxed">{activeUnit.description}</p>
 
-            <div className="pt-2 flex flex-wrap gap-2 text-[11px] text-slate-400">
-              <span className="font-semibold text-slate-300">نواتج التعلم التي سيتم اختبارك فيها:</span>
+            <div className="pt-2 flex flex-wrap gap-2 text-[11px] text-slate-800">
+              <span className="font-semibold text-slate-900">نواتج التعلم التي سيتم اختبارك فيها:</span>
               {activeUnit.learningOutcomes.map((lo, i) => (
-                <span key={i} className="bg-slate-900 px-2 py-0.5 rounded border border-slate-800">
+                <span key={i} className="bg-slate-100 px-2 py-0.5 rounded border border-slate-300">
                   {lo}
                 </span>
               ))}
@@ -251,7 +251,7 @@ export const SkipExamEngine: React.FC<SkipExamEngineProps> = ({
 
             <div className="pt-4 flex items-center justify-between gap-3">
               {testQuestions.length === 0 ? (
-                <span className="text-xs text-amber-300 font-semibold">
+                <span className="text-xs text-amber-950 font-semibold">
                   لا توجد أسئلة مراجَعة ومعتمدة بعد لهذه الوحدة.
                 </span>
               ) : (
@@ -276,19 +276,19 @@ export const SkipExamEngine: React.FC<SkipExamEngineProps> = ({
 
       {/* Active Exam Running */}
       {examStarted && !evaluationResult && (
-        <div className="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 lg:p-8 space-y-6 shadow-2xl">
+        <div className="bg-slate-100 border border-slate-300 rounded-3xl p-6 lg:p-8 space-y-6 shadow-2xl">
           {/* Exam Header: Timer & Progress */}
-          <div className="flex items-center justify-between pb-4 border-b border-slate-800">
+          <div className="flex items-center justify-between pb-4 border-b border-slate-300">
             <div>
-              <span className="text-xs text-amber-400 font-bold font-mono">
+              <span className="text-xs text-amber-950 font-bold font-mono">
                 اختبار تخطي: {activeUnit.title}
               </span>
-              <div className="text-sm font-bold text-white mt-1 tabular-nums">
+              <div className="text-sm font-bold text-slate-950 mt-1 tabular-nums">
                 السؤال {currentQuestionIndex + 1} من {testQuestions.length}
               </div>
             </div>
 
-            <div className="flex items-center gap-2 bg-slate-950 px-4 py-2 rounded-xl border border-slate-800 font-mono text-amber-400 font-bold text-sm tabular-nums">
+            <div className="flex items-center gap-2 bg-slate-200 px-4 py-2 rounded-xl border border-slate-300 font-mono text-amber-950 font-bold text-sm tabular-nums">
               <Clock className="w-4 h-4" />
               <span>{formatTimer(timeRemainingSeconds)}</span>
             </div>
@@ -297,16 +297,16 @@ export const SkipExamEngine: React.FC<SkipExamEngineProps> = ({
           {/* Active Question Box */}
           {testQuestions[currentQuestionIndex] && (
             <div className="space-y-5">
-              <div className="p-5 rounded-2xl bg-slate-950 border border-slate-800 space-y-2">
+              <div className="p-5 rounded-2xl bg-slate-200 border border-slate-300 space-y-2">
                 <div className="flex items-center gap-2 text-xs">
-                  <span className="text-blue-400 font-bold">
+                  <span className="text-blue-900 font-bold">
                     سؤال {testQuestions[currentQuestionIndex].questionNumber}
                   </span>
-                  <span className="text-slate-400">
+                  <span className="text-slate-800">
                     ({testQuestions[currentQuestionIndex].targetedLearningOutcome})
                   </span>
                 </div>
-                <div className="text-base font-bold text-white leading-relaxed">
+                <div className="text-base font-bold text-slate-950 leading-relaxed">
                   <MixedTextRenderer text={testQuestions[currentQuestionIndex].questionText} />
                 </div>
               </div>
@@ -325,30 +325,30 @@ export const SkipExamEngine: React.FC<SkipExamEngineProps> = ({
                       }
                       className={`text-right p-4 rounded-xl border transition-all cursor-pointer flex items-center justify-between ${
                         isSelected
-                          ? 'bg-blue-600/25 border-blue-500 text-white font-bold ring-2 ring-blue-500/40'
-                          : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700'
+                          ? 'bg-blue-100 border-blue-500 text-slate-950 font-bold ring-2 ring-blue-500/40'
+                          : 'bg-slate-200 border-slate-300 text-slate-900 hover:border-slate-300'
                       }`}
                     >
                       <div className="flex items-center gap-2">
-                        <span className="w-6 h-6 rounded-lg bg-slate-800 font-mono flex items-center justify-center font-bold">
+                        <span className="w-6 h-6 rounded-lg bg-slate-200 font-mono flex items-center justify-center font-bold">
                           {opt.key}
                         </span>
                         <div className="text-sm">
                           <MixedTextRenderer text={opt.text} className="inline" />
                         </div>
                       </div>
-                      {isSelected && <Check className="w-4 h-4 text-blue-400" />}
+                      {isSelected && <Check className="w-4 h-4 text-blue-900" />}
                     </button>
                   );
                 })}
               </div>
 
               {/* Navigation buttons */}
-              <div className="pt-4 flex items-center justify-between border-t border-slate-800">
+              <div className="pt-4 flex items-center justify-between border-t border-slate-300">
                 <button
                   disabled={currentQuestionIndex === 0}
                   onClick={() => setCurrentQuestionIndex((prev) => prev - 1)}
-                  className="px-4 py-2 rounded-xl bg-slate-800 disabled:opacity-30 text-slate-300 text-xs font-semibold cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-slate-200 disabled:opacity-30 text-slate-900 text-xs font-semibold cursor-pointer"
                 >
                   السؤال السابق
                 </button>
@@ -357,14 +357,14 @@ export const SkipExamEngine: React.FC<SkipExamEngineProps> = ({
                   {currentQuestionIndex < testQuestions.length - 1 ? (
                     <button
                       onClick={() => setCurrentQuestionIndex((prev) => prev + 1)}
-                      className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer"
+                      className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer"
                     >
                       السؤال التالي
                     </button>
                   ) : (
                     <button
                       onClick={handleSubmitExam}
-                      className="px-6 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold cursor-pointer shadow-lg shadow-emerald-600/30"
+                      className="px-6 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold cursor-pointer shadow-lg shadow-emerald-600/30"
                     >
                       إنهاء الاختبار والتقييم الذكي 🎯
                     </button>
@@ -378,19 +378,19 @@ export const SkipExamEngine: React.FC<SkipExamEngineProps> = ({
 
       {/* Evaluation Results & Tailored Level Feedback */}
       {evaluationResult && (
-        <div className="bg-slate-900/95 border border-slate-800 rounded-3xl p-6 lg:p-8 space-y-6 shadow-2xl">
+        <div className="bg-slate-100 border border-slate-300 rounded-3xl p-6 lg:p-8 space-y-6 shadow-2xl">
           {/* Result Header Banner */}
           <div
             className={`p-6 rounded-2xl border text-right space-y-3 ${
               evaluationResult.verdict === 'mastered_skip_approved'
-                ? 'bg-emerald-950/40 border-emerald-500/50 text-emerald-200'
+                ? 'bg-emerald-100 border-emerald-500/50 text-emerald-950'
                 : evaluationResult.verdict === 'partial_mastery_review_weak_points'
-                ? 'bg-amber-950/40 border-amber-500/50 text-amber-200'
-                : 'bg-rose-950/40 border-rose-500/50 text-rose-200'
+                ? 'bg-amber-100 border-amber-500/50 text-amber-950'
+                : 'bg-rose-100 border-rose-500/50 text-rose-900'
             }`}
           >
             <div className="flex items-center justify-between">
-              <span className="text-xs px-3 py-1 rounded-full bg-slate-950/60 font-bold border border-current">
+              <span className="text-xs px-3 py-1 rounded-full bg-slate-200/60 font-bold border border-current">
                 نتيجة التقييم التشخيصي للوحدة
               </span>
               <span className="text-2xl font-black font-mono">
@@ -407,45 +407,45 @@ export const SkipExamEngine: React.FC<SkipExamEngineProps> = ({
           {/* Analysis: Mastered vs Weak Points */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
             {/* Mastered */}
-            <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-              <div className="text-emerald-400 font-bold flex items-center gap-1.5">
+            <div className="p-4 rounded-xl bg-slate-200 border border-slate-300 space-y-2">
+              <div className="text-emerald-950 font-bold flex items-center gap-1.5">
                 <CheckCircle2 className="w-4 h-4" />
                 <span>نقاط القوة ونواتج التعلم المتقنة:</span>
               </div>
               {evaluationResult.masteredTopics.length > 0 ? (
-                <ul className="space-y-1 list-disc list-inside text-slate-300">
+                <ul className="space-y-1 list-disc list-inside text-slate-900">
                   {evaluationResult.masteredTopics.map((m, i) => (
                     <li key={i}>{m}</li>
                   ))}
                 </ul>
               ) : (
-                <div className="text-slate-500">لم يتم إتقان أي ناتج تعلم بنجاح كافٍ.</div>
+                <div className="text-slate-800">لم يتم إتقان أي ناتج تعلم بنجاح كافٍ.</div>
               )}
             </div>
 
             {/* Weak points */}
-            <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-              <div className="text-amber-400 font-bold flex items-center gap-1.5">
+            <div className="p-4 rounded-xl bg-slate-200 border border-slate-300 space-y-2">
+              <div className="text-amber-950 font-bold flex items-center gap-1.5">
                 <AlertTriangle className="w-4 h-4" />
                 <span>نقاط الضعف التي تحتاج لتركيز خاص:</span>
               </div>
               {evaluationResult.weakTopics.length > 0 ? (
-                <ul className="space-y-1 list-disc list-inside text-slate-300">
+                <ul className="space-y-1 list-disc list-inside text-slate-900">
                   {evaluationResult.weakTopics.map((w, i) => (
                     <li key={i}>{w}</li>
                   ))}
                 </ul>
               ) : (
-                <div className="text-emerald-400">لا توجد أي نقاط ضعف! إتقان مثالي ١٠٠٪.</div>
+                <div className="text-emerald-950">لا توجد أي نقاط ضعف! إتقان مثالي ١٠٠٪.</div>
               )}
             </div>
           </div>
 
           {/* Next Recommended Action */}
-          <div className="p-4 rounded-xl bg-blue-950/30 border border-blue-800/40 text-xs text-blue-200 flex items-center justify-between gap-4">
+          <div className="p-4 rounded-xl bg-blue-100 border border-blue-300 text-xs text-blue-900 flex items-center justify-between gap-4">
             <div className="space-y-0.5">
-              <div className="font-bold text-blue-300 flex items-center gap-1.5">
-                <Sparkles className="w-4 h-4 text-amber-400" />
+              <div className="font-bold text-blue-900 flex items-center gap-1.5">
+                <Sparkles className="w-4 h-4 text-amber-950" />
                 <span>الخطوة التالية الموصى بها وفق مستواك:</span>
               </div>
               <p>{evaluationResult.nextRecommendedAction}</p>
@@ -454,13 +454,13 @@ export const SkipExamEngine: React.FC<SkipExamEngineProps> = ({
             <div className="flex gap-2">
               <button
                 onClick={handleStartExam}
-                className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold cursor-pointer whitespace-nowrap"
+                className="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-950 font-semibold cursor-pointer whitespace-nowrap"
               >
                 إعادة المحاولة 🔄
               </button>
               <button
                 onClick={onNavigateToSchedule}
-                className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold cursor-pointer whitespace-nowrap"
+                className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold cursor-pointer whitespace-nowrap"
               >
                 العودة للجدول الدراسي 🚀
               </button>

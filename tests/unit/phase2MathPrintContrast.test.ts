@@ -4,6 +4,7 @@ import path from 'node:path';
 import test from 'node:test';
 import {
   cleanLatexForCopy,
+  normalizeLatexForRender,
   splitMixedMathSegments
 } from '../../src/services/mathTextFormat.ts';
 
@@ -13,10 +14,18 @@ test('cleanLatexForCopy strips outer $ / $$ and bidi control marks while keeping
     '\\frac{dy}{dx} = \\sec^2(x)'
   );
   assert.equal(cleanLatexForCopy('$\\pi r^2$'), '\\pi r^2');
+  assert.equal(cleanLatexForCopy('\\(x^2 + 1\\)'), 'x^2 + 1');
+  assert.equal(cleanLatexForCopy('\\[\\int_0^1 x\\,dx\\]'), '\\int_0^1 x\\,dx');
   assert.equal(
     cleanLatexForCopy('\u200E\\int_{0}^{1} (x^2 + 1)\\,dx\u200F\u2066'),
     '\\int_{0}^{1} (x^2 + 1)\\,dx'
   );
+});
+
+test('normalizeLatexForRender converts typographic minus, prime, Greek, and superscript symbols', () => {
+  assert.equal(normalizeLatexForRender('\\(f′(x) = x² − 3x\\)'), "f'(x) = x^2 - 3x");
+  assert.equal(normalizeLatexForRender('θ = 60°'), '\\theta = 60^\\circ');
+  assert.equal(normalizeLatexForRender('√x + π'), '\\sqrt{x} + \\pi');
 });
 
 test('splitMixedMathSegments isolates display/inline LaTeX and bare Latin math tokens without splitting Arabic parens', () => {
@@ -38,19 +47,36 @@ test('splitMixedMathSegments isolates display/inline LaTeX and bare Latin math t
   assert.deepEqual(inlineLatex, ['\\sec^2 u = 1']);
 });
 
-test('splitMixedMathSegments isolates un-delimited intervals, function expressions, and physics units', () => {
+test('splitMixedMathSegments isolates un-delimited intervals, function expressions, and physics units without breaking equations', () => {
   const tokens = splitMixedMathSegments(
-    "نبحث في الفترة [a, b] عندما f'(x) = 0 وبعجلة 9.8 m/s^2"
+    "نبحث في الفترة [a, b] عندما f'(x) = 0 وبعجلة a = -2 m/s^2 وحيث x ∈ [0, 3]"
   );
   const ltrTokens = tokens.filter((t) => t.kind === 'ltr_fragment').map((t) => t.value);
   assert.ok(ltrTokens.includes('[a, b]'));
-  assert.ok(ltrTokens.some((t) => t.includes("f'(x)")));
-  assert.ok(ltrTokens.some((t) => t.includes('m/s^2')));
+  assert.ok(ltrTokens.some((t) => t.includes("f'(x) = 0")));
+  assert.ok(ltrTokens.some((t) => t.includes('a = -2 m/s^2')));
+  assert.ok(ltrTokens.some((t) => t.includes('x ∈ [0, 3]')));
+
+  const delimTokens = splitMixedMathSegments(
+    'حل المعادلة \\(x^2 - 4 = 0\\) والتكامل \\[\\int_0^1 x\\,dx = \\frac{1}{2}\\] والكسر \\frac{1}{2}'
+  );
+  assert.deepEqual(
+    delimTokens.filter((t) => t.kind === 'inline_latex').map((t) => t.value),
+    ['x^2 - 4 = 0', '\\frac{1}{2}']
+  );
+  assert.deepEqual(
+    delimTokens.filter((t) => t.kind === 'display_latex').map((t) => t.value),
+    ['\\int_0^1 x\\,dx = \\frac{1}{2}']
+  );
 });
 
-test('CSS stylesheet enforces adaptive KaTeX colors, bidi isolation, and ink-saving A4 @media print rules', () => {
+test('CSS stylesheet enforces adaptive KaTeX colors, bidi isolation, bundled Arabic fonts, and ink-saving A4 @media print rules', () => {
   const css = fs.readFileSync(path.resolve('src/index.css'), 'utf8');
+  const mainTsx = fs.readFileSync(path.resolve('src/main.tsx'), 'utf8');
 
+  assert.match(mainTsx, /@fontsource\/ibm-plex-sans-arabic\/400\.css/);
+  assert.match(mainTsx, /@fontsource\/ibm-plex-mono\/400\.css/);
+  assert.match(css, /IBM Plex Sans Arabic/);
   assert.match(css, /\.katex\s*\{[^}]*color:\s*inherit;/s);
   assert.match(css, /\.math-bidi-isolate\s*\{[^}]*direction:\s*ltr;[^}]*unicode-bidi:\s*isolate;/s);
   assert.match(css, /@media print\s*\{/);

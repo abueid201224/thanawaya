@@ -256,31 +256,31 @@ export const CodingBuddyAssistantView: React.FC<CodingBuddyAssistantViewProps> =
   return (
     <div className="space-y-6">
       {/* 1. HERO BANNER & GAMIFICATION STATS */}
-      <div className="rounded-3xl bg-gradient-to-r from-violet-950/80 via-slate-900 to-indigo-950/80 border border-violet-800/40 p-6 lg:p-7 shadow-2xl relative overflow-hidden">
+      <div className="rounded-3xl bg-gradient-to-r from-violet-100 via-slate-100 to-indigo-100 border border-violet-300 p-6 lg:p-7 shadow-2xl relative overflow-hidden">
         {/* Decorative background glow */}
-        <div className="absolute top-0 right-1/4 w-72 h-72 bg-violet-600/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-1/4 w-72 h-72 bg-emerald-600/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute top-0 right-1/4 w-72 h-72 bg-violet-100 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute bottom-0 left-1/4 w-72 h-72 bg-emerald-100 rounded-full blur-3xl pointer-events-none" />
 
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-2.5 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-500/20 text-violet-300 text-xs font-semibold border border-violet-500/30">
-              <Sparkles className="w-3.5 h-3.5 text-violet-400" />
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-100 text-violet-950 text-xs font-semibold border border-violet-500/30">
+              <Sparkles className="w-3.5 h-3.5 text-violet-950" />
               المساعد الذكي للبرمجة والمقتطفات الترفيهية للمبتدئين
             </div>
-            <h2 className="text-2xl lg:text-3xl font-black text-white tracking-tight flex items-center gap-2">
+            <h2 className="text-2xl lg:text-3xl font-black text-slate-950 tracking-tight flex items-center gap-2">
               <span>كود كوتش الصديق 🚀</span>
-              <span className="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-medium">
+              <span className="text-xs px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-950 border border-emerald-500/30 font-medium">
                 مستوى المبتدئ Zero-to-Hero
               </span>
             </h2>
-            <p className="text-slate-300 text-xs sm:text-sm leading-relaxed">
+            <p className="text-slate-900 text-xs sm:text-sm leading-relaxed">
               تعلم أسرار وتريكات البرمجة الخفيفة (بايثون، جافاسكريبت، والويب) بطريقة محببة وبسيطة بدون مصطلحات جافة، مع الربط بقوانين الرياضيات المدرسية وأكبر مكتبة ماتريال منتقاة من أشهر المنصات العربية والعالمية.
             </p>
           </div>
 
-          <div className="bg-slate-950/90 border border-slate-800 px-4 py-3 rounded-2xl text-xs text-slate-300">
-            <div className="font-bold text-white">وضع العمل</div>
-            <div className="mt-0.5 text-slate-400">
+          <div className="bg-slate-200/90 border border-slate-300 px-4 py-3 rounded-2xl text-xs text-slate-900">
+            <div className="font-bold text-slate-950">وضع العمل</div>
+            <div className="mt-0.5 text-slate-800">
               {isOnline ? 'متصل — التريكات والمحرر المحلي والمساعد متاحون' : 'دون اتصال — التريكات والمحرر المحلي متاحان'}
             </div>
           </div>
@@ -288,18 +288,18 @@ export const CodingBuddyAssistantView: React.FC<CodingBuddyAssistantViewProps> =
       </div>
 
       {/* 2. MAIN NAVIGATION TABS */}
-      <div className="flex flex-wrap items-center gap-2 p-1.5 bg-slate-900 border border-slate-800 rounded-2xl text-xs font-semibold">
+      <div className="flex flex-wrap items-center gap-2 p-1.5 bg-slate-100 border border-slate-300 rounded-2xl text-xs font-semibold">
         <button
           onClick={() => setActiveTab('tricks')}
           className={`px-4 py-2.5 rounded-xl flex items-center gap-2 transition-all cursor-pointer ${
             activeTab === 'tricks'
               ? 'bg-violet-600 text-white shadow-md shadow-violet-600/30'
-              : 'text-slate-400 hover:text-white hover:bg-slate-800/50'
+              : 'text-slate-800 hover:text-slate-950 hover:bg-slate-300/80'
           }`}
         >
-          <Lightbulb className="w-4 h-4 text-amber-400" />
+          <Lightbulb className="w-4 h-4 text-amber-950" />
           <span>مقتطفات وتريكات سريعة</span>
-          <span className="px-1.5 py-0.2 rounded-full bg-slate-950 text-slate-300 text-[10px]">
+          <span className="px-1.5 py-0.2 rounded-full bg-slate-200 text-slate-900 text-[10px]">
             {CODING_TRICKS.length}
           </span>
         </button>
@@ -309,10 +309,10 @@ export const CodingBuddyAssistantView: React.FC<CodingBuddyAssistantViewProps> =
           className={`px-4 py-2.5 rounded-xl flex items-center gap-2 transition-all cursor-pointer ${
             activeTab === 'puzzles'
               ? 'bg-violet-600 text-white shadow-md shadow-violet-600/30'
-              : 'text-slate-400 hover:text-white hover:bg-slate-800/50'
+              : 'text-slate-800 hover:text-slate-950 hover:bg-slate-300/80'
           }`}
         >
-          <Gamepad2 className="w-4 h-4 text-emerald-400" />
+          <Gamepad2 className="w-4 h-4 text-emerald-950" />
           <span>ألغاز وتحديات الكود</span>
         </button>
 
@@ -321,10 +321,10 @@ export const CodingBuddyAssistantView: React.FC<CodingBuddyAssistantViewProps> =
           className={`px-4 py-2.5 rounded-xl flex items-center gap-2 transition-all cursor-pointer ${
             activeTab === 'sandbox'
               ? 'bg-violet-600 text-white shadow-md shadow-violet-600/30'
-              : 'text-slate-400 hover:text-white hover:bg-slate-800/50'
+              : 'text-slate-800 hover:text-slate-950 hover:bg-slate-300/80'
           }`}
         >
-          <Terminal className="w-4 h-4 text-cyan-400" />
+          <Terminal className="w-4 h-4 text-cyan-950" />
           <span>المختبر البرمجي الفوري (Sandbox)</span>
         </button>
 
@@ -333,7 +333,7 @@ export const CodingBuddyAssistantView: React.FC<CodingBuddyAssistantViewProps> =
           className={`px-4 py-2.5 rounded-xl flex items-center gap-2 transition-all cursor-pointer ${
             activeTab === 'ai_buddy'
               ? 'bg-violet-600 text-white shadow-md shadow-violet-600/30'
-              : 'text-slate-400 hover:text-white hover:bg-slate-800/50'
+              : 'text-slate-800 hover:text-slate-950 hover:bg-slate-300/80'
           }`}
         >
           <MessageSquare className="w-4 h-4 text-pink-400" />
@@ -348,12 +348,12 @@ export const CodingBuddyAssistantView: React.FC<CodingBuddyAssistantViewProps> =
           className={`px-4 py-2.5 rounded-xl flex items-center gap-2 transition-all cursor-pointer ${
             activeTab === 'materials'
               ? 'bg-violet-600 text-white shadow-md shadow-violet-600/30'
-              : 'text-slate-400 hover:text-white hover:bg-slate-800/50'
+              : 'text-slate-800 hover:text-slate-950 hover:bg-slate-300/80'
           }`}
         >
-          <Globe className="w-4 h-4 text-blue-400" />
+          <Globe className="w-4 h-4 text-blue-900" />
           <span>موسوعة الماتريال والمواقع (عربي وأجنبي)</span>
-          <span className="px-1.5 py-0.2 rounded-full bg-blue-500/20 text-blue-300 text-[10px]">
+          <span className="px-1.5 py-0.2 rounded-full bg-blue-100 text-blue-900 text-[10px]">
             {CURATED_RESOURCES.length}
           </span>
         </button>
@@ -379,7 +379,7 @@ export const CodingBuddyAssistantView: React.FC<CodingBuddyAssistantViewProps> =
                 className={`px-3 py-1.5 rounded-xl transition-all whitespace-nowrap cursor-pointer font-medium ${
                   selectedTrickCategory === cat.id
                     ? 'bg-violet-600 text-white shadow-md'
-                    : 'bg-slate-900 text-slate-400 hover:text-white border border-slate-800'
+                    : 'bg-slate-100 text-slate-800 hover:text-slate-950 border border-slate-300'
                 }`}
               >
                 {cat.label}
@@ -392,7 +392,7 @@ export const CodingBuddyAssistantView: React.FC<CodingBuddyAssistantViewProps> =
             {filteredTricks.map((trick) => (
               <div
                 key={trick.id}
-                className="bg-slate-900 border border-slate-800 hover:border-violet-500/50 rounded-2xl p-5 shadow-xl transition-all space-y-4 flex flex-col justify-between"
+                className="bg-slate-100 border border-slate-300 hover:border-violet-500/50 rounded-2xl p-5 shadow-xl transition-all space-y-4 flex flex-col justify-between"
               >
                 <div className="space-y-3">
                   {/* Header */}
@@ -400,83 +400,83 @@ export const CodingBuddyAssistantView: React.FC<CodingBuddyAssistantViewProps> =
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
                         <span className="text-xl">{trick.emoji}</span>
-                        <span className="text-[10px] px-2 py-0.5 rounded font-mono font-bold bg-violet-500/10 text-violet-300 border border-violet-500/20">
+                        <span className="text-[10px] px-2 py-0.5 rounded font-mono font-bold bg-violet-100 text-violet-950 border border-violet-500/20">
                           {trick.categoryLabelAr}
                         </span>
-                        <span className="text-[10px] px-2 py-0.5 rounded font-bold bg-amber-500/10 text-amber-300 border border-amber-500/20">
+                        <span className="text-[10px] px-2 py-0.5 rounded font-bold bg-amber-100 text-amber-950 border border-amber-500/20">
                           {trick.badge}
                         </span>
                       </div>
-                      <h4 className="text-base font-bold text-white">{trick.title}</h4>
+                      <h4 className="text-base font-bold text-slate-950">{trick.title}</h4>
                     </div>
 
                     <button
                       onClick={() => handleCopyCode(trick.id, trick.code)}
-                      className="p-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 text-slate-400 hover:text-white border border-slate-800 transition-all cursor-pointer"
+                      className="p-1.5 rounded-lg bg-slate-200 hover:bg-slate-300/80 text-slate-800 hover:text-slate-950 border border-slate-300 transition-all cursor-pointer"
                       title="نسخ الكود"
                     >
                       {copiedId === trick.id ? (
-                        <Check className="w-4 h-4 text-emerald-400" />
+                        <Check className="w-4 h-4 text-emerald-950" />
                       ) : (
                         <Copy className="w-4 h-4" />
                       )}
                     </button>
                   </div>
 
-                  <p className="text-xs text-slate-300 leading-relaxed">{trick.summary}</p>
+                  <p className="text-xs text-slate-900 leading-relaxed">{trick.summary}</p>
 
                   {/* Fun Analogy Bubble */}
-                  <div className="p-3 rounded-xl bg-violet-950/30 border border-violet-800/40 text-xs text-violet-200 flex items-start gap-2">
-                    <Sparkles className="w-4 h-4 text-violet-400 shrink-0 mt-0.5" />
+                  <div className="p-3 rounded-xl bg-violet-100 border border-violet-300 text-xs text-violet-950 flex items-start gap-2">
+                    <Sparkles className="w-4 h-4 text-violet-950 shrink-0 mt-0.5" />
                     <div>
-                      <span className="font-bold text-violet-300">التشبيه الممتع: </span>
+                      <span className="font-bold text-violet-950">التشبيه الممتع: </span>
                       <span>{trick.funAnalogy}</span>
                     </div>
                   </div>
 
                   {/* Code box */}
-                  <div className="rounded-xl overflow-hidden border border-slate-800 bg-slate-950">
-                    <div className="px-3 py-1.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between text-[11px] text-slate-400 font-mono">
+                  <div className="rounded-xl overflow-hidden border border-slate-300 bg-slate-200">
+                    <div className="px-3 py-1.5 bg-slate-100 border-b border-slate-300 flex items-center justify-between text-[11px] text-slate-800 font-mono">
                       <span>{trick.language}.py</span>
-                      <span className="text-emerald-400">كود مباشر</span>
+                      <span className="text-emerald-950">كود مباشر</span>
                     </div>
-                    <pre className="p-3 text-xs font-mono text-emerald-300 overflow-x-auto leading-relaxed dir-ltr text-left">
+                    <pre className="p-3 text-xs font-mono text-emerald-950 overflow-x-auto leading-relaxed dir-ltr text-left">
                       <code>{trick.code}</code>
                     </pre>
                   </div>
 
                   {/* Simulated output */}
-                  <div className="p-2.5 rounded-lg bg-slate-950 border border-slate-800 text-[11px] font-mono text-slate-300">
-                    <span className="text-slate-500 font-bold ml-2">مخرجات الكونسول:</span>
-                    <span className="text-white">{trick.output}</span>
+                  <div className="p-2.5 rounded-lg bg-slate-200 border border-slate-300 text-[11px] font-mono text-slate-900">
+                    <span className="text-slate-800 font-bold ml-2">مخرجات الكونسول:</span>
+                    <span className="text-slate-950">{trick.output}</span>
                   </div>
 
                   {/* Why it works & Pitfall */}
                   <div className="space-y-1.5 text-[11px]">
-                    <div className="text-slate-400">
-                      <span className="text-emerald-400 font-bold">💡 سر التريكة: </span>
+                    <div className="text-slate-800">
+                      <span className="text-emerald-950 font-bold">💡 سر التريكة: </span>
                       {trick.whyItWorks}
                     </div>
-                    <div className="text-slate-400">
-                      <span className="text-rose-400 font-bold">⚠️ فخ يقع فيه المبتدئ: </span>
+                    <div className="text-slate-800">
+                      <span className="text-rose-900 font-bold">⚠️ فخ يقع فيه المبتدئ: </span>
                       {trick.beginnerPitfall}
                     </div>
                   </div>
 
                   {/* Math connection if present */}
                   {trick.mathLink && (
-                    <div className="p-2.5 rounded-lg bg-cyan-950/20 border border-cyan-800/30 text-[11px] text-cyan-200 flex items-center justify-between">
+                    <div className="p-2.5 rounded-lg bg-cyan-100 border border-cyan-300 text-[11px] text-cyan-950 flex items-center justify-between">
                       <div className="flex items-center gap-1.5">
-                        <Compass className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+                        <Compass className="w-3.5 h-3.5 text-cyan-950 shrink-0" />
                         <span>
-                          <strong className="text-cyan-300">الربط بالرياضيات: </strong>
+                          <strong className="text-cyan-950">الربط بالرياضيات: </strong>
                           {trick.mathLink}
                         </span>
                       </div>
                       {onNavigateToService && (
                         <button
                           onClick={() => onNavigateToService('concepts_booklet')}
-                          className="text-[10px] text-cyan-300 hover:underline flex items-center gap-0.5 cursor-pointer shrink-0 mr-2"
+                          className="text-[10px] text-cyan-950 hover:underline flex items-center gap-0.5 cursor-pointer shrink-0 mr-2"
                         >
                           <span>فتح الكتيب</span>
                           <ArrowRight className="w-3 h-3" />
@@ -487,13 +487,13 @@ export const CodingBuddyAssistantView: React.FC<CodingBuddyAssistantViewProps> =
                 </div>
 
                 {/* Footer test in sandbox button */}
-                <div className="pt-3 border-t border-slate-800 flex items-center justify-between text-xs">
+                <div className="pt-3 border-t border-slate-300 flex items-center justify-between text-xs">
                   <button
                     onClick={() => {
                       setSandboxCode(trick.code);
                       setActiveTab('sandbox');
                     }}
-                    className="text-violet-400 hover:text-violet-300 font-bold flex items-center gap-1 cursor-pointer"
+                    className="text-violet-950 hover:text-violet-950 font-bold flex items-center gap-1 cursor-pointer"
                   >
                     <Play className="w-3 h-3" />
                     <span>تجربة وتعديل هذا الكود في الساندبوكس</span>
@@ -508,26 +508,26 @@ export const CodingBuddyAssistantView: React.FC<CodingBuddyAssistantViewProps> =
       {/* TAB 2: MINI PUZZLES */}
       {activeTab === 'puzzles' && (
         <div className="max-w-2xl mx-auto space-y-5">
-          <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-2xl space-y-5">
+          <div className="bg-slate-100 border border-slate-300 rounded-3xl p-6 shadow-2xl space-y-5">
             {/* Header */}
-            <div className="flex items-center justify-between pb-4 border-b border-slate-800">
+            <div className="flex items-center justify-between pb-4 border-b border-slate-300">
               <div className="flex items-center gap-2">
-                <Gamepad2 className="w-5 h-5 text-emerald-400" />
-                <h3 className="text-base font-bold text-white">
+                <Gamepad2 className="w-5 h-5 text-emerald-950" />
+                <h3 className="text-base font-bold text-slate-950">
                   لغز الكود #{currentPuzzleIndex + 1} من {CODING_PUZZLES.length}
                 </h3>
               </div>
-              <span className="text-xs text-slate-400">تدريب برمجي</span>
+              <span className="text-xs text-slate-800">تدريب برمجي</span>
             </div>
 
             {/* Question */}
-            <h4 className="text-sm sm:text-base font-bold text-slate-100 leading-relaxed">
+            <h4 className="text-sm sm:text-base font-bold text-slate-950 leading-relaxed">
               {currentPuzzle.question}
             </h4>
 
             {/* Code Box */}
-            <div className="rounded-xl overflow-hidden border border-slate-800 bg-slate-950">
-              <pre className="p-4 text-xs font-mono text-emerald-300 overflow-x-auto leading-relaxed dir-ltr text-left">
+            <div className="rounded-xl overflow-hidden border border-slate-300 bg-slate-200">
+              <pre className="p-4 text-xs font-mono text-emerald-950 overflow-x-auto leading-relaxed dir-ltr text-left">
                 <code>{currentPuzzle.code}</code>
               </pre>
             </div>
@@ -538,14 +538,14 @@ export const CodingBuddyAssistantView: React.FC<CodingBuddyAssistantViewProps> =
                 const isSelected = selectedOption === idx;
                 const isCorrect = idx === currentPuzzle.correctIndex;
 
-                let btnStyle = 'bg-slate-950 border-slate-800 text-slate-300 hover:border-violet-500 hover:text-white';
+                let btnStyle = 'bg-slate-200 border-slate-300 text-slate-900 hover:border-violet-500 hover:text-slate-950';
                 if (hasAnswered) {
                   if (isCorrect) {
-                    btnStyle = 'bg-emerald-950 border-emerald-500 text-emerald-200 font-bold';
+                    btnStyle = 'bg-emerald-100 border-emerald-500 text-emerald-950 font-bold';
                   } else if (isSelected && !isCorrect) {
-                    btnStyle = 'bg-rose-950 border-rose-500 text-rose-200 line-through';
+                    btnStyle = 'bg-rose-100 border-rose-500 text-rose-900 line-through';
                   } else {
-                    btnStyle = 'bg-slate-950/50 border-slate-800 text-slate-500';
+                    btnStyle = 'bg-slate-200/50 border-slate-300 text-slate-800';
                   }
                 }
 
@@ -567,8 +567,8 @@ export const CodingBuddyAssistantView: React.FC<CodingBuddyAssistantViewProps> =
               <div
                 className={`p-4 rounded-2xl border space-y-2 animate-in fade-in duration-200 ${
                   selectedOption === currentPuzzle.correctIndex
-                    ? 'bg-emerald-950/40 border-emerald-600/50 text-emerald-200'
-                    : 'bg-rose-950/40 border-rose-600/50 text-rose-200'
+                    ? 'bg-emerald-100 border-emerald-600/50 text-emerald-950'
+                    : 'bg-rose-100 border-rose-600/50 text-rose-900'
                 }`}
               >
                 <div className="font-bold text-sm flex items-center gap-1.5">
@@ -578,21 +578,21 @@ export const CodingBuddyAssistantView: React.FC<CodingBuddyAssistantViewProps> =
                       : currentPuzzle.funReactionLose}
                   </span>
                 </div>
-                <p className="text-xs text-slate-200 leading-relaxed">
-                  <strong className="text-white">الشرح: </strong>
+                <p className="text-xs text-slate-950 leading-relaxed">
+                  <strong className="text-slate-950">الشرح: </strong>
                   {currentPuzzle.explanation}
                 </p>
               </div>
             )}
 
             {/* Next Puzzle Button */}
-            <div className="flex items-center justify-between pt-4 border-t border-slate-800">
-              <span className="text-xs text-slate-400">
+            <div className="flex items-center justify-between pt-4 border-t border-slate-300">
+              <span className="text-xs text-slate-800">
                 حل الألغاز يعزز قوة الملاحظة وتجنب الـ Bugs قبل حدوثها!
               </span>
               <button
                 onClick={handleNextPuzzle}
-                className="bg-violet-600 hover:bg-violet-500 text-white px-5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-lg shadow-violet-600/30"
+                className="bg-violet-600 hover:bg-violet-700 text-white px-5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-lg shadow-violet-600/30"
               >
                 <span>اللغز التالي 🚀</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -607,15 +607,15 @@ export const CodingBuddyAssistantView: React.FC<CodingBuddyAssistantViewProps> =
         <div className="space-y-4">
           {/* Preset Demos bar */}
           <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs">
-            <span className="text-slate-400 font-bold ml-1 shrink-0">أمثلة جاهزة للتجربة:</span>
+            <span className="text-slate-800 font-bold ml-1 shrink-0">أمثلة جاهزة للتجربة:</span>
             {SANDBOX_DEMOS.map((demo) => (
               <button
                 key={demo.id}
                 onClick={() => handleLoadDemo(demo)}
                 className={`px-3 py-1.5 rounded-xl border whitespace-nowrap cursor-pointer transition-all ${
                   activeDemoId === demo.id
-                    ? 'bg-cyan-600 text-white border-cyan-500 shadow-md'
-                    : 'bg-slate-900 text-slate-400 hover:text-white border-slate-800'
+                    ? 'bg-cyan-700 text-white border-cyan-500 shadow-md'
+                    : 'bg-slate-100 text-slate-800 hover:text-slate-950 border-slate-300'
                 }`}
               >
                 {demo.title}
@@ -625,23 +625,23 @@ export const CodingBuddyAssistantView: React.FC<CodingBuddyAssistantViewProps> =
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {/* Editor Area */}
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3 shadow-xl">
-              <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+            <div className="bg-slate-100 border border-slate-300 rounded-2xl p-4 space-y-3 shadow-xl">
+              <div className="flex items-center justify-between border-b border-slate-300 pb-3">
                 <div className="flex items-center gap-2">
-                  <Code2 className="w-4 h-4 text-emerald-400" />
-                  <span className="text-xs font-bold text-white">محرر بايثون التفاعلي</span>
+                  <Code2 className="w-4 h-4 text-emerald-950" />
+                  <span className="text-xs font-bold text-slate-950">محرر بايثون التفاعلي</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => setSandboxCode('')}
-                    className="text-[11px] text-slate-400 hover:text-white flex items-center gap-1 cursor-pointer"
+                    className="text-[11px] text-slate-800 hover:text-slate-950 flex items-center gap-1 cursor-pointer"
                   >
                     <RotateCcw className="w-3 h-3" />
                     <span>تفريغ</span>
                   </button>
                   <button
                     onClick={() => handleCopyCode('sandbox', sandboxCode)}
-                    className="text-[11px] text-slate-400 hover:text-white flex items-center gap-1 cursor-pointer"
+                    className="text-[11px] text-slate-800 hover:text-slate-950 flex items-center gap-1 cursor-pointer"
                   >
                     <Copy className="w-3 h-3" />
                     <span>نسخ</span>
@@ -654,17 +654,17 @@ export const CodingBuddyAssistantView: React.FC<CodingBuddyAssistantViewProps> =
                 onChange={(e) => setSandboxCode(e.target.value)}
                 placeholder="# اكتب كود بايثون هنا وجرب تعديل الأرقام..."
                 rows={16}
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl p-4 font-mono text-xs text-emerald-300 focus:outline-none focus:border-cyan-500 resize-none dir-ltr text-left leading-relaxed"
+                className="w-full bg-slate-200 border border-slate-300 rounded-xl p-4 font-mono text-xs text-emerald-950 focus:outline-none focus:border-cyan-500 resize-none dir-ltr text-left leading-relaxed"
               />
 
               <div className="flex items-center justify-between pt-1">
-                <span className="text-[11px] text-slate-500">
+                <span className="text-[11px] text-slate-800">
                   يمكنك تعديل أي رقم أو سطر كود والضغط على تشغيل لمعاينة النتيجة فوراً.
                 </span>
                 <button
                   onClick={handleRunSandbox}
                   disabled={isRunningSandbox}
-                  className="bg-emerald-600 hover:bg-emerald-500 text-white px-5 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer shadow-lg shadow-emerald-600/30 disabled:opacity-50"
+                  className="bg-emerald-700 hover:bg-emerald-800 text-white px-5 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer shadow-lg shadow-emerald-600/30 disabled:opacity-50"
                 >
                   <Play className="w-3.5 h-3.5 fill-current" />
                   <span>{isRunningSandbox ? 'جارٍ التشغيل...' : 'تشغيل الكود 🚀'}</span>
@@ -673,28 +673,28 @@ export const CodingBuddyAssistantView: React.FC<CodingBuddyAssistantViewProps> =
             </div>
 
             {/* Output / Console Area */}
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3 shadow-xl flex flex-col justify-between">
+            <div className="bg-slate-100 border border-slate-300 rounded-2xl p-4 space-y-3 shadow-xl flex flex-col justify-between">
               <div className="space-y-3">
-                <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                <div className="flex items-center justify-between border-b border-slate-300 pb-3">
                   <div className="flex items-center gap-2">
-                    <Terminal className="w-4 h-4 text-cyan-400" />
-                    <span className="text-xs font-bold text-white">مخرجات الطرفية (Output Console)</span>
+                    <Terminal className="w-4 h-4 text-cyan-950" />
+                    <span className="text-xs font-bold text-slate-950">مخرجات الطرفية (Output Console)</span>
                   </div>
                   {sandboxOutput && (
                     <button
                       onClick={() => setSandboxOutput('')}
-                      className="text-[11px] text-slate-400 hover:text-white cursor-pointer"
+                      className="text-[11px] text-slate-800 hover:text-slate-950 cursor-pointer"
                     >
                       مسح المخرجات
                     </button>
                   )}
                 </div>
 
-                <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 min-h-[350px] font-mono text-xs text-slate-200 overflow-y-auto leading-relaxed">
+                <div className="bg-slate-200 border border-slate-300 rounded-xl p-4 min-h-[350px] font-mono text-xs text-slate-950 overflow-y-auto leading-relaxed">
                   {sandboxOutput ? (
                     <pre className="whitespace-pre-wrap">{sandboxOutput}</pre>
                   ) : (
-                    <div className="h-full flex flex-col items-center justify-center text-slate-500 text-center py-16 space-y-2">
+                    <div className="h-full flex flex-col items-center justify-center text-slate-800 text-center py-16 space-y-2">
                       <Terminal className="w-8 h-8 opacity-40" />
                       <p>اضغط على "تشغيل الكود 🚀" لرؤية النتيجة هنا مباشرة</p>
                     </div>
@@ -703,12 +703,12 @@ export const CodingBuddyAssistantView: React.FC<CodingBuddyAssistantViewProps> =
               </div>
 
               {/* Helper tool link */}
-              <div className="p-3 rounded-xl bg-slate-950/70 border border-slate-800 text-xs text-slate-400 flex items-center justify-between">
+              <div className="p-3 rounded-xl bg-slate-200/70 border border-slate-300 text-xs text-slate-800 flex items-center justify-between">
                 <span>💡 عايز ترسم دوال رياضية حية بدون كتابة كود؟</span>
                 {onNavigateToService && (
                   <button
                     onClick={() => onNavigateToService('grapher')}
-                    className="text-cyan-400 hover:underline font-bold flex items-center gap-1 cursor-pointer"
+                    className="text-cyan-950 hover:underline font-bold flex items-center gap-1 cursor-pointer"
                   >
                     <span>فتح الراسم الهندسي</span>
                     <ArrowRight className="w-3 h-3" />
@@ -724,15 +724,15 @@ export const CodingBuddyAssistantView: React.FC<CodingBuddyAssistantViewProps> =
       {activeTab === 'ai_buddy' && (
         <div className="max-w-3xl mx-auto space-y-5">
           {!isOnline && (
-            <div className="p-3.5 rounded-2xl bg-amber-950/40 border border-amber-500/40 text-amber-200 text-xs font-semibold">
+            <div className="p-3.5 rounded-2xl bg-amber-100 border border-amber-500/40 text-amber-950 text-xs font-semibold">
               أنت حالياً في وضع عدم الاتصال: أزرار المحادثة بالذكاء الاصطناعي معطلة حتى يعود الاتصال بالإنترنت.
             </div>
           )}
 
           {/* Quick Prompts Chips */}
           <div className="space-y-2">
-            <span className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-violet-400" />
+            <span className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5 text-violet-950" />
               <span>أمثلة أسئلة برمجية:</span>
             </span>
             <div className="flex flex-wrap gap-2 text-xs">
@@ -750,7 +750,7 @@ export const CodingBuddyAssistantView: React.FC<CodingBuddyAssistantViewProps> =
                     setAiPrompt(prompt);
                     handleAskAiBuddy(prompt);
                   }}
-                  className="min-h-[40px] px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-violet-500/60 disabled:opacity-40 text-slate-300 hover:text-white transition-all cursor-pointer text-right"
+                  className="min-h-[40px] px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-300 hover:border-violet-500/60 disabled:opacity-40 text-slate-900 hover:text-slate-950 transition-all cursor-pointer text-right"
                 >
                   {prompt}
                 </button>
@@ -759,7 +759,7 @@ export const CodingBuddyAssistantView: React.FC<CodingBuddyAssistantViewProps> =
           </div>
 
           {/* Ask Input Bar */}
-          <div className="p-2 bg-slate-900 border border-slate-800 rounded-2xl shadow-xl flex items-center gap-2">
+          <div className="p-2 bg-slate-100 border border-slate-300 rounded-2xl shadow-xl flex items-center gap-2">
             <input
               type="text"
               value={aiPrompt}
@@ -771,12 +771,12 @@ export const CodingBuddyAssistantView: React.FC<CodingBuddyAssistantViewProps> =
                   ? 'اسأل كود كوتش أي سؤال في البرمجة...'
                   : 'المحادثة غير متاحة في وضع عدم الاتصال'
               }
-              className="flex-1 bg-transparent px-3 py-2 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none disabled:opacity-50"
+              className="flex-1 bg-transparent px-3 py-2 text-xs sm:text-sm text-slate-950 placeholder-slate-700 focus:outline-none disabled:opacity-50"
             />
             <button
               onClick={() => handleAskAiBuddy()}
               disabled={!isOnline || isAiLoading || !aiPrompt.trim()}
-              className="min-h-[40px] bg-violet-600 hover:bg-violet-500 disabled:opacity-40 text-white px-5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer"
+              className="min-h-[40px] bg-violet-600 hover:bg-violet-700 disabled:opacity-40 text-white px-5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer"
             >
               <Sparkles className="w-3.5 h-3.5" />
               <span>{isAiLoading ? 'جارٍ التفكير...' : 'اسأل الكوتش'}</span>
@@ -785,23 +785,23 @@ export const CodingBuddyAssistantView: React.FC<CodingBuddyAssistantViewProps> =
 
           {/* AI Error Alert */}
           {aiError && (
-            <div className="p-4 bg-rose-950/40 border border-rose-600/50 rounded-2xl text-rose-200 text-xs flex items-center gap-2.5 animate-in fade-in duration-200 shadow-lg">
-              <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />
+            <div className="p-4 bg-rose-100 border border-rose-600/50 rounded-2xl text-rose-900 text-xs flex items-center gap-2.5 animate-in fade-in duration-200 shadow-lg">
+              <AlertTriangle className="w-4 h-4 text-rose-900 shrink-0" />
               <span className="leading-relaxed">{aiError}</span>
             </div>
           )}
 
           {/* AI Response Card */}
           {aiResponse && (
-            <div className="bg-slate-900 border border-violet-800/50 rounded-3xl p-6 shadow-2xl space-y-4 animate-in fade-in duration-300">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+            <div className="bg-slate-100 border border-violet-300 rounded-3xl p-6 shadow-2xl space-y-4 animate-in fade-in duration-300">
+              <div className="flex items-center justify-between pb-3 border-b border-slate-300">
                 <div className="flex items-center gap-2">
-                  <Sparkles className="w-5 h-5 text-violet-400" />
-                  <h3 className="text-base font-bold text-white">{aiResponse.title}</h3>
+                  <Sparkles className="w-5 h-5 text-violet-950" />
+                  <h3 className="text-base font-bold text-slate-950">{aiResponse.title}</h3>
                 </div>
                 <div className="flex items-center gap-2">
                   {aiResponse.offlineSample && (
-                    <span className="text-[11px] text-amber-300 font-bold">
+                    <span className="text-[11px] text-amber-950 font-bold">
                       مثال جاهز بدون اتصال
                     </span>
                   )}
@@ -810,7 +810,7 @@ export const CodingBuddyAssistantView: React.FC<CodingBuddyAssistantViewProps> =
 
               {/* Offline Sample Note Banner */}
               {aiResponse.offlineSample && (
-                <div className="p-3 rounded-2xl bg-amber-950/30 border border-amber-500/40 text-amber-200 text-xs flex items-center justify-between gap-2">
+                <div className="p-3 rounded-2xl bg-amber-100 border border-amber-500/40 text-amber-950 text-xs flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-amber-400 shrink-0" />
                     <span className="font-bold">ملاحظة: مثال جاهز بدون اتصال</span>
@@ -822,16 +822,16 @@ export const CodingBuddyAssistantView: React.FC<CodingBuddyAssistantViewProps> =
               )}
 
               {/* Fun Explanation */}
-              <p className="text-xs sm:text-sm text-slate-200 leading-relaxed font-sans">
+              <p className="text-xs sm:text-sm text-slate-950 leading-relaxed font-sans">
                 {aiResponse.funExplanation}
               </p>
 
               {/* Analogy */}
               {aiResponse.analogy && (
-                <div className="p-3.5 rounded-2xl bg-violet-950/40 border border-violet-800/40 text-xs text-violet-200 flex items-start gap-2.5">
-                  <Lightbulb className="w-4 h-4 text-violet-400 shrink-0 mt-0.5" />
+                <div className="p-3.5 rounded-2xl bg-violet-100 border border-violet-300 text-xs text-violet-950 flex items-start gap-2.5">
+                  <Lightbulb className="w-4 h-4 text-violet-950 shrink-0 mt-0.5" />
                   <div>
-                    <strong className="text-violet-300">التشبيه الممتع: </strong>
+                    <strong className="text-violet-950">التشبيه الممتع: </strong>
                     <span>{aiResponse.analogy}</span>
                   </div>
                 </div>
@@ -839,18 +839,18 @@ export const CodingBuddyAssistantView: React.FC<CodingBuddyAssistantViewProps> =
 
               {/* Code Snippet */}
               {aiResponse.codeSnippet && (
-                <div className="rounded-xl overflow-hidden border border-slate-800 bg-slate-950">
-                  <div className="px-3 py-1.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between text-[11px] text-slate-400 font-mono">
+                <div className="rounded-xl overflow-hidden border border-slate-300 bg-slate-200">
+                  <div className="px-3 py-1.5 bg-slate-100 border-b border-slate-300 flex items-center justify-between text-[11px] text-slate-800 font-mono">
                     <span>{aiResponse.codeLanguage || 'python'}</span>
                     <button
                       onClick={() => handleCopyCode('ai_resp', aiResponse.codeSnippet)}
-                      className="text-emerald-400 hover:text-emerald-300 flex items-center gap-1 cursor-pointer"
+                      className="text-emerald-950 hover:text-emerald-950 flex items-center gap-1 cursor-pointer"
                     >
                       <Copy className="w-3 h-3" />
                       <span>نسخ الكود</span>
                     </button>
                   </div>
-                  <pre className="p-3.5 text-xs font-mono text-emerald-300 overflow-x-auto leading-relaxed dir-ltr text-left">
+                  <pre className="p-3.5 text-xs font-mono text-emerald-950 overflow-x-auto leading-relaxed dir-ltr text-left">
                     <code>{aiResponse.codeSnippet}</code>
                   </pre>
                 </div>
@@ -858,23 +858,23 @@ export const CodingBuddyAssistantView: React.FC<CodingBuddyAssistantViewProps> =
 
               {/* Output */}
               {aiResponse.outputSimulation && (
-                <div className="p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-[11px] font-mono text-slate-300">
-                  <span className="text-slate-500 font-bold ml-2">المخرجات المتوقعة:</span>
-                  <span className="text-white">{aiResponse.outputSimulation}</span>
+                <div className="p-2.5 rounded-xl bg-slate-200 border border-slate-300 text-[11px] font-mono text-slate-900">
+                  <span className="text-slate-800 font-bold ml-2">المخرجات المتوقعة:</span>
+                  <span className="text-slate-950">{aiResponse.outputSimulation}</span>
                 </div>
               )}
 
               {/* Golden Trick & Math */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 text-xs">
                 {aiResponse.goldenTrick && (
-                  <div className="p-3 rounded-xl bg-amber-950/20 border border-amber-800/30 text-amber-200">
-                    <span className="font-bold text-amber-400">💡 التريكة الذهبية: </span>
+                  <div className="p-3 rounded-xl bg-amber-100 border border-amber-300 text-amber-950">
+                    <span className="font-bold text-amber-950">💡 التريكة الذهبية: </span>
                     <span>{aiResponse.goldenTrick}</span>
                   </div>
                 )}
                 {aiResponse.mathConnection && (
-                  <div className="p-3 rounded-xl bg-cyan-950/20 border border-cyan-800/30 text-cyan-200">
-                    <span className="font-bold text-cyan-400">📐 الربط بالرياضيات: </span>
+                  <div className="p-3 rounded-xl bg-cyan-100 border border-cyan-300 text-cyan-950">
+                    <span className="font-bold text-cyan-950">📐 الربط بالرياضيات: </span>
                     <span>{aiResponse.mathConnection}</span>
                   </div>
                 )}
@@ -882,13 +882,13 @@ export const CodingBuddyAssistantView: React.FC<CodingBuddyAssistantViewProps> =
 
               {/* Recommended Resource */}
               {aiResponse.recommendedResource && (
-                <div className="pt-3 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+                <div className="pt-3 border-t border-slate-300 flex items-center justify-between text-xs text-slate-800">
                   <div className="flex items-center gap-1.5">
-                    <BookOpen className="w-3.5 h-3.5 text-blue-400" />
+                    <BookOpen className="w-3.5 h-3.5 text-blue-900" />
                     <span>ماتريال مقترحة لمزيد من التعلم:</span>
-                    <strong className="text-white">{aiResponse.recommendedResource.title}</strong>
+                    <strong className="text-slate-950">{aiResponse.recommendedResource.title}</strong>
                   </div>
-                  <span className="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-300">
+                  <span className="text-[10px] px-2 py-0.5 rounded bg-slate-200 text-slate-900">
                     {aiResponse.recommendedResource.type}
                   </span>
                 </div>
@@ -902,7 +902,7 @@ export const CodingBuddyAssistantView: React.FC<CodingBuddyAssistantViewProps> =
       {activeTab === 'materials' && (
         <div className="space-y-4">
           {/* Search & Filters */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-slate-900 border border-slate-800 rounded-2xl text-xs">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-slate-100 border border-slate-300 rounded-2xl text-xs">
             {/* Lang Filter */}
             <div className="flex items-center gap-1.5">
               {[
@@ -916,7 +916,7 @@ export const CodingBuddyAssistantView: React.FC<CodingBuddyAssistantViewProps> =
                   className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer font-medium ${
                     materialsFilterLang === tab.id
                       ? 'bg-blue-600 text-white shadow-md'
-                      : 'bg-slate-950 text-slate-400 hover:text-white border border-slate-800'
+                      : 'bg-slate-200 text-slate-800 hover:text-slate-950 border border-slate-300'
                   }`}
                 >
                   {tab.label}
@@ -926,13 +926,13 @@ export const CodingBuddyAssistantView: React.FC<CodingBuddyAssistantViewProps> =
 
             {/* Search Input */}
             <div className="relative min-w-[240px]">
-              <Search className="w-4 h-4 text-slate-500 absolute right-3 top-2.5" />
+              <Search className="w-4 h-4 text-slate-800 absolute right-3 top-2.5" />
               <input
                 type="text"
                 value={materialsSearch}
                 onChange={(e) => setMaterialsSearch(e.target.value)}
                 placeholder="ابحث في المواقع والمنصات..."
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl pr-9 pl-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
+                className="w-full bg-slate-200 border border-slate-300 rounded-xl pr-9 pl-3 py-2 text-xs text-slate-950 placeholder-slate-700 focus:outline-none focus:border-blue-500"
               />
             </div>
           </div>
@@ -942,35 +942,35 @@ export const CodingBuddyAssistantView: React.FC<CodingBuddyAssistantViewProps> =
             {filteredMaterials.map((res) => (
               <div
                 key={res.id}
-                className="bg-slate-900 border border-slate-800 hover:border-blue-500/50 rounded-2xl p-5 shadow-xl transition-all space-y-4 flex flex-col justify-between"
+                className="bg-slate-100 border border-slate-300 hover:border-blue-500/50 rounded-2xl p-5 shadow-xl transition-all space-y-4 flex flex-col justify-between"
               >
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="text-[10px] px-2 py-0.5 rounded font-bold bg-blue-500/10 text-blue-300 border border-blue-500/20">
+                        <span className="text-[10px] px-2 py-0.5 rounded font-bold bg-blue-100 text-blue-900 border border-blue-500/20">
                           {res.categoryLabelAr}
                         </span>
-                        <span className="text-[10px] px-2 py-0.5 rounded font-mono font-bold bg-slate-800 text-slate-300">
+                        <span className="text-[10px] px-2 py-0.5 rounded font-mono font-bold bg-slate-200 text-slate-900">
                           {res.language === 'AR' ? 'باللغة العربية' : 'English مبسط'}
                         </span>
                       </div>
-                      <h4 className="text-base font-bold text-white mt-1">{res.name}</h4>
+                      <h4 className="text-base font-bold text-slate-950 mt-1">{res.name}</h4>
                     </div>
 
-                    <div className="flex items-center gap-1 text-amber-400 font-bold text-xs bg-amber-500/10 px-2 py-0.5 rounded-lg border border-amber-500/20">
+                    <div className="flex items-center gap-1 text-amber-950 font-bold text-xs bg-amber-100 px-2 py-0.5 rounded-lg border border-amber-500/20">
                       <Star className="w-3.5 h-3.5 fill-current" />
                       <span>{res.rating}</span>
                     </div>
                   </div>
 
-                  <p className="text-xs text-slate-300 leading-relaxed">{res.description}</p>
+                  <p className="text-xs text-slate-900 leading-relaxed">{res.description}</p>
 
                   {/* Why it's awesome */}
-                  <div className="p-3 rounded-xl bg-slate-950 border border-slate-800/80 text-xs text-emerald-300 flex items-start gap-2">
-                    <ThumbsUp className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
+                  <div className="p-3 rounded-xl bg-slate-200 border border-slate-300 text-xs text-emerald-950 flex items-start gap-2">
+                    <ThumbsUp className="w-3.5 h-3.5 text-emerald-950 shrink-0 mt-0.5" />
                     <div>
-                      <strong className="text-white">ليه الموقع ده ممتاز للمبتدئ؟ </strong>
+                      <strong className="text-slate-950">ليه الموقع ده ممتاز للمبتدئ؟ </strong>
                       <span>{res.whyItsAwesome}</span>
                     </div>
                   </div>
@@ -980,7 +980,7 @@ export const CodingBuddyAssistantView: React.FC<CodingBuddyAssistantViewProps> =
                     {res.tags.map((tg, i) => (
                       <span
                         key={i}
-                        className="text-[10px] px-2 py-0.5 rounded-md bg-slate-950 text-slate-400 border border-slate-800 font-sans"
+                        className="text-[10px] px-2 py-0.5 rounded-md bg-slate-200 text-slate-800 border border-slate-300 font-sans"
                       >
                         #{tg}
                       </span>
@@ -989,15 +989,15 @@ export const CodingBuddyAssistantView: React.FC<CodingBuddyAssistantViewProps> =
                 </div>
 
                 {/* Footer action button */}
-                <div className="pt-3 border-t border-slate-800 flex items-center justify-between">
-                  <span className="text-[10px] text-emerald-400 font-semibold">
+                <div className="pt-3 border-t border-slate-300 flex items-center justify-between">
+                  <span className="text-[10px] text-emerald-950 font-semibold">
                     {res.difficulty} • مجاني 100%
                   </span>
                   <a
                     href={res.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all shadow-md shadow-blue-600/30"
+                    className="bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all shadow-md shadow-blue-600/30"
                   >
                     <span>زيارة المنصة</span>
                     <ExternalLink className="w-3 h-3" />
@@ -1010,13 +1010,13 @@ export const CodingBuddyAssistantView: React.FC<CodingBuddyAssistantViewProps> =
       )}
 
       {/* 4. CROSS-TOOL INTEGRATION ACTION BAR (الربط بكافة الأدوات المساعدة) */}
-      <div className="p-5 rounded-3xl bg-slate-900/90 border border-slate-800 shadow-xl space-y-3">
+      <div className="p-5 rounded-3xl bg-slate-100 border border-slate-300 shadow-xl space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Layers className="w-4 h-4 text-violet-400" />
-            <h4 className="text-sm font-bold text-white">الربط بكافة الأدوات المساعدة داخل المنصة</h4>
+            <Layers className="w-4 h-4 text-violet-950" />
+            <h4 className="text-sm font-bold text-slate-950">الربط بكافة الأدوات المساعدة داخل المنصة</h4>
           </div>
-          <span className="text-[11px] text-slate-400">تكامل الكود مع الرياضيات والدراسة</span>
+          <span className="text-[11px] text-slate-800">تكامل الكود مع الرياضيات والدراسة</span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
@@ -1024,13 +1024,13 @@ export const CodingBuddyAssistantView: React.FC<CodingBuddyAssistantViewProps> =
           {onNavigateToService && (
             <button
               onClick={() => onNavigateToService('concepts_booklet')}
-              className="p-3 rounded-2xl bg-slate-950 border border-slate-800 hover:border-emerald-500/50 text-right space-y-1 transition-all cursor-pointer group"
+              className="p-3 rounded-2xl bg-slate-200 border border-slate-300 hover:border-emerald-500/50 text-right space-y-1 transition-all cursor-pointer group"
             >
-              <div className="font-bold text-emerald-400 flex items-center justify-between">
+              <div className="font-bold text-emerald-950 flex items-center justify-between">
                 <span>كتيب المفاهيم والقوانين</span>
                 <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-[-2px] transition-transform" />
               </div>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-slate-800">
                 استخرج القوانين الفيزيائية والرياضية وحولها لخوارزميات كود.
               </p>
             </button>
@@ -1040,13 +1040,13 @@ export const CodingBuddyAssistantView: React.FC<CodingBuddyAssistantViewProps> =
           {onNavigateToService && (
             <button
               onClick={() => onNavigateToService('grapher')}
-              className="p-3 rounded-2xl bg-slate-950 border border-slate-800 hover:border-cyan-500/50 text-right space-y-1 transition-all cursor-pointer group"
+              className="p-3 rounded-2xl bg-slate-200 border border-slate-300 hover:border-cyan-500/50 text-right space-y-1 transition-all cursor-pointer group"
             >
-              <div className="font-bold text-cyan-400 flex items-center justify-between">
+              <div className="font-bold text-cyan-950 flex items-center justify-between">
                 <span>الراسم الهندسي والبياني</span>
                 <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-[-2px] transition-transform" />
               </div>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-slate-800">
                 ارسم المنحنيات ومماسات التفاضل وشاهد محاكاة القوى بصرياً.
               </p>
             </button>
@@ -1056,13 +1056,13 @@ export const CodingBuddyAssistantView: React.FC<CodingBuddyAssistantViewProps> =
           {onNavigateToService && (
             <button
               onClick={() => onNavigateToService('tutor')}
-              className="p-3 rounded-2xl bg-slate-950 border border-slate-800 hover:border-violet-500/50 text-right space-y-1 transition-all cursor-pointer group"
+              className="p-3 rounded-2xl bg-slate-200 border border-slate-300 hover:border-violet-500/50 text-right space-y-1 transition-all cursor-pointer group"
             >
-              <div className="font-bold text-violet-400 flex items-center justify-between">
+              <div className="font-bold text-violet-950 flex items-center justify-between">
                 <span>المعلم الذكي للثانوية</span>
                 <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-[-2px] transition-transform" />
               </div>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-slate-800">
                 اسأل عن خطوات إثبات أي صيغة رياضية قبل برمجتها بالبايثون.
               </p>
             </button>
@@ -1078,13 +1078,13 @@ export const CodingBuddyAssistantView: React.FC<CodingBuddyAssistantViewProps> =
                 window.print();
               }
             }}
-            className="p-3 rounded-2xl bg-slate-950 border border-slate-800 hover:border-amber-500/50 text-right space-y-1 transition-all cursor-pointer group"
+            className="p-3 rounded-2xl bg-slate-200 border border-slate-300 hover:border-amber-500/50 text-right space-y-1 transition-all cursor-pointer group"
           >
-            <div className="font-bold text-amber-400 flex items-center justify-between">
+            <div className="font-bold text-amber-950 flex items-center justify-between">
               <span>تصدير إلى PDF / طباعة كبسولة التريكات (A4)</span>
               <Printer className="w-3.5 h-3.5" />
             </div>
-            <p className="text-[11px] text-slate-400">
+            <p className="text-[11px] text-slate-800">
               تصدير وحفظ أو طباعة كبسولة المقتطفات والتريكات البرمجية بنظام A4 القياسي.
             </p>
           </button>
