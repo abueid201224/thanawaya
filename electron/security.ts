@@ -208,10 +208,14 @@ export async function safeWriteSandboxedFile(
 
   // Re-verify realpath after mkdir to eliminate TOCTOU symlink races
   const realParent = await fs.promises.realpath(parentDir);
-  const parentSafe = allowedBases.some((base) => {
-    const resolvedBase = fs.existsSync(base) ? fs.realpathSync(base) : base;
-    return hasTrailingSepContainment(realParent, resolvedBase);
-  });
+  let parentSafe = false;
+  for (const base of allowedBases) {
+    const resolvedBase = fs.existsSync(base) ? await fs.promises.realpath(base) : base;
+    if (hasTrailingSepContainment(realParent, resolvedBase)) {
+      parentSafe = true;
+      break;
+    }
+  }
 
   if (!parentSafe) {
     return {
