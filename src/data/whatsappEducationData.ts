@@ -101,6 +101,57 @@ export const INITIAL_TEACHERS_PLATFORMS: TeacherPlatformEntry[] = [
     activeNotes: 'حلول نماذج الامتحانات الوزارية السابقة من 2021 إلى 2026.',
     avatarColor: 'from-purple-600 to-violet-700',
     materialsCount: 4
+  },
+  {
+    id: 't_dyn_tarek',
+    name: 'مستر طارق حسن',
+    titlePrefix: 'مستر',
+    subjectCode: 'DYNAMICS',
+    subjectNameAr: 'الديناميكا',
+    whatsAppNumber: '+201066554433',
+    assistantWhatsAppNumber: '+201066554430',
+    platformName: 'منصة نجوى وبوابة الميكانيكا',
+    groupName: 'أبطال الديناميكا والحركة - 2027',
+    studentSubscriptionCode: 'DYN-TRK-405',
+    lectureDays: 'الثلاثاء والجمعة (5:00 مساءً)',
+    localFolderPath: 'D:/ThanaweyaAmma_2027/Dynamics/Mr_Tarek/',
+    activeNotes: 'مسائل البكرات والمصاعد ومبدأ الشغل والطاقة والقدرة بوحدات SI.',
+    avatarColor: 'from-cyan-600 to-sky-700',
+    materialsCount: 2
+  },
+  {
+    id: 't_ar_redafaroq',
+    name: 'أستاذ رضا الفاروق',
+    titlePrefix: 'أستاذ',
+    subjectCode: 'ARABIC',
+    subjectNameAr: 'اللغة العربية',
+    whatsAppNumber: '+201033221144',
+    assistantWhatsAppNumber: '+201033221140',
+    platformName: 'منصة اللغة العربية الرسمية (اللواء)',
+    groupName: 'إتقان النحو والنصوص المتحررة - 2027',
+    studentSubscriptionCode: 'ARB-RF-912',
+    lectureDays: 'الأحد والأربعاء (6:00 مساءً)',
+    localFolderPath: 'D:/ThanaweyaAmma_2027/Arabic/Mr_RedaFarooq/',
+    activeNotes: 'ورقة عمل أسبوعية للنحو والأدب والبلاغة والنصوص المتحررة مع نموذج إجابة.',
+    avatarColor: 'from-teal-600 to-emerald-700',
+    materialsCount: 3
+  },
+  {
+    id: 't_en_mohamed',
+    name: 'مستر محمد صلاح (New Hello)',
+    titlePrefix: 'مستر',
+    subjectCode: 'ENGLISH',
+    subjectNameAr: 'اللغة الإنجليزية',
+    whatsAppNumber: '+201144556677',
+    assistantWhatsAppNumber: '+201144556670',
+    platformName: 'منصة New Hello! وبنك المعرفة المصري',
+    groupName: '3rd Secondary English Masters 2027',
+    studentSubscriptionCode: 'ENG-MS-208',
+    lectureDays: 'الاثنين والخميس (8:00 مساءً)',
+    localFolderPath: 'D:/ThanaweyaAmma_2027/English/Mr_MohamedSalah/',
+    activeNotes: 'مراجعة Grammar والترجمة ومقالات Essay وفصول رواية Great Expectations.',
+    avatarColor: 'from-indigo-600 to-blue-700',
+    materialsCount: 3
   }
 ];
 
@@ -349,6 +400,169 @@ export const INITIAL_DOWNLOADED_MATERIALS: DownloadedMediaMaterial[] = [
     downloadDate: '2026-10-14',
     isCompleted: false,
     notes: 'مخطط التحويلات السهمية لأكاسيد الحديد المغناطيسي والثلاثي والثنائي.'
+  },
+  // DYNAMICS
+  {
+    id: 'mat_dyn_01',
+    title: 'مذكرة الديناميكا: تفاضل وتكامل الدوال المتجهة وقوانين نيوتن والبكرات',
+    teacherId: 't_dyn_tarek',
+    teacherName: 'مستر طارق حسن',
+    subjectCode: 'DYNAMICS',
+    subjectNameAr: 'الديناميكا',
+    fileType: 'pdf_sheet',
+    fileName: 'Dynamics_Vectors_Newton_Pulleys_2027.pdf',
+    fileSizeBytes: 15600000,
+    fileSizeHuman: '14.9 MB',
+    localFolderPath: 'D:/ThanaweyaAmma_2027/Dynamics/Mr_Tarek/Dynamics_Vectors_Newton_Pulleys_2027.pdf',
+    targetMonthKey: '2026-11',
+    targetMonthName: 'شهر نوفمبر 2026',
+    scheduledStudyDate: '2026-11-12',
+    curriculumUnitName: 'الوحدة الأولى والثانية: الدوال المتجهة وقوانين نيوتن',
+    downloadDate: '2026-12-22',
+    isCompleted: false,
+    notes: 'ملخص التحويلات بين km/h و m/s وحالات المصاعد والبكرات البسيطة.'
+  },
+  {
+    id: 'mat_dyn_02',
+    title: 'امتحان تطبيقي محلول: الدفع والتصادم ومبدأ الشغل والطاقة والقدرة',
+    teacherId: 't_dyn_tarek',
+    teacherName: 'مستر طارق حسن',
+    subjectCode: 'DYNAMICS',
+    subjectNameAr: 'الديناميكا',
+    fileType: 'exam_file',
+    fileName: 'Dynamics_Work_Energy_Power_Exam.pdf',
+    fileSizeBytes: 6800000,
+    fileSizeHuman: '6.5 MB',
+    localFolderPath: 'D:/ThanaweyaAmma_2027/Dynamics/Mr_Tarek/Dynamics_Work_Energy_Power_Exam.pdf',
+    targetMonthKey: '2027-02',
+    targetMonthName: 'شهر فبراير 2027',
+    scheduledStudyDate: '2027-02-15',
+    curriculumUnitName: 'الوحدة الرابعة: الشغل والطاقة والقدرة',
+    downloadDate: '2026-12-22',
+    isCompleted: false,
+    notes: 'نموذج مطابق لتقييمات الوزارة الرسمية مع خطوات توزيع الدرجات.'
+  },
+  // ARABIC
+  {
+    id: 'mat_ar_01',
+    title: 'كبسولة النحو الشاملة (الوحدات السبع كاملة) — منهج اللغة العربية 2026/2027',
+    teacherId: 't_ar_redafaroq',
+    teacherName: 'أستاذ رضا الفاروق',
+    subjectCode: 'ARABIC',
+    subjectNameAr: 'اللغة العربية',
+    fileType: 'pdf_sheet',
+    fileName: 'Arabic_Nahw_7Units_MasterSheet_2027.pdf',
+    fileSizeBytes: 17400000,
+    fileSizeHuman: '16.6 MB',
+    localFolderPath: 'D:/ThanaweyaAmma_2027/Arabic/Mr_RedaFarooq/Arabic_Nahw_7Units_MasterSheet_2027.pdf',
+    targetMonthKey: '2026-10',
+    targetMonthName: 'شهر أكتوبر 2026',
+    scheduledStudyDate: '2026-10-12',
+    curriculumUnitName: 'النحو: الأبنية والمشتقات والنواسخ وإعراب الفعل والممنوع من الصرف',
+    downloadDate: '2026-12-22',
+    isCompleted: false,
+    notes: 'مرتبطة مباشرة بملخصات الوزارة وأمثلة امتحانات الأعوام 2021–2026.'
+  },
+  {
+    id: 'mat_ar_02',
+    title: 'مذكرة الأدب والبلاغة والنصوص المتحررة وقصة الأيام لطه حسين',
+    teacherId: 't_ar_redafaroq',
+    teacherName: 'أستاذ رضا الفاروق',
+    subjectCode: 'ARABIC',
+    subjectNameAr: 'اللغة العربية',
+    fileType: 'pdf_sheet',
+    fileName: 'Arabic_Adab_Balagha_AlAyyam_Guide.pdf',
+    fileSizeBytes: 13800000,
+    fileSizeHuman: '13.2 MB',
+    localFolderPath: 'D:/ThanaweyaAmma_2027/Arabic/Mr_RedaFarooq/Arabic_Adab_Balagha_AlAyyam_Guide.pdf',
+    targetMonthKey: '2026-12',
+    targetMonthName: 'شهر ديسمبر 2026',
+    scheduledStudyDate: '2026-12-08',
+    curriculumUnitName: 'الأدب والبلاغة والقصة المقررة',
+    downloadDate: '2026-12-22',
+    isCompleted: false,
+    notes: 'جدول مقارنة المدارس الأدبية الست مع مفاتيح الإيجاز والإطناب والقصر.'
+  },
+  {
+    id: 'mat_ar_03',
+    title: 'تسجيل صوتي سريع: مفاتيح حل القراءة والنصوص المتحررة في أقل وقت',
+    teacherId: 't_ar_redafaroq',
+    teacherName: 'أستاذ رضا الفاروق',
+    subjectCode: 'ARABIC',
+    subjectNameAr: 'اللغة العربية',
+    fileType: 'voice_summary',
+    fileName: 'Arabic_UnseenTexts_AudioCapsule.m4a',
+    fileSizeBytes: 7600000,
+    fileSizeHuman: '7.2 MB',
+    localFolderPath: 'D:/ThanaweyaAmma_2027/Arabic/Mr_RedaFarooq/Arabic_UnseenTexts_AudioCapsule.m4a',
+    targetMonthKey: '2027-01',
+    targetMonthName: 'شهر يناير 2027',
+    scheduledStudyDate: '2027-01-05',
+    curriculumUnitName: 'مهارات القراءة المتحررة والتعبير',
+    downloadDate: '2026-12-22',
+    isCompleted: false,
+    notes: 'كبسولة صوتية مركزة للتدريب على الاستبعاد الذكي للاختيارات.'
+  },
+  // ENGLISH
+  {
+    id: 'mat_en_01',
+    title: 'New Hello! Units 1–6 Grammar & Vocabulary Master Pack (2026/2027)',
+    teacherId: 't_en_mohamed',
+    teacherName: 'مستر محمد صلاح (New Hello)',
+    subjectCode: 'ENGLISH',
+    subjectNameAr: 'اللغة الإنجليزية',
+    fileType: 'pdf_sheet',
+    fileName: 'NewHello_Units1to6_Grammar_Vocab_2027.pdf',
+    fileSizeBytes: 14900000,
+    fileSizeHuman: '14.2 MB',
+    localFolderPath: 'D:/ThanaweyaAmma_2027/English/Mr_MohamedSalah/NewHello_Units1to6_Grammar_Vocab_2027.pdf',
+    targetMonthKey: '2026-10',
+    targetMonthName: 'شهر أكتوبر 2026',
+    scheduledStudyDate: '2026-10-14',
+    curriculumUnitName: 'New Hello! Units 1–6',
+    downloadDate: '2026-12-22',
+    isCompleted: false,
+    notes: 'Includes Tenses, Passive, Causatives, Relative Clauses, and Modal Deductions.'
+  },
+  {
+    id: 'mat_en_02',
+    title: 'Great Expectations Novel Guide — Chapters, Quotes & Critical Thinking Q&A',
+    teacherId: 't_en_mohamed',
+    teacherName: 'مستر محمد صلاح (New Hello)',
+    subjectCode: 'ENGLISH',
+    subjectNameAr: 'اللغة الإنجليزية',
+    fileType: 'model_answer',
+    fileName: 'GreatExpectations_MoE_Guide_ModelAnswers.pdf',
+    fileSizeBytes: 9100000,
+    fileSizeHuman: '8.7 MB',
+    localFolderPath: 'D:/ThanaweyaAmma_2027/English/Mr_MohamedSalah/GreatExpectations_MoE_Guide_ModelAnswers.pdf',
+    targetMonthKey: '2026-12',
+    targetMonthName: 'شهر ديسمبر 2026',
+    scheduledStudyDate: '2026-12-10',
+    curriculumUnitName: 'Great Expectations (Novel & Essay Skills)',
+    downloadDate: '2026-12-22',
+    isCompleted: false,
+    notes: 'Model answers following official MoE essay rubric and critical thinking questions.'
+  },
+  {
+    id: 'mat_en_03',
+    title: 'Audio Summary: Translation Tricks & Essay Paragraph Connectors',
+    teacherId: 't_en_mohamed',
+    teacherName: 'مستر محمد صلاح (New Hello)',
+    subjectCode: 'ENGLISH',
+    subjectNameAr: 'اللغة الإنجليزية',
+    fileType: 'voice_summary',
+    fileName: 'English_Translation_Essay_AudioTips.m4a',
+    fileSizeBytes: 6400000,
+    fileSizeHuman: '6.1 MB',
+    localFolderPath: 'D:/ThanaweyaAmma_2027/English/Mr_MohamedSalah/English_Translation_Essay_AudioTips.m4a',
+    targetMonthKey: '2027-01',
+    targetMonthName: 'شهر يناير 2027',
+    scheduledStudyDate: '2027-01-09',
+    curriculumUnitName: 'Translation, Reading & Essay Writing',
+    downloadDate: '2026-12-22',
+    isCompleted: false,
+    notes: 'Quick listening review before mid-year mock exam.'
   }
 ];
 
@@ -430,44 +644,139 @@ export const MONTHLY_PACING_TIMELINE_DATA: MonthlyPacingTimeline[] = [
   {
     monthKey: '2026-12',
     monthNameAr: 'شهر ديسمبر 2026',
-    themeTitle: 'رسم المنحنيات والمساحات، الحث الكهرومغناطيسي، وقوانين نيوتن',
-    weekPlans: []
+    themeTitle: 'رسم المنحنيات والمساحات، الحث الكهرومغناطيسي، قوانين نيوتن، واللغات',
+    weekPlans: [
+      {
+        weekNumber: 7,
+        weekTitle: 'الأسبوع 1: 1 إلى 10 ديسمبر',
+        focusOutcome: 'استكمال قواعد النحو والأدب وGrammar ومراجعة الحث الكهرومغناطيسي والاتزان الكيميائي.',
+        subjectsPlan: [
+          { subjectCode: 'ARABIC', subjectName: 'لغة عربية', targetChapter: 'إعراب الفعل والأدب الحديث والنصوص المتحررة', requiredLectures: 2 },
+          { subjectCode: 'ENGLISH', subjectName: 'لغة إنجليزية', targetChapter: 'Units 3–4 + Great Expectations Chapters 4–6', requiredLectures: 2 },
+          { subjectCode: 'PHYSICS', subjectName: 'فيزياء', targetChapter: 'الحث الكهرومغناطيسي (فاراداي ولينز)', requiredLectures: 2 },
+          { subjectCode: 'CHEMISTRY', subjectName: 'كيمياء', targetChapter: 'الاتزان الكيميائي والأيوني', requiredLectures: 2 }
+        ]
+      },
+      {
+        weekNumber: 8,
+        weekTitle: 'الأسبوع 2: 11 إلى 24 ديسمبر',
+        focusOutcome: 'الازدواجات وقوانين نيوتن ومراجعة الجبر ورسم المنحنيات.',
+        subjectsPlan: [
+          { subjectCode: 'CALCULUS', subjectName: 'تفاضل وتكامل', targetChapter: 'تطبيقات التكامل والمساحات والحجوم', requiredLectures: 2 },
+          { subjectCode: 'STATICS', subjectName: 'استاتيكا', targetChapter: 'الاتزان العام والازدواجات', requiredLectures: 1 },
+          { subjectCode: 'DYNAMICS', subjectName: 'ديناميكا', targetChapter: 'قوانين نيوتن والبكرات البسيطة', requiredLectures: 1 },
+          { subjectCode: 'ALGEBRA_SOLID_GEO', subjectName: 'جبر وفراغية', targetChapter: 'المتجهات ومعادلة المستقيم والمستوى', requiredLectures: 1 }
+        ]
+      }
+    ]
   },
   {
     monthKey: '2027-01',
     monthNameAr: 'شهر يناير 2027',
-    themeTitle: 'مراجعات نصف العام، امتحانات الفصل الدراسي الأول الشاملة',
-    weekPlans: []
+    themeTitle: 'مراجعات نصف العام، امتحانات الفصل الدراسي الأول الشاملة لكل المواد',
+    weekPlans: [
+      {
+        weekNumber: 9,
+        weekTitle: 'مراجعة نصف العام الشاملة',
+        focusOutcome: 'حل امتحانات نصف العام المراجَعة لجميع المواد الثمانية وربط الأخطاء بالفلاش كارد.',
+        subjectsPlan: [
+          { subjectCode: 'ARABIC', subjectName: 'لغة عربية', targetChapter: 'مراجعة النحو وقصة الأيام والبلاغة', requiredLectures: 1 },
+          { subjectCode: 'ENGLISH', subjectName: 'لغة إنجليزية', targetChapter: 'Mock Exam Units 1–6 & Essay Writing', requiredLectures: 1 },
+          { subjectCode: 'CALCULUS', subjectName: 'تفاضل وتكامل', targetChapter: 'مراجعة شاملة وحل اختبارات الوزارة', requiredLectures: 1 },
+          { subjectCode: 'PHYSICS', subjectName: 'فيزياء', targetChapter: 'مراجعة الفصول 1–3 وحل مسائل كيرشوف والحث', requiredLectures: 1 }
+        ]
+      }
+    ]
   },
   {
     monthKey: '2027-02',
     monthNameAr: 'شهر فبراير 2027',
-    themeTitle: 'التيار المتردد، الكيمياء العضوية، مركز الثقل والشغل والطاقة',
-    weekPlans: []
+    themeTitle: 'التيار المتردد، الكيمياء العضوية، مركز الثقل والشغل والطاقة والوحدات المتقدمة باللغات',
+    weekPlans: [
+      {
+        weekNumber: 10,
+        weekTitle: 'خطة فبراير لجميع المواد',
+        focusOutcome: 'إنهاء وحدات الترم الثاني التخصصية مع التدريب الأسبوعي على الأسئلة المقالية.',
+        subjectsPlan: [
+          { subjectCode: 'CHEMISTRY', subjectName: 'كيمياء', targetChapter: 'الكيمياء الكهربية والعضوية (الهيدروكربونات)', requiredLectures: 2 },
+          { subjectCode: 'PHYSICS', subjectName: 'فيزياء', targetChapter: 'دوائر التيار المتردد والرنين', requiredLectures: 2 },
+          { subjectCode: 'DYNAMICS', subjectName: 'ديناميكا', targetChapter: 'الشغل والطاقة والقدرة', requiredLectures: 1 },
+          { subjectCode: 'STATICS', subjectName: 'استاتيكا', targetChapter: 'مركز الثقل', requiredLectures: 1 }
+        ]
+      }
+    ]
   },
   {
     monthKey: '2027-03',
     monthNameAr: 'شهر مارس 2027',
-    themeTitle: 'الفيزياء الحديثة، الأعداد المركبة (دي موافر)، والتصادم والبكرات',
-    weekPlans: []
+    themeTitle: 'الفيزياء الحديثة، الأعداد المركبة (دي موافر)، والتصادم والبكرات ومراجعة اللغات',
+    weekPlans: [
+      {
+        weekNumber: 11,
+        weekTitle: 'خطة مارس لجميع المواد',
+        focusOutcome: 'إتقان الفيزياء الحديثة والمشتقات العضوية والأعداد المركبة والمهارات اللغوية.',
+        subjectsPlan: [
+          { subjectCode: 'PHYSICS', subjectName: 'فيزياء', targetChapter: 'الفيزياء الحديثة والليزر والإلكترونيات', requiredLectures: 2 },
+          { subjectCode: 'ALGEBRA_SOLID_GEO', subjectName: 'جبر وفراغية', targetChapter: 'الأعداد المركبة ونظرية دي موافر وأوميجا', requiredLectures: 1 },
+          { subjectCode: 'ARABIC', subjectName: 'لغة عربية', targetChapter: 'المنصوبات والمجرورات والممنوع من الصرف', requiredLectures: 2 },
+          { subjectCode: 'ENGLISH', subjectName: 'لغة إنجليزية', targetChapter: 'Modal Deductions, Causatives & Translation', requiredLectures: 2 }
+        ]
+      }
+    ]
   },
   {
     monthKey: '2027-04',
     monthNameAr: 'شهر أبريل 2027',
     themeTitle: 'إنهاء المناهج وبدء المراجعات النهائية وفك شفرات امتحانات الثانوية العامة',
-    weekPlans: []
+    weekPlans: [
+      {
+        weekNumber: 12,
+        weekTitle: 'بداية المراجعة النهائية',
+        focusOutcome: 'تقفيل دفتر الأخطاء وتحويل كل خطأ متكرر إلى فلاش كارد مراجَع في المواد الثمانية.',
+        subjectsPlan: [
+          { subjectCode: 'CALCULUS', subjectName: 'تفاضل وتكامل', targetChapter: 'حل النماذج الاسترشادية للوزارة', requiredLectures: 2 },
+          { subjectCode: 'CHEMISTRY', subjectName: 'كيمياء', targetChapter: 'مراجعة مشتقات الهيدروكربونات والأبواب 1–4', requiredLectures: 2 },
+          { subjectCode: 'ARABIC', subjectName: 'لغة عربية', targetChapter: 'تدريب شامل على النصوص المتحررة والتعبير', requiredLectures: 2 },
+          { subjectCode: 'ENGLISH', subjectName: 'لغة إنجليزية', targetChapter: 'Full Mock Exams & Essay Rubric', requiredLectures: 2 }
+        ]
+      }
+    ]
   },
   {
     monthKey: '2027-05',
     monthNameAr: 'شهر مايو 2027',
-    themeTitle: 'المعسكر المغلق: حل 30 نموذج بابل شيت وزاري لكل مادة وتدريب التوقيت',
-    weekPlans: []
+    themeTitle: 'المعسكر المغلق: حل نماذج بابل شيت وزارية لكل مادة وتدريب التوقيت',
+    weekPlans: [
+      {
+        weekNumber: 13,
+        weekTitle: 'معسكر البابل شيت والتوقيت',
+        focusOutcome: 'محاكاة ظروف اللجنة الزمنية في المواد الثمانية كلها باستخدام كتيب المفاهيم.',
+        subjectsPlan: [
+          { subjectCode: 'PHYSICS', subjectName: 'فيزياء', targetChapter: 'امتحانات أعوام سابقة 2021–2026', requiredLectures: 2 },
+          { subjectCode: 'STATICS', subjectName: 'استاتيكا', targetChapter: 'نماذج استرشادية كاملة مع الزمن', requiredLectures: 1 },
+          { subjectCode: 'DYNAMICS', subjectName: 'ديناميكا', targetChapter: 'نماذج استرشادية كاملة مع الزمن', requiredLectures: 1 },
+          { subjectCode: 'ALGEBRA_SOLID_GEO', subjectName: 'جبر وفراغية', targetChapter: 'تقفيل أفكار المستويات والمحددات', requiredLectures: 1 }
+        ]
+      }
+    ]
   },
   {
     monthKey: '2027-06',
     monthNameAr: 'شهر يونيو 2027',
-    themeTitle: 'المراجعات ليلة الامتحان وبروتوكول كتيب المفاهيم المعتمد في اللجان',
-    weekPlans: []
+    themeTitle: 'مراجعات ليلة الامتحان وبروتوكول كتيب المفاهيم المعتمد في اللجان',
+    weekPlans: [
+      {
+        weekNumber: 14,
+        weekTitle: 'ليلة الامتحان — بروتوكول الهدوء والإتقان',
+        focusOutcome: 'مراجعة الكبسولات النهائية وبطاقات الفلاش كارد المتقنة فقط مع حماية ساعات النوم.',
+        subjectsPlan: [
+          { subjectCode: 'ARABIC', subjectName: 'لغة عربية', targetChapter: 'كبسولة ليلة الامتحان', requiredLectures: 1 },
+          { subjectCode: 'ENGLISH', subjectName: 'لغة إنجليزية', targetChapter: 'Final Revision Capsule & Quotes', requiredLectures: 1 },
+          { subjectCode: 'CALCULUS', subjectName: 'تفاضل وتكامل', targetChapter: 'كتيب المفاهيم والقوانين الأساسية', requiredLectures: 1 },
+          { subjectCode: 'CHEMISTRY', subjectName: 'كيمياء', targetChapter: 'مخططات الحديد والعضوية والمعادلات', requiredLectures: 1 }
+        ]
+      }
+    ]
   }
 ];
 
@@ -499,7 +808,14 @@ export function saveStudentConfig(config: StudentWhatsAppConfig): void {
 export function loadTeachers(): TeacherPlatformEntry[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEYS.TEACHERS);
-    if (raw) return JSON.parse(raw);
+    if (raw) {
+      const saved = JSON.parse(raw) as TeacherPlatformEntry[];
+      if (Array.isArray(saved) && saved.length > 0) {
+        const existingIds = new Set(saved.map((t) => t.id));
+        const missing = INITIAL_TEACHERS_PLATFORMS.filter((t) => !existingIds.has(t.id));
+        return missing.length > 0 ? [...saved, ...missing] : saved;
+      }
+    }
   } catch (e) {
     console.warn('Error loading teachers:', e);
   }
@@ -517,7 +833,14 @@ export function saveTeachers(teachers: TeacherPlatformEntry[]): void {
 export function loadMaterials(): DownloadedMediaMaterial[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEYS.MATERIALS);
-    if (raw) return JSON.parse(raw);
+    if (raw) {
+      const saved = JSON.parse(raw) as DownloadedMediaMaterial[];
+      if (Array.isArray(saved) && saved.length > 0) {
+        const existingIds = new Set(saved.map((m) => m.id));
+        const missing = INITIAL_DOWNLOADED_MATERIALS.filter((m) => !existingIds.has(m.id));
+        return missing.length > 0 ? [...saved, ...missing] : saved;
+      }
+    }
   } catch (e) {
     console.warn('Error loading materials:', e);
   }

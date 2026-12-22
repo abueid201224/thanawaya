@@ -85,7 +85,10 @@ export const SubjectLibraryView: React.FC<SubjectLibraryViewProps> = ({
   ];
 
   const filteredItems = items.filter((item) => {
-    const matchesSubject = selectedSubject === 'ALL' || item.subjectCode === selectedSubject;
+    const matchesSubject =
+      selectedSubject === 'ALL' ||
+      item.subjectCode === selectedSubject ||
+      (selectedSubject === 'ALGEBRA_SOLID_GEO' && item.subjectCode === 'ALGEBRA');
     const matchesType = selectedFileType === 'ALL' || item.fileType === selectedFileType;
     const matchesSearch =
       item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||

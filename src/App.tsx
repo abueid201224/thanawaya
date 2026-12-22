@@ -156,12 +156,36 @@ export default function App() {
       return match ? { ...exam, isCompleted: match.isCompleted, scoreAwarded: match.scoreAwarded } : exam;
     });
   });
+  const mergeSubjectProgress = (saved: SubjectProgress[]): SubjectProgress[] => {
+    if (!Array.isArray(saved) || saved.length === 0) return initialSubjectProgress;
+    const byCode = new Map(saved.map((item) => [item.subjectCode, item]));
+    return initialSubjectProgress.map((def) => {
+      const match = byCode.get(def.subjectCode);
+      if (!match) return def;
+      const completed = Math.min(def.totalChapters, match.completedChapters ?? 0);
+      return {
+        ...def,
+        completedChapters: completed,
+        quizzesTaken: match.quizzesTaken ?? 0,
+        averageScore: match.averageScore ?? 0,
+        masteryPercentage: Math.round((completed / Math.max(1, def.totalChapters)) * 100),
+        lastStudiedDate: match.lastStudiedDate || def.lastStudiedDate,
+        learningOutcomesMastered: Math.min(def.learningOutcomesTotal, match.learningOutcomesMastered ?? 0)
+      };
+    });
+  };
+  const mergeScoutedResources = (saved: ScoutedOfficialResource[]): ScoutedOfficialResource[] => {
+    if (!Array.isArray(saved) || saved.length === 0) return initialScoutedResources;
+    const existingIds = new Set(saved.map((r) => r.id));
+    const missing = initialScoutedResources.filter((r) => !existingIds.has(r.id));
+    return missing.length > 0 ? [...saved, ...missing] : saved;
+  };
   const [subjectProgressList, setSubjectProgressList] = useState<SubjectProgress[]>(() =>
-    loadJsonState<SubjectProgress[]>(STORAGE_KEYS.progress, initialSubjectProgress)
+    mergeSubjectProgress(loadJsonState<SubjectProgress[]>(STORAGE_KEYS.progress, []))
   );
   const [disciplineMetrics] = useState<DisciplineMetrics>(initialDisciplineMetrics);
   const [scoutedResources, setScoutedResources] = useState<ScoutedOfficialResource[]>(() =>
-    loadJsonState<ScoutedOfficialResource[]>(STORAGE_KEYS.scouted, initialScoutedResources)
+    mergeScoutedResources(loadJsonState<ScoutedOfficialResource[]>(STORAGE_KEYS.scouted, []))
   );
 
   // Skip assessment target, Exams view initial mode, focused concept card, & backup refresh token
@@ -376,10 +400,28 @@ export default function App() {
       prev.map((r) => (r.id === resourceId ? { ...r, status: 'approved' } : r))
     );
 
+    // Infer subject code from scouted resource label
+    const subjLabel = resource.suggestedSubject || '';
+    const inferredSubjectCode = /عربي|العربية|نحو|أدب/.test(subjLabel)
+      ? 'ARABIC'
+      : /إنجليزي|انجليزي|English|Hello/i.test(subjLabel)
+        ? 'ENGLISH'
+        : /كيمياء|الكيمياء/.test(subjLabel)
+          ? 'CHEMISTRY'
+          : /فيزياء|الفيزياء/.test(subjLabel)
+            ? 'PHYSICS'
+            : /ديناميكا|الديناميكا/.test(subjLabel)
+              ? 'DYNAMICS'
+              : /استاتيكا|الاستاتيكا/.test(subjLabel)
+                ? 'STATICS'
+                : /جبر|فراغية/.test(subjLabel)
+                  ? 'ALGEBRA_SOLID_GEO'
+                  : 'CALCULUS';
+
     // Merge into local library
     const newItem: MultimediaLibraryItem = {
       id: `lib_${Date.now()}`,
-      subjectCode: 'CALCULUS',
+      subjectCode: inferredSubjectCode,
       subjectNameAr: resource.suggestedSubject,
       title: resource.title,
       description: resource.summary,
@@ -445,14 +487,18 @@ export default function App() {
     setActiveSlotForTutor(nextSchedule[0] || null);
     studyPersistenceService.mirrorScheduleToStore(nextSchedule);
 
-    setLibraryItems(
-      loadJsonState<MultimediaLibraryItem[]>(STORAGE_KEYS.library, initialMultimediaLibrary)
-    );
+    setLibraryItems(() => {
+      const savedLib = loadJsonState<MultimediaLibraryItem[]>(STORAGE_KEYS.library, []);
+      if (!Array.isArray(savedLib) || savedLib.length === 0) return initialMultimediaLibrary;
+      const existingIds = new Set(savedLib.map((item) => item.id));
+      const missingDefaults = initialMultimediaLibrary.filter((item) => !existingIds.has(item.id));
+      return missingDefaults.length > 0 ? [...savedLib, ...missingDefaults] : savedLib;
+    });
     setSubjectProgressList(
-      loadJsonState<SubjectProgress[]>(STORAGE_KEYS.progress, initialSubjectProgress)
+      mergeSubjectProgress(loadJsonState<SubjectProgress[]>(STORAGE_KEYS.progress, []))
     );
     setScoutedResources(
-      loadJsonState<ScoutedOfficialResource[]>(STORAGE_KEYS.scouted, initialScoutedResources)
+      mergeScoutedResources(loadJsonState<ScoutedOfficialResource[]>(STORAGE_KEYS.scouted, []))
     );
 
     const savedUnits = loadJsonState<

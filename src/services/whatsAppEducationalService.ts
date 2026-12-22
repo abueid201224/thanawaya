@@ -611,6 +611,60 @@ export function generateWhatsAppWebUrl(phone: string, text: string): string {
   return `https://web.whatsapp.com/send?phone=${clean}&text=${encodeURIComponent(text)}`;
 }
 
+/**
+ * Generates a WhatsApp Web link to share official curriculum resources for any subject
+ * without requiring a specific phone number (lets student pick any group/contact/self).
+ */
+export function buildOfficialResourcesWhatsAppUrl(
+  subjectNameAr: string,
+  resources: Array<{ title: string; url: string }>
+): string {
+  const lines = [
+    `📚 باقة المصادر الرسمية المحدثة 2026/2027 — مادة: ${subjectNameAr}`,
+    '',
+    ...resources.slice(0, 6).map((r, idx) => `${idx + 1}. ${r.title}\n${r.url}`),
+    '',
+    'تم تجهيز الرابط عبر منصة الثانوية العامة الذكية (من المصادر الرسمية والموثوقة).'
+  ];
+  return `https://web.whatsapp.com/send?text=${encodeURIComponent(lines.join('\n'))}`;
+}
+
+/**
+ * Generates a WhatsApp Web link to share the student's daily study plan summary.
+ */
+export function buildDailyPlanWhatsAppUrl(
+  slots: Array<{ timeStart: string; timeEnd: string; subjectNameAr: string; topic: string; isCompleted?: boolean }>
+): string {
+  const studySlots = slots.slice(0, 10);
+  const lines = [
+    '🗓️ جدول المذاكرة اليومي — الثانوية العامة 2026/2027',
+    '',
+    ...studySlots.map((s) => {
+      const mark = s.isCompleted ? '✅' : '⏳';
+      return `${mark} ${s.timeStart}–${s.timeEnd} | ${s.subjectNameAr}: ${s.topic}`;
+    }),
+    '',
+    'بالتوفيق في المذاكرة والمراجعة المنتظمة!'
+  ];
+  return `https://web.whatsapp.com/send?text=${encodeURIComponent(lines.join('\n'))}`;
+}
+
+export const OFFICIAL_PLATFORMS_WHATSAPP_BUNDLE: Array<{
+  subjectCode: SubjectCodeType;
+  subjectNameAr: string;
+  platformName: string;
+  url: string;
+}> = [
+  { subjectCode: 'ARABIC', subjectNameAr: 'اللغة العربية', platformName: 'بوابة الكتب الدراسية - الوزارة', url: 'https://studentbooks.moe.gov.eg/books/Books-sec/' },
+  { subjectCode: 'ENGLISH', subjectNameAr: 'اللغة الإنجليزية', platformName: 'New Hello! & التقييمات الرسمية', url: 'https://ellibrary.moe.gov.eg/Performance_Assessments' },
+  { subjectCode: 'CALCULUS', subjectNameAr: 'التفاضل والتكامل', platformName: 'المكتبة الإلكترونية ومنصة نجوى', url: 'https://ellibrary.moe.gov.eg/Books/Books-sec/' },
+  { subjectCode: 'ALGEBRA_SOLID_GEO', subjectNameAr: 'الجبر والهندسة الفراغية', platformName: 'منصة نجوى التعليمية المعتمدة', url: 'https://www.nagwa.com/ar/eg/' },
+  { subjectCode: 'STATICS', subjectNameAr: 'الاستاتيكا', platformName: 'الأداءات والتقييمات الأسبوعية', url: 'https://ellibrary.moe.gov.eg/Performance_Assessments' },
+  { subjectCode: 'DYNAMICS', subjectNameAr: 'الديناميكا', platformName: 'منصة نجوى وبوابة الميكانيكا', url: 'https://www.nagwa.com/ar/eg/' },
+  { subjectCode: 'PHYSICS', subjectNameAr: 'الفيزياء', platformName: 'بنك المعرفة المصري (EKB)', url: 'https://www.ekb.eg/' },
+  { subjectCode: 'CHEMISTRY', subjectNameAr: 'الكيمياء', platformName: 'بنك المعرفة وبوابة الوزارة', url: 'https://www.ekb.eg/' }
+];
+
 export const whatsAppEducationalService = new WhatsAppEducationalService();
 export default whatsAppEducationalService;
 

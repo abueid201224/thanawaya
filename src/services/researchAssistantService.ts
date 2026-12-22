@@ -20,6 +20,8 @@ export type AssistantSubjectCode =
   | 'DYNAMICS'
   | 'PHYSICS'
   | 'CHEMISTRY'
+  | 'ARABIC'
+  | 'ENGLISH'
   | 'LANGUAGES';
 
 export interface SubjectOption {
@@ -29,6 +31,8 @@ export interface SubjectOption {
 
 export const ASSISTANT_SUBJECT_OPTIONS: SubjectOption[] = [
   { code: 'ALL', nameAr: 'جميع المواد (عام)' },
+  { code: 'ARABIC', nameAr: 'اللغة العربية' },
+  { code: 'ENGLISH', nameAr: 'اللغة الإنجليزية' },
   { code: 'CALCULUS', nameAr: 'التفاضل والتكامل' },
   { code: 'ALGEBRA', nameAr: 'الجبر والهندسة الفراغية' },
   { code: 'SOLID_GEO', nameAr: 'الهندسة الفراغية والمتجهات' },
@@ -36,7 +40,7 @@ export const ASSISTANT_SUBJECT_OPTIONS: SubjectOption[] = [
   { code: 'DYNAMICS', nameAr: 'الديناميكا' },
   { code: 'PHYSICS', nameAr: 'الفيزياء' },
   { code: 'CHEMISTRY', nameAr: 'الكيمياء' },
-  { code: 'LANGUAGES', nameAr: 'اللغة العربية والإنجليزية' }
+  { code: 'LANGUAGES', nameAr: 'اللغة العربية والإنجليزية (مشترك)' }
 ];
 
 export interface TrustedPortalLink {

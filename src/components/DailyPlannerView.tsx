@@ -16,10 +16,12 @@ import {
   Check,
   X,
   Target,
-  RefreshCw
+  RefreshCw,
+  MessageCircle
 } from 'lucide-react';
 import { DailyScheduleSlot, SlotType, PriorityLevel, DynamicRescheduleResult } from '../types';
 import { calculateDynamicReschedule } from '../services/reschedulingEngine';
+import { buildDailyPlanWhatsAppUrl } from '../services/whatsAppEducationalService';
 import {
   REMEDIAL_UPDATED_EVENT,
   buildRemedialScheduleSlot,
@@ -265,7 +267,10 @@ export const DailyPlannerView: React.FC<DailyPlannerViewProps> = ({
     e.preventDefault();
 
     const subjectNameMap: Record<string, string> = {
+      ARABIC: 'اللغة العربية',
+      ENGLISH: 'اللغة الإنجليزية',
       CALCULUS: 'التفاضل والتكامل',
+      ALGEBRA: 'الجبر والهندسة الفراغية',
       ALGEBRA_SOLID_GEO: 'الجبر والهندسة الفراغية',
       STATICS: 'الاستاتيكا',
       DYNAMICS: 'الديناميكا',
@@ -376,6 +381,15 @@ export const DailyPlannerView: React.FC<DailyPlannerViewProps> = ({
                 <span className="text-slate-950">إجمالي الساعات المجدولة:</span>
                 <span className="font-bold text-blue-900 font-mono">٦ ساعات و ٣٠ دقيقة</span>
               </div>
+              <a
+                href={buildDailyPlanWhatsAppUrl(schedule)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition-colors shadow-xs"
+              >
+                <MessageCircle className="w-3.5 h-3.5" />
+                <span>مشاركة الجدول على واتساب</span>
+              </a>
             </div>
           </div>
 
@@ -763,13 +777,14 @@ export const DailyPlannerView: React.FC<DailyPlannerViewProps> = ({
                   onChange={(e) => setFormSubjectCode(e.target.value)}
                   className="w-full bg-slate-200 border border-slate-300 rounded-xl px-3 py-2 text-slate-950 focus:outline-none focus:border-blue-400"
                 >
+                  <option value="ARABIC">اللغة العربية</option>
+                  <option value="ENGLISH">اللغة الإنجليزية</option>
                   <option value="CALCULUS">التفاضل والتكامل</option>
                   <option value="ALGEBRA_SOLID_GEO">الجبر والهندسة الفراغية</option>
                   <option value="STATICS">الاستاتيكا</option>
                   <option value="DYNAMICS">الديناميكا</option>
                   <option value="PHYSICS">الفيزياء</option>
                   <option value="CHEMISTRY">الكيمياء</option>
-                  <option value="LANGUAGES">اللغات</option>
                   <option value="BREAK">استراحة وتجديد النشاط</option>
                 </select>
               </div>

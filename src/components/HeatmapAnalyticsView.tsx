@@ -45,15 +45,13 @@ export const HeatmapAnalyticsView: React.FC<HeatmapAnalyticsViewProps> = ({
   }, [curriculumUnits, attempts, mistakes, selectedSubjectFilter]);
 
   const errorBreakdown = useMemo(() => {
-    const counts: Record<string, number> = {
-      rule: 0,
-      algebra: 0,
-      sign_unit: 0,
-      unjustified_step: 0
-    };
+    const counts: Record<string, number> = {};
+    Object.keys(MISTAKE_ERROR_LABELS).forEach((key) => {
+      counts[key] = 0;
+    });
     mistakes.forEach((m) => {
-      if (!m.resolved && counts[m.errorType] !== undefined) {
-        counts[m.errorType] += 1;
+      if (!m.resolved) {
+        counts[m.errorType] = (counts[m.errorType] || 0) + 1;
       }
     });
     return counts;
@@ -128,10 +126,14 @@ export const HeatmapAnalyticsView: React.FC<HeatmapAnalyticsViewProps> = ({
         <span className="text-slate-700 font-bold shrink-0">تصفية المادة:</span>
         {[
           { code: 'ALL', label: 'جميع المواد' },
+          { code: 'ARABIC', label: 'اللغة العربية' },
+          { code: 'ENGLISH', label: 'اللغة الإنجليزية' },
           { code: 'CALCULUS', label: 'التفاضل والتكامل' },
+          { code: 'ALGEBRA', label: 'الجبر والفراغية' },
           { code: 'STATICS', label: 'الاستاتيكا' },
           { code: 'DYNAMICS', label: 'الديناميكا' },
-          { code: 'PHYSICS', label: 'الفيزياء' }
+          { code: 'PHYSICS', label: 'الفيزياء' },
+          { code: 'CHEMISTRY', label: 'الكيمياء' }
         ].map((tab) => (
           <button
             key={tab.code}

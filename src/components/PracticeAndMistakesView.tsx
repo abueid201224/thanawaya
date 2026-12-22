@@ -64,12 +64,15 @@ interface PracticeAndMistakesViewProps {
 }
 
 const MANUAL_SUBJECT_NAMES: Record<string, string> = {
+  ARABIC: 'اللغة العربية',
+  ENGLISH: 'اللغة الإنجليزية',
   CALCULUS: 'التفاضل والتكامل',
   STATICS: 'الاستاتيكا',
   DYNAMICS: 'الديناميكا',
   ALGEBRA: 'الجبر',
   SOLID_GEO: 'الهندسة الفراغية',
-  PHYSICS: 'الفيزياء'
+  PHYSICS: 'الفيزياء',
+  CHEMISTRY: 'الكيمياء'
 };
 
 type HubTab = 'practice' | 'interleaved' | 'speed_drill' | 'mistakes' | 'spaced' | 'test';
@@ -1485,12 +1488,15 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
                 className="min-h-[40px] bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900"
               >
                 <option value="ALL">جميع المواد</option>
+                <option value="ARABIC">اللغة العربية</option>
+                <option value="ENGLISH">اللغة الإنجليزية</option>
                 <option value="CALCULUS">التفاضل والتكامل</option>
                 <option value="STATICS">الاستاتيكا</option>
                 <option value="DYNAMICS">الديناميكا</option>
                 <option value="ALGEBRA">الجبر</option>
                 <option value="SOLID_GEO">الهندسة الفراغية</option>
                 <option value="PHYSICS">الفيزياء</option>
+                <option value="CHEMISTRY">الكيمياء</option>
               </select>
 
               <select

@@ -20,7 +20,10 @@ export const ALL_MATH_COPILOT_SUBJECTS: SubjectDescriptor[] = [
   { code: 'DYNAMICS', nameAr: 'الديناميكا' },
   { code: 'ALGEBRA', nameAr: 'الجبر' },
   { code: 'SOLID_GEO', nameAr: 'الهندسة الفراغية' },
-  { code: 'PHYSICS', nameAr: 'الفيزياء' }
+  { code: 'PHYSICS', nameAr: 'الفيزياء' },
+  { code: 'CHEMISTRY', nameAr: 'الكيمياء' },
+  { code: 'ARABIC', nameAr: 'اللغة العربية' },
+  { code: 'ENGLISH', nameAr: 'اللغة الإنجليزية' }
 ];
 
 export type SmartExamScope = 'mistakes_plus_reinforcement' | 'mistakes_only';
@@ -170,6 +173,15 @@ function inferExamQuestionSubject(
   }
   if (reviewer.includes('الفيزياء') || /مقاومة|تيار|كيرشوف|مغناطيسي/.test(outcome + text)) {
     return { code: 'PHYSICS', nameAr: getSubjectNameAr('PHYSICS') };
+  }
+  if (reviewer.includes('الكيمياء') || /ألكين|ألكان|معايرة|فاراداي|pH|pOH|انتقالي/.test(outcome + text)) {
+    return { code: 'CHEMISTRY', nameAr: getSubjectNameAr('CHEMISTRY') };
+  }
+  if (reviewer.includes('اللغة العربية') || /نحو|بلاغة|أدب|ممنوع من الصرف|جواب الشرط|مشتق/.test(outcome + text)) {
+    return { code: 'ARABIC', nameAr: getSubjectNameAr('ARABIC') };
+  }
+  if (reviewer.includes('اللغة الإنجليزية') || /grammar|inversion|modal|deduction|passive|causative|essay/i.test(outcome + text)) {
+    return { code: 'ENGLISH', nameAr: getSubjectNameAr('ENGLISH') };
   }
   return {
     code: exam.subjectCode,

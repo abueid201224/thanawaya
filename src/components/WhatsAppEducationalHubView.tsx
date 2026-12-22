@@ -69,7 +69,9 @@ import type {
 import {
   whatsAppEducationalService,
   COURSE_INDICATORS_MAP,
-  CourseIndicator
+  CourseIndicator,
+  buildOfficialResourcesWhatsAppUrl,
+  OFFICIAL_PLATFORMS_WHATSAPP_BUNDLE
 } from '../services/whatsAppEducationalService';
 import { whatsAppPollingService } from '../services/whatsAppPollingService';
 import { nativeDesktop } from '../services/nativeDesktopBridge';
@@ -545,6 +547,23 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
               <Plus className="w-4 h-4 text-blue-800" />
               <span>تسجيل مدرس</span>
             </button>
+
+            <a
+              href={buildOfficialResourcesWhatsAppUrl(
+                'جميع المواد المحدثة (عربي، إنجليزي، رياضيات، فيزياء، كيمياء)',
+                OFFICIAL_PLATFORMS_WHATSAPP_BUNDLE.map((p) => ({
+                  title: `${p.subjectNameAr} — ${p.platformName}`,
+                  url: p.url
+                }))
+              )}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bg-emerald-700 hover:bg-emerald-800 text-white px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all shadow-xs"
+              title="إرسال باقة روابط المنصات والمصادر الرسمية لجميع المواد الثمانية عبر واتساب"
+            >
+              <MessageCircle className="w-4 h-4" />
+              <span>مشاركة المصادر الرسمية على واتساب</span>
+            </a>
           </div>
         </div>
 
@@ -985,10 +1004,13 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
               <span className="text-slate-800 shrink-0 font-medium">مؤشرات الكورسات:</span>
               {[
                 { code: 'ALL', name: 'كافة المواد' },
+                { code: 'ARABIC', name: 'اللغة العربية' },
+                { code: 'ENGLISH', name: 'اللغة الإنجليزية' },
                 { code: 'CALCULUS', name: 'التفاضل والتكامل' },
-                { code: 'PHYSICS', name: 'الفيزياء' },
-                { code: 'STATICS', name: 'الاستاتيكا والديناميكا' },
                 { code: 'ALGEBRA_SOLID_GEO', name: 'الجبر والهندسة' },
+                { code: 'STATICS', name: 'الاستاتيكا' },
+                { code: 'DYNAMICS', name: 'الديناميكا' },
+                { code: 'PHYSICS', name: 'الفيزياء' },
                 { code: 'CHEMISTRY', name: 'الكيمياء' }
               ].map((s) => {
                 const indicator = s.code !== 'ALL' ? COURSE_INDICATORS_MAP[s.code as SubjectCodeType] : null;
@@ -1876,7 +1898,8 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
                   >
                     <option value="CALCULUS">التفاضل والتكامل</option>
                     <option value="ALGEBRA_SOLID_GEO">الجبر والهندسة الفراغية</option>
-                    <option value="STATICS">الاستاتيكا والديناميكا</option>
+                    <option value="STATICS">الاستاتيكا</option>
+                    <option value="DYNAMICS">الديناميكا</option>
                     <option value="PHYSICS">الفيزياء</option>
                     <option value="CHEMISTRY">الكيمياء</option>
                     <option value="ARABIC">اللغة العربية</option>

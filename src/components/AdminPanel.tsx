@@ -66,8 +66,11 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     if (!newTitle.trim()) return;
 
     const subjectNameMap: Record<string, string> = {
+      ARABIC: 'اللغة العربية',
+      ENGLISH: 'اللغة الإنجليزية',
       CALCULUS: 'التفاضل والتكامل',
       ALGEBRA_SOLID_GEO: 'الجبر والهندسة الفراغية',
+      ALGEBRA: 'الجبر والهندسة الفراغية',
       STATICS: 'الاستاتيكا',
       DYNAMICS: 'الديناميكا',
       PHYSICS: 'الفيزياء',
@@ -293,13 +296,14 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   onChange={(e) => setNewSubject(e.target.value)}
                   className="w-full bg-slate-200 border border-slate-300 rounded-xl px-3 py-2 text-slate-950"
                 >
+                  <option value="ARABIC">اللغة العربية</option>
+                  <option value="ENGLISH">اللغة الإنجليزية</option>
                   <option value="CALCULUS">التفاضل والتكامل</option>
                   <option value="ALGEBRA_SOLID_GEO">الجبر والهندسة الفراغية</option>
                   <option value="STATICS">الاستاتيكا</option>
                   <option value="DYNAMICS">الديناميكا</option>
                   <option value="PHYSICS">الفيزياء</option>
                   <option value="CHEMISTRY">الكيمياء</option>
-                  <option value="LANGUAGES">اللغات</option>
                 </select>
               </div>
 

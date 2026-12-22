@@ -596,5 +596,371 @@ export const initialMonthlyExams: MonthlyExam[] = [
         targetedLearningOutcome: 'نظرية ذات الحدين وإيجاد الحد الخالي من المتغير'
       }
     ]
+  },
+  {
+    id: 'exam_ar_2026',
+    monthName: 'اختبار اللغة العربية الشامل ٢٠٢٦/٢٠٢٧ (مراجَع)',
+    targetMonth: '2026-12',
+    subjectCode: 'ARABIC',
+    subjectNameAr: 'اللغة العربية',
+    title: 'اختبار شامل في النحو والأدب والبلاغة والنصوص المتحررة',
+    durationMinutes: 60,
+    totalMarks: 20,
+    isCompleted: false,
+    questions: [
+      {
+        id: 'mq_ar_1',
+        questionVersion: 1,
+        reviewStatus: 'reviewed',
+        reviewedBy: 'نخبة معلمي اللغة العربية - مراجعة معتمدة',
+        reviewedAt: '2026-12-22',
+        questionNumber: 1,
+        questionText: 'في جملة: «إنْ تتَّقِ اللهَ فسوفَ تنالُ رضا ربِّك»، سبب اقتران جواب الشرط بالفاء هو:',
+        options: [
+          { key: 'A', text: 'جملة اسمية مثبتة' },
+          { key: 'B', text: 'جملة فعلية مبدوءة بالتسويف (سوف)' },
+          { key: 'C', text: 'جملة فعلية فعلها جامد' },
+          { key: 'D', text: 'جملة فعلية مبدوءة بـ (قد)' }
+        ],
+        correctKey: 'B',
+        explanation: 'يقترن جواب الشرط بالفاء إذا كان جملة فعلية مسبوقة بالتسويف (السين أو سوف)، ويعود الفعل «تنالُ» مرفوعاً بعد الفاء.',
+        solutionSteps: [
+          'نحدد أسلوب الشرط: الأداة (إنْ)، فعل الشرط (تتَّقِ)، وجواب الشرط (فسوفَ تنالُ).',
+          'نسترجع قاعدة: «اسمية طلبية وبجامد وبما ولن وقد وبالتسويف».',
+          'بما أن الجواب مبدوء بـ (سوف) فقد وجب اقترانه بالفاء.'
+        ],
+        hints: [
+          'انظر إلى الكلمة التي تلت الفاء مباشرة في جملة جواب الشرط.',
+          'تذكر بيت الشعر: اسمية طلبية وبجامد وبما ولن وقد وبالتسويف.',
+          'الفعل بعد (فسوف) يكون مرفوعاً وليس مجزوماً.'
+        ],
+        difficulty: 'C',
+        targetedLearningOutcome: 'اقتران جواب الشرط بالفاء وإعراب الفعل بعدها'
+      },
+      {
+        id: 'mq_ar_2',
+        questionVersion: 1,
+        reviewStatus: 'reviewed',
+        reviewedBy: 'نخبة معلمي اللغة العربية - مراجعة معتمدة',
+        reviewedAt: '2026-12-22',
+        questionNumber: 2,
+        questionText: 'أي من الجمل الآتية اشتملت على اسم ممنوع من الصرف مجرور بالفتحة؟',
+        options: [
+          { key: 'A', text: 'صلَّيتُ في المساجدِ الأثرية' },
+          { key: 'B', text: 'مررتُ بمساجدَ أثريةٍ كثيرة' },
+          { key: 'C', text: 'مررتُ بمساجدِ المدينةِ القديمة' },
+          { key: 'D', text: 'المساجدُ عامرةٌ بالمصلين' }
+        ],
+        correctKey: 'B',
+        explanation: 'كلمة «مساجدَ» صيغة منتهى الجموع ممنوعة من الصرف، وقد جاءت نكرة غير معرّفة بـ (ال) وغير مضافة فجُرّت بالفتحة نيابة عن الكسرة.',
+        solutionSteps: [
+          'الممنوع من الصرف يُجر بالفتحة إذا خلا من (ال) والإضافة.',
+          'في (A) عُرِّف بـ (ال)، وفي (C) أُضيف إلى (المدينة)، وفي (D) مرفوع مبتدأ.',
+          'إذن الإجابة الصحيحة هي (B): بمساجدَ.'
+        ],
+        hints: [
+          'الممنوع من الصرف يُجر بالكسرة مع (ال) أو الإضافة.',
+          'ابحث عن كلمة «مساجد» نكرة بعد حرف الجر ويتبعها نعت لا مضاف إليه.',
+          'في «بمساجدَ أثريةٍ»، «أثرية» نعت وليست مضافاً إليه فالجَر بالفتحة.'
+        ],
+        difficulty: 'B',
+        targetedLearningOutcome: 'إعراب الممنوع من الصرف بالفتحة والكسرة'
+      }
+    ]
+  },
+  {
+    id: 'exam_en_2026',
+    monthName: 'New Hello! English Assessment 2026/2027 (مراجَع)',
+    targetMonth: '2026-12',
+    subjectCode: 'ENGLISH',
+    subjectNameAr: 'اللغة الإنجليزية',
+    title: 'Comprehensive Grammar, Vocabulary & Reading Check (Units 1–6)',
+    durationMinutes: 45,
+    totalMarks: 20,
+    isCompleted: false,
+    questions: [
+      {
+        id: 'mq_en_1',
+        questionVersion: 1,
+        reviewStatus: 'reviewed',
+        reviewedBy: 'نخبة معلمي اللغة الإنجليزية - مراجعة معتمدة',
+        reviewedAt: '2026-12-22',
+        questionNumber: 1,
+        questionText: 'No sooner _____ the final report than she sent it to the manager.',
+        options: [
+          { key: 'A', text: 'she had finished' },
+          { key: 'B', text: 'had she finished' },
+          { key: 'C', text: 'she finished' },
+          { key: 'D', text: 'has she finished' }
+        ],
+        correctKey: 'B',
+        explanation: 'عند بدء الجملة بـ No sooner نستخدم صيغة القلب (Inversion): No sooner + had + subject + p.p. ... than + past simple.',
+        solutionSteps: [
+          'Notice the sentence starts with the negative adverbial phrase "No sooner".',
+          'Inversion is required: auxiliary verb (had) comes before the subject (she).',
+          'Therefore "had she finished" is the only grammatically correct choice.'
+        ],
+        hints: [
+          'Negative adverbials at the start of a sentence trigger inversion.',
+          'Use: No sooner + had + subject + past participle.',
+          'Compare "she had finished" (normal order) vs "had she finished" (inverted order).'
+        ],
+        difficulty: 'C',
+        targetedLearningOutcome: 'Inversion with No sooner / Hardly / Scarcely'
+      },
+      {
+        id: 'mq_en_2',
+        questionVersion: 1,
+        reviewStatus: 'reviewed',
+        reviewedBy: 'نخبة معلمي اللغة الإنجليزية - مراجعة معتمدة',
+        reviewedAt: '2026-12-22',
+        questionNumber: 2,
+        questionText: 'The lights are completely off and his car is gone. He _____ left for the airport.',
+        options: [
+          { key: 'A', text: 'can’t have' },
+          { key: 'B', text: 'must have' },
+          { key: 'C', text: 'shouldn’t have' },
+          { key: 'D', text: 'might not have' }
+        ],
+        correctKey: 'B',
+        explanation: 'الاستنتاج الإيجابي القوي في الماضي مع وجود دليل ملموس (الأنوار مطفأة والسيارة غير موجودة) يستخدم must have + p.p.',
+        solutionSteps: [
+          'Identify the context: strong evidence about a past action.',
+          'For near-certain positive deduction in the past, use "must have + p.p.".',
+          'Correct option: B.'
+        ],
+        hints: [
+          'Is the speaker certain or expressing impossibility?',
+          'Positive certainty in the past uses must have + p.p.',
+          'Rule out "can’t have" because the evidence supports that he left.'
+        ],
+        difficulty: 'C',
+        targetedLearningOutcome: 'Modal verbs for deduction in the past'
+      }
+    ]
+  },
+  {
+    id: 'exam_alg_2026',
+    monthName: 'اختبار الجبر والهندسة الفراغية ٢٠٢٦/٢٠٢٧ (مراجَع)',
+    targetMonth: '2026-12',
+    subjectCode: 'ALGEBRA',
+    subjectNameAr: 'الجبر والهندسة الفراغية',
+    title: 'اختبار شامل في الجذور التكعيبية للواحد الصحيح والمتجهات والمستوى',
+    durationMinutes: 50,
+    totalMarks: 20,
+    isCompleted: false,
+    questions: [
+      {
+        id: 'mq_alg_1',
+        questionVersion: 1,
+        reviewStatus: 'reviewed',
+        reviewedBy: 'لجنة مراجعة الجبر والهندسة الفراغية - التوجيه الفني',
+        reviewedAt: '2026-12-22',
+        questionNumber: 1,
+        questionText: 'إذا كانت $\\omega$ أحد الجذور التكعيبية غير الحقيقية للواحد الصحيح، فإن قيمة $(1 + \\omega - \\omega^2)^3$ تساوي:',
+        options: [
+          { key: 'A', text: '$8$' },
+          { key: 'B', text: '$-8$' },
+          { key: 'C', text: '$0$' },
+          { key: 'D', text: '$-1$' }
+        ],
+        correctKey: 'B',
+        explanation: 'من الخاصية $1 + \\omega + \\omega^2 = 0$ نجد $1 + \\omega = -\\omega^2$. إذن المقدار $(-2\\omega^2)^3 = -8\\omega^6 = -8(1) = -8$.',
+        solutionSteps: [
+          'استبدل $1 + \\omega$ بـ $-\\omega^2$.',
+          'اجمع داخل القوس: $-\\omega^2 - \\omega^2 = -2\\omega^2$.',
+          'ارفع للأس $3$: $(-2)^3 \\cdot \\omega^6 = -8 \\cdot (\\omega^3)^2 = -8$.'
+        ],
+        hints: [
+          'استخدم العلاقة الأساسية $1 + \\omega + \\omega^2 = 0$.',
+          'حوّل المقدار داخل القوس إلى حد واحد بدلالة $\\omega^2$.',
+          'تذكر أن $\\omega^3 = 1$ وبالتالي $\\omega^6 = 1$ عند الرفع للأس الثالث.'
+        ],
+        difficulty: 'C',
+        targetedLearningOutcome: 'خواص الجذور التكعيبية للواحد الصحيح (أوميجا)'
+      },
+      {
+        id: 'mq_alg_2',
+        questionVersion: 1,
+        reviewStatus: 'reviewed',
+        reviewedBy: 'لجنة مراجعة الجبر والهندسة الفراغية - التوجيه الفني',
+        reviewedAt: '2026-12-22',
+        questionNumber: 2,
+        questionText: 'إذا كان المتجهان $\\vec{a} = (2, k, -1)$ و $\\vec{b} = (3, -2, 4)$ متعامدين، فإن قيمة $k$ تساوي:',
+        options: [
+          { key: 'A', text: '$1$' },
+          { key: 'B', text: '$2$' },
+          { key: 'C', text: '$-1$' },
+          { key: 'D', text: '$5$' }
+        ],
+        correctKey: 'A',
+        explanation: 'شرط التعامد هو $\\vec{a} \\cdot \\vec{b} = 0$: $(2)(3) + (k)(-2) + (-1)(4) = 0 \\Rightarrow 6 - 2k - 4 = 0 \\Rightarrow k = 1$.',
+        solutionSteps: [
+          'اضرب المركبات المتناظرة واجمعها: $2(3) + k(-2) + (-1)(4) = 0$.',
+          'بسط المعادلة: $2 - 2k = 0$.',
+          'إذن $k = 1$.'
+        ],
+        hints: [
+          'متى يكون الضرب القياسي لمتجهين مساوياً للصفر؟',
+          'طبّق $\\vec{a} \\cdot \\vec{b} = x_1 x_2 + y_1 y_2 + z_1 z_2 = 0$.',
+          'بسّط المعادلة $6 - 2k - 4 = 0$ لإيجاد $k$.'
+        ],
+        difficulty: 'C',
+        targetedLearningOutcome: 'الضرب القياسي وشرط التعامد في الفراغ'
+      }
+    ]
+  },
+  {
+    id: 'exam_chem_2026',
+    monthName: 'اختبار الكيمياء الشامل ٢٠٢٦/٢٠٢٧ (مراجَع)',
+    targetMonth: '2026-12',
+    subjectCode: 'CHEMISTRY',
+    subjectNameAr: 'الكيمياء',
+    title: 'اختبار العناصر الانتقالية والاتزان الأيوني والكيمياء الكهربية والعضوية',
+    durationMinutes: 45,
+    totalMarks: 20,
+    isCompleted: false,
+    questions: [
+      {
+        id: 'mq_chem_1',
+        questionVersion: 1,
+        reviewStatus: 'reviewed',
+        reviewedBy: 'لجنة مراجعة الكيمياء - مراجعة معتمدة',
+        reviewedAt: '2026-12-22',
+        questionNumber: 1,
+        questionText: 'إذا كانت قيمة $\\text{pOH}$ لمحلول مائي عند $25^\\circ\\text{C}$ تساوي $4$، فإن قيمة $\\text{pH}$ للمحلول ونوعه هما:',
+        options: [
+          { key: 'A', text: '$\\text{pH} = 4$ (حمضي)' },
+          { key: 'B', text: '$\\text{pH} = 10$ (قاعدي)' },
+          { key: 'C', text: '$\\text{pH} = 7$ (متعادل)' },
+          { key: 'D', text: '$\\text{pH} = 10$ (حمضي)' }
+        ],
+        correctKey: 'B',
+        explanation: 'عند $25^\\circ\\text{C}$ يكون $\\text{pH} + \\text{pOH} = 14$، ومنه $\\text{pH} = 14 - 4 = 10 > 7$، إذن المحلول قاعدي.',
+        solutionSteps: [
+          'استخدم قانون الحاصل الأيوني للماء: $\\text{pH} = 14 - \\text{pOH}$.',
+          'بالتعويض: $\\text{pH} = 14 - 4 = 10$.',
+          'بما أن $\\text{pH} > 7$ فالمحلول قاعدي.'
+        ],
+        hints: [
+          'تذكر العلاقة $\\text{pH} + \\text{pOH} = 14$ عند $25^\\circ\\text{C}$.',
+          'احسب $\\text{pH} = 14 - 4$.',
+          'قارن قيمة $\\text{pH}$ بالرقم $7$ لتحديد هل المحلول حمضي أم قاعدي.'
+        ],
+        difficulty: 'C',
+        targetedLearningOutcome: 'حساب الأس الهيدروجيني pH وتحديد نوع المحلول'
+      },
+      {
+        id: 'mq_chem_2',
+        questionVersion: 1,
+        reviewStatus: 'reviewed',
+        reviewedBy: 'لجنة مراجعة الكيمياء - مراجعة معتمدة',
+        reviewedAt: '2026-12-22',
+        questionNumber: 2,
+        questionText: 'الصيغة الجزيئية العامة للألكينات ذات السلسلة المفتوحة والرابطة المزدوجة الواحدة هي:',
+        options: [
+          { key: 'A', text: '$\\text{C}_n\\text{H}_{2n+2}$' },
+          { key: 'B', text: '$\\text{C}_n\\text{H}_{2n}$' },
+          { key: 'C', text: '$\\text{C}_n\\text{H}_{2n-2}$' },
+          { key: 'D', text: '$\\text{C}_n\\text{H}_{2n+1}$' }
+        ],
+        correctKey: 'B',
+        explanation: 'الألكانات صيغتها $\\text{C}_n\\text{H}_{2n+2}$، والألكينات $\\text{C}_n\\text{H}_{2n}$، والألكاينات $\\text{C}_n\\text{H}_{2n-2}$.',
+        solutionSteps: [
+          'اختر أبسط ألكين (الإيثين $\\text{C}_2\\text{H}_4$) للتحقق.',
+          'بوضع $n=2$ في $\\text{C}_n\\text{H}_{2n}$ نحصل على $\\text{C}_2\\text{H}_4$.'
+        ],
+        hints: [
+          'الألكانات مشبعة وذات روابط أحادية، والألكينات تحتوي على رابطة مزدوجة واحدة.',
+          'جرّب التعويض بـ $n = 2$ للإيثين $\\text{C}_2\\text{H}_4$.',
+          'كل رابطة مزدوجة تُنقص ذرتي هيدروجين عن صيغة الألكان $\\text{C}_n\\text{H}_{2n+2}$.'
+        ],
+        difficulty: 'C',
+        targetedLearningOutcome: 'الصيغ العامة للهيدروكربونات الأليفاتية'
+      }
+    ]
+  },
+  {
+    id: 'exam_phys_2026',
+    monthName: 'اختبار الفيزياء الشامل ٢٠٢٦/٢٠٢٧ (مراجَع)',
+    targetMonth: '2026-12',
+    subjectCode: 'PHYSICS',
+    subjectNameAr: 'الفيزياء',
+    title: 'اختبار التيار الكهربي والحث الكهرومغناطيسي والتيار المتردد',
+    durationMinutes: 50,
+    totalMarks: 20,
+    isCompleted: false,
+    questions: [
+      {
+        id: 'mq_phys_1',
+        questionVersion: 1,
+        reviewStatus: 'reviewed',
+        reviewedBy: 'لجنة مراجعة الفيزياء - مراجعة معتمدة',
+        reviewedAt: '2026-12-22',
+        questionNumber: 1,
+        questionText: 'في دائرة تيار متردد تحتوي على مقاومة $R = 3\\,\\Omega$ ومفاعلة حثية $X_L = 8\\,\\Omega$ ومفاعلة سعوية $X_C = 4\\,\\Omega$ متصلة على التوالي، فإن المعاوقة الكلية $Z$ تساوي:',
+        options: [
+          { key: 'A', text: '$5\\,\\Omega$' },
+          { key: 'B', text: '$7\\,\\Omega$' },
+          { key: 'C', text: '$15\\,\\Omega$' },
+          { key: 'D', text: '$4\\,\\Omega$' }
+        ],
+        correctKey: 'A',
+        explanation: '$Z = \\sqrt{R^2 + (X_L - X_C)^2} = \\sqrt{3^2 + (8 - 4)^2} = \\sqrt{9 + 16} = 5\\,\\Omega$.',
+        solutionSteps: [
+          'احسب الفرق بين المفاعلتين: $X_L - X_C = 8 - 4 = 4\\,\\Omega$.',
+          'طبّق قانون المعاوقة: $Z = \\sqrt{R^2 + (X_L - X_C)^2} = \\sqrt{9 + 16} = 5\\,\\Omega$.'
+        ],
+        hints: [
+          'المفاعلة الحثية والسعوية متعاكستان في الطور ($180^\\circ$).',
+          'استخدم قانون المعاوقة الكلية $Z = \\sqrt{R^2 + (X_L - X_C)^2}$.',
+          'احسب $\\sqrt{3^2 + 4^2}$ (مثلث فيثاغورس الشهير).'
+        ],
+        difficulty: 'C',
+        targetedLearningOutcome: 'حساب المعاوقة الكلية في دائرة RLC على التوالي'
+      }
+    ]
+  },
+  {
+    id: 'exam_dyn_2026',
+    monthName: 'اختبار الديناميكا الشامل ٢٠٢٦/٢٠٢٧ (مراجَع)',
+    targetMonth: '2026-12',
+    subjectCode: 'DYNAMICS',
+    subjectNameAr: 'الديناميكا',
+    title: 'اختبار كمية الحركة وقوانين نيوتن والشغل والطاقة',
+    durationMinutes: 45,
+    totalMarks: 20,
+    isCompleted: false,
+    questions: [
+      {
+        id: 'mq_dyn_1',
+        questionVersion: 1,
+        reviewStatus: 'reviewed',
+        reviewedBy: 'لجنة مراجعة الديناميكا - مراجعة معتمدة',
+        reviewedAt: '2026-12-22',
+        questionNumber: 1,
+        questionText: 'جسم كتلته $4\\text{ kg}$ تتحرك بسرعة ثابتة، أثرت عليه قوة ثابتة $F = 20\\text{ N}$ لمدة $3\\text{ s}$ في اتجاه حركته، فإن التغير في سرعته $\\Delta v$ يساوي:',
+        options: [
+          { key: 'A', text: '$10\\text{ m/s}$' },
+          { key: 'B', text: '$15\\text{ m/s}$' },
+          { key: 'C', text: '$20\\text{ m/s}$' },
+          { key: 'D', text: '$60\\text{ m/s}$' }
+        ],
+        correctKey: 'B',
+        explanation: 'الدفع $I = F \\cdot \\Delta t = 20 \\times 3 = 60\\text{ N}\\cdot\\text{s} = m\\Delta v \\Rightarrow \\Delta v = \\frac{60}{4} = 15\\text{ m/s}$.',
+        solutionSteps: [
+          'احسب الدفع: $I = F \\cdot t = 20 \\times 3 = 60$.',
+          'ساوي الدفع بالتغير في كمية الحركة: $m\\Delta v = 60$.',
+          'اقسم على الكتلة $4$: $\\Delta v = 15\\text{ m/s}$.'
+        ],
+        hints: [
+          'استخدم علاقة الدفع والتغير في كمية الحركة: $F\\Delta t = m\\Delta v$.',
+          'احسب أولاً الدفع $I = 20 \\times 3$.',
+          'اقسم الناتج على الكتلة $m = 4\\text{ kg}$ للحصول على $\\Delta v$.'
+        ],
+        difficulty: 'C',
+        targetedLearningOutcome: 'تطبيق قانون الدفع والتغير في كمية الحركة'
+      }
+    ]
   }
 ];

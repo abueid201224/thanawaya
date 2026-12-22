@@ -38,6 +38,8 @@ export type AssistantSubjectCode =
   | 'DYNAMICS'
   | 'PHYSICS'
   | 'CHEMISTRY'
+  | 'ARABIC'
+  | 'ENGLISH'
   | 'LANGUAGES';
 
 export interface TrustedPortalLink {
@@ -287,6 +289,76 @@ export const TRUSTED_SUBJECT_SOURCES: SubjectTrustedResourceDirectory[] = [
         domain: 'ellibrary.moe.gov.eg',
         url: 'https://ellibrary.moe.gov.eg/Performance_Assessments',
         accessType: 'direct_public',
+        supportsDirectIndexing: true
+      }
+    ]
+  },
+  {
+    subjectCode: 'ARABIC',
+    subjectNameAr: 'اللغة العربية',
+    bookStatus: 'portal_available',
+    availabilityNoteAr:
+      'كتاب الوزارة والتقييمات الأسبوعية للغة العربية (النحو، الأدب، البلاغة، القصة، النصوص والقراءة المتحررة) متاحة عبر البوابة الرسمية 2026/2027.',
+    missingResourcePromptAr:
+      'لتحليل نص متحرر أو قصيدة أو مذكرة نحو متخصصة في اللغة العربية، ارفع ملف PDF أو Word هنا لتحويله لملخص وفلاش كارد.',
+    portals: [
+      {
+        id: 'ar_studentbooks',
+        titleAr: 'بوابة الكتب الدراسية — اللغة العربية (3 ثانوي)',
+        domain: 'studentbooks.moe.gov.eg',
+        url: 'https://studentbooks.moe.gov.eg/books/Books-sec/',
+        accessType: 'direct_public',
+        supportsDirectIndexing: true
+      },
+      {
+        id: 'ar_assessments',
+        titleAr: 'الأداءات والتقييمات الأسبوعية الرسمية — اللغة العربية',
+        domain: 'ellibrary.moe.gov.eg',
+        url: 'https://ellibrary.moe.gov.eg/Performance_Assessments',
+        accessType: 'direct_public',
+        supportsDirectIndexing: true
+      },
+      {
+        id: 'ar_ekb',
+        titleAr: 'بنك المعرفة المصري (EKB) — مصادر اللغة العربية والأدب',
+        domain: 'ekb.eg',
+        url: 'https://www.ekb.eg/',
+        accessType: 'login_required',
+        supportsDirectIndexing: false
+      }
+    ]
+  },
+  {
+    subjectCode: 'ENGLISH',
+    subjectNameAr: 'اللغة الإنجليزية',
+    bookStatus: 'portal_available',
+    availabilityNoteAr:
+      'منهج New Hello! للصف الثالث الثانوي (Units 1–6 وGreat Expectations) والتقييمات الرسمية متاحة عبر بوابة الكتب والمكتبة الإلكترونية.',
+    missingResourcePromptAr:
+      'لتوليد بطاقات مفردات أو تمارين Grammar/Translation أو تحليل فصل من رواية Great Expectations، ارفع ملف PDF/DOCX هنا.',
+    portals: [
+      {
+        id: 'en_studentbooks',
+        titleAr: 'بوابة الكتب الدراسية — New Hello! اللغة الإنجليزية',
+        domain: 'studentbooks.moe.gov.eg',
+        url: 'https://studentbooks.moe.gov.eg/books/Books-sec/',
+        accessType: 'direct_public',
+        supportsDirectIndexing: true
+      },
+      {
+        id: 'en_assessments',
+        titleAr: 'الأداءات والتقييمات الأسبوعية الرسمية — اللغة الإنجليزية',
+        domain: 'ellibrary.moe.gov.eg',
+        url: 'https://ellibrary.moe.gov.eg/Performance_Assessments',
+        accessType: 'direct_public',
+        supportsDirectIndexing: true
+      },
+      {
+        id: 'en_nagwa',
+        titleAr: 'منصة نجوى التعليمية — تدريبات وقواعد اللغة الإنجليزية',
+        domain: 'nagwa.com',
+        url: 'https://www.nagwa.com/ar/eg/',
+        accessType: 'guided_portal',
         supportsDirectIndexing: true
       }
     ]

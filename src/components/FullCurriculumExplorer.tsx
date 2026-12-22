@@ -18,9 +18,11 @@ import {
   ExternalLink,
   HelpCircle,
   ShieldCheck,
-  HardDrive
+  HardDrive,
+  MessageCircle
 } from 'lucide-react';
 import { CurriculumUnit } from '../types';
+import { buildOfficialResourcesWhatsAppUrl } from '../services/whatsAppEducationalService';
 import { MixedTextRenderer } from './MathRenderer';
 import { getReviewedQuestionsForStudent, getSafeHintLadder } from '../services/contentGate';
 import {
@@ -363,15 +365,33 @@ export const FullCurriculumExplorer: React.FC<FullCurriculumExplorerProps> = ({
                 محدّث {activeSubjectMeta.updateYear}
               </span>
             </div>
-            <a
-              href={activeSubjectMeta.officialSourceUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-blue-900 hover:text-blue-950 font-bold underline underline-offset-2 shrink-0"
-            >
-              <span>{activeSubjectMeta.officialSourceName}</span>
-              <ExternalLink className="w-3.5 h-3.5" />
-            </a>
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <a
+                href={buildOfficialResourcesWhatsAppUrl(activeSubjectMeta.nameAr, [
+                  { title: activeSubjectMeta.officialSourceName, url: activeSubjectMeta.officialSourceUrl },
+                  ...filteredUnits
+                    .filter((u) => u.officialSourceUrl)
+                    .slice(0, 4)
+                    .map((u) => ({ title: u.title, url: u.officialSourceUrl! }))
+                ])}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold transition-colors"
+                title="مشاركة رابط المنهج والمصادر الرسمية عبر واتساب"
+              >
+                <MessageCircle className="w-3.5 h-3.5" />
+                <span>مشاركة على واتساب</span>
+              </a>
+              <a
+                href={activeSubjectMeta.officialSourceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-blue-900 hover:text-blue-950 font-bold underline underline-offset-2 shrink-0"
+              >
+                <span>{activeSubjectMeta.officialSourceName}</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+            </div>
           </div>
         )}
 

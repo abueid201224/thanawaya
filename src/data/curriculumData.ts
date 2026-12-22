@@ -395,10 +395,160 @@ export const initialMultimediaLibrary: MultimediaLibraryItem[] = [
     ],
     isVerifiedByMinistry: true,
     uploadDate: '2026-12-22'
+  },
+
+  // ADDITIONAL OFFICIAL & TRUSTED PLATFORM RESOURCES (ALL 8 SUBJECTS)
+  {
+    id: 'med_ar_02',
+    subjectCode: 'ARABIC',
+    subjectNameAr: 'اللغة العربية',
+    title: 'الأداءات والتقييمات الأسبوعية الرسمية — اللغة العربية (قراءة ونصوص متحررة)',
+    description: 'نماذج الوزارة المعتمدة للتدريب على أسئلة الفهم والاستدلال في القراءة والنصوص المتحررة والتعبير الوظيفي والإبداعي.',
+    fileType: 'printable_doc',
+    url: 'https://ellibrary.moe.gov.eg/Performance_Assessments',
+    sourceName: 'المكتبة الإلكترونية والتقييمات - وزارة التربية والتعليم',
+    rating: 4.9,
+    durationOrPages: '14 صفحة A4',
+    isPrintable: true,
+    printableCheatSheet: [
+      'عند الإجابة عن النصوص المتحررة: اربط بين الفكرة الجزئية والدلالة المعنوية للفظ داخل سياق البيت.',
+      'المقال الإقناعي يعتمد على عرض الفكرة ودعمها بالأدلة المنطقية والرد على الرأي المخالف بموضوعية.',
+      'في الأدب: اربط سمات كل مدرسة شعرية (الإحياء، الوجداني، الديوان، أبولو، المهاجر، الواقعية) بالنص المرفق.'
+    ],
+    isVerifiedByMinistry: true,
+    uploadDate: '2026-12-22'
+  },
+  {
+    id: 'med_en_02',
+    subjectCode: 'ENGLISH',
+    subjectNameAr: 'اللغة الإنجليزية',
+    title: 'EKB & MoE Official Practice — Reading Comprehension, Translation & Essay',
+    description: 'Official Ministry assessments and Egyptian Knowledge Bank practice guides for New Hello! 3rd Secondary.',
+    fileType: 'printable_doc',
+    url: 'https://ellibrary.moe.gov.eg/Performance_Assessments',
+    sourceName: 'MoE Performance Assessments & EKB',
+    rating: 4.9,
+    durationOrPages: '10 صفحات A4',
+    isPrintable: true,
+    printableCheatSheet: [
+      'Essay structure: Hook + Background + Thesis | 2–3 Body Paragraphs (Topic + Evidence) | Restated Thesis & Conclusion.',
+      'Translation tip: Start Arabic sentences with a verb when possible, avoid literal word-for-word idioms.',
+      'Great Expectations key themes: Ambition, loyalty, social class, guilt, and true gentility.'
+    ],
+    isVerifiedByMinistry: true,
+    uploadDate: '2026-12-22'
+  },
+  {
+    id: 'med_dyn_01',
+    subjectCode: 'DYNAMICS',
+    subjectNameAr: 'الديناميكا',
+    title: 'مرجع الديناميكا: قوانين نيوتن والبكرات والشغل والطاقة والقدرة (منهج 2026/2027)',
+    description: 'تجميع رسمي لقوانين الحركة في خط مستقيم، كمية الحركة، الدفع والتصادم، ومبدأ الشغل والطاقة مع تدريبات منصة نجوى.',
+    fileType: 'printable_doc',
+    url: 'https://www.nagwa.com/ar/eg/',
+    sourceName: 'منصة نجوى التعليمية وبوابة الوزارة',
+    rating: 4.9,
+    durationOrPages: '10 صفحات A4',
+    isPrintable: true,
+    printableCheatSheet: [
+      'كمية الحركة: H = m v ، والدفع I = F Δt = m(v2 - v1).',
+      'معادلة نيوتن الثاني: F - R = m a (مع توحيد الوحدات إلى نيوتن وكجم وم/ث²).',
+      'مبدأ الشغل والطاقة: T - T0 = W ، والقدرة P = F · v (1 حصان = 735 وات).'
+    ],
+    isVerifiedByMinistry: true,
+    uploadDate: '2026-12-22'
+  },
+  {
+    id: 'med_alg_02',
+    subjectCode: 'ALGEBRA_SOLID_GEO',
+    subjectNameAr: 'الجبر والهندسة الفراغية',
+    title: 'تقييمات الوزارة ومنصة نجوى — المحددات والمصفوفات ومعادلة المستقيم والمستوى',
+    description: 'بنك تدريبات وأفكار عليا للتمييز بين أوضاع المستقيمين والمستويين في الفراغ وحل أنظمة المعادلات الخطية.',
+    fileType: 'printable_doc',
+    url: 'https://www.nagwa.com/ar/eg/',
+    sourceName: 'منصة نجوى التعليمية - شروحات الجبر والفراغية',
+    rating: 4.9,
+    durationOrPages: '9 صفحات A4',
+    isPrintable: true,
+    printableCheatSheet: [
+      'الزاوية بين مستقيمين: cos θ = |d1 · d2| ÷ (|d1| |d2|).',
+      'الزاوية بين مستوى ومستقيم: sin θ = |n · d| ÷ (|n| |d|).',
+      'بعد نقطة (x1,y1,z1) عن المستوى ax+by+cz+d=0 يساوي |ax1+by1+cz1+d| ÷ √(a²+b²+c²).'
+    ],
+    isVerifiedByMinistry: true,
+    uploadDate: '2026-12-22'
+  },
+  {
+    id: 'med_chem_02',
+    subjectCode: 'CHEMISTRY',
+    subjectNameAr: 'الكيمياء',
+    title: 'بنك المعرفة المصري (EKB) — الكشف عن الكاتيونات والأنيونات ومخططات العضوية',
+    description: 'مرجع شامل لمقارنة مجموعات الكشف التحليلي وتفاعلات الألكانات والألكينات والألكاينات والبنزين والكحولات والإسترات.',
+    fileType: 'printable_doc',
+    url: 'https://www.ekb.eg/',
+    sourceName: 'بنك المعرفة المصري (EKB)',
+    rating: 4.9,
+    durationOrPages: '12 صفحة A4',
+    isPrintable: true,
+    printableCheatSheet: [
+      'مجموعة HCl المخفف: الكربونات، البيكربونات، الكبريتيت، الكبريتيد، الثيوكبريتات، النيتريت.',
+      'مجموعة H2SO4 المركز: الكلوريد، البروميد، اليوديد، النترات.',
+      'قاعدة ماركونيكوف: عند إضافة H-X إلى ألكين غير متماثل ترتبط H بذرة الكربون الغنية بالهيدروجين.'
+    ],
+    isVerifiedByMinistry: true,
+    uploadDate: '2026-12-22'
+  },
+  {
+    id: 'med_phys_03',
+    subjectCode: 'PHYSICS',
+    subjectNameAr: 'الفيزياء',
+    title: 'مصادر EKB الرسمية — دوائر التيار المتردد والفيزياء الحديثة والليزر والإلكترونيات',
+    description: 'دليل تفاعلي للممانعة والمعاوقة والرنين وظاهرة كومتون ودي برولي ونموذج بور ومستويات الطاقة والترانزستور.',
+    fileType: 'printable_doc',
+    url: 'https://www.ekb.eg/',
+    sourceName: 'بنك المعرفة المصري (EKB) - الفيزياء',
+    rating: 4.9,
+    durationOrPages: '11 صفحة A4',
+    isPrintable: true,
+    printableCheatSheet: [
+      'المعاوقة الكلية لدائرة RLC: Z = √(R² + (XL - XC)²).',
+      'تردد الرنين: f = 1 ÷ (2π√(LC)).',
+      'معادلة دي برولي: λ = h ÷ (m v) ، والتأثير الكهروضوئي: K.E = hν - Ew.'
+    ],
+    isVerifiedByMinistry: true,
+    uploadDate: '2026-12-22'
   }
 ];
 
 export const initialSubjectProgress: SubjectProgress[] = [
+  {
+    subjectCode: 'ARABIC',
+    nameAr: 'اللغة العربية',
+    category: 'لغات',
+    totalChapters: 5,
+    completedChapters: 0,
+    quizzesTaken: 0,
+    averageScore: 0,
+    masteryPercentage: 0,
+    colorHex: '#0F766E',
+    lastStudiedDate: 'لم يبدأ بعد',
+    learningOutcomesTotal: 25,
+    learningOutcomesMastered: 0
+  },
+  {
+    subjectCode: 'ENGLISH',
+    nameAr: 'اللغة الإنجليزية',
+    category: 'لغات',
+    totalChapters: 7,
+    completedChapters: 0,
+    quizzesTaken: 0,
+    averageScore: 0,
+    masteryPercentage: 0,
+    colorHex: '#4F46E5',
+    lastStudiedDate: 'لم يبدأ بعد',
+    learningOutcomesTotal: 28,
+    learningOutcomesMastered: 0
+  },
   {
     subjectCode: 'CALCULUS',
     nameAr: 'التفاضل والتكامل',
@@ -431,7 +581,7 @@ export const initialSubjectProgress: SubjectProgress[] = [
     subjectCode: 'STATICS',
     nameAr: 'الاستاتيكا',
     category: 'رياضيات تطبيقية',
-    totalChapters: 6,
+    totalChapters: 5,
     completedChapters: 0,
     quizzesTaken: 0,
     averageScore: 0,
@@ -459,7 +609,7 @@ export const initialSubjectProgress: SubjectProgress[] = [
     subjectCode: 'PHYSICS',
     nameAr: 'الفيزياء',
     category: 'علوم فيزيائية',
-    totalChapters: 8,
+    totalChapters: 5,
     completedChapters: 0,
     quizzesTaken: 0,
     averageScore: 0,
@@ -481,20 +631,6 @@ export const initialSubjectProgress: SubjectProgress[] = [
     colorHex: '#0891B2',
     lastStudiedDate: 'لم يبدأ بعد',
     learningOutcomesTotal: 26,
-    learningOutcomesMastered: 0
-  },
-  {
-    subjectCode: 'LANGUAGES',
-    nameAr: 'اللغات (عربي / إنجليزي)',
-    category: 'لغات',
-    totalChapters: 6,
-    completedChapters: 0,
-    quizzesTaken: 0,
-    averageScore: 0,
-    masteryPercentage: 0,
-    colorHex: '#DC2626',
-    lastStudiedDate: 'لم يبدأ بعد',
-    learningOutcomesTotal: 28,
     learningOutcomesMastered: 0
   }
 ];
@@ -572,6 +708,78 @@ export const initialScoutedResources: ScoutedOfficialResource[] = [
     suggestedSubject: 'التقييمات والأداءات',
     ratingScore: 5.0,
     dateDiscovered: '2026-11-24',
+    status: 'approved',
+    fileType: 'printable_doc'
+  },
+  {
+    id: 'sc_04',
+    title: 'بنك المعرفة المصري (EKB) — المصادر التفاعلية للفيزياء والكيمياء والرياضيات',
+    platform: 'ekb.eg',
+    url: 'https://www.ekb.eg/',
+    summary: 'المنصة الوطنية للتعلم الرقمي: تضم تجارب ومراجعات تفاعلية واختبارات قياس الفهم في الفيزياء والكيمياء واللغات.',
+    suggestedSubject: 'الفيزياء والكيمياء',
+    ratingScore: 5.0,
+    dateDiscovered: '2026-12-22',
+    status: 'approved',
+    fileType: 'printable_doc'
+  },
+  {
+    id: 'sc_05',
+    title: 'منصة نجوى التعليمية المعتمدة (Nagwa) — شروحات وتدريبات الرياضيات البحتة والتطبيقية',
+    platform: 'nagwa.com',
+    url: 'https://www.nagwa.com/ar/eg/',
+    summary: 'شروحات متدرجة وبنك أسئلة مطابق لمنهج الثانوية العامة المصرية في التفاضل والتكامل والجبر والفراغية والاستاتيكا والديناميكا.',
+    suggestedSubject: 'التفاضل والتكامل والجبر والديناميكا',
+    ratingScore: 4.9,
+    dateDiscovered: '2026-12-22',
+    status: 'approved',
+    fileType: 'printable_doc'
+  },
+  {
+    id: 'sc_06',
+    title: 'المصادر الرسمية للغة العربية — كتاب النحو والأدب والبلاغة وقصة الأيام',
+    platform: 'moe.gov.eg',
+    url: 'https://studentbooks.moe.gov.eg/books/Books-sec/',
+    summary: 'المرجع الرسمي المعتمد لمنهج اللغة العربية 2026/2027 متضمناً وحدات النحو السبعة والمدارس الأدبية والتعبير والقصة.',
+    suggestedSubject: 'اللغة العربية',
+    ratingScore: 5.0,
+    dateDiscovered: '2026-12-22',
+    status: 'approved',
+    fileType: 'printable_doc'
+  },
+  {
+    id: 'sc_07',
+    title: 'New Hello! 3rd Secondary — Official Student Book & Workbook Portal',
+    platform: 'moe.gov.eg',
+    url: 'https://studentbooks.moe.gov.eg/books/Books-sec/',
+    summary: 'الكتاب الرسمي لمنهج اللغة الإنجليزية للصف الثالث الثانوي (New Hello!) شامل القواعد والمفردات ورواية Great Expectations.',
+    suggestedSubject: 'اللغة الإنجليزية',
+    ratingScore: 5.0,
+    dateDiscovered: '2026-12-22',
+    status: 'approved',
+    fileType: 'printable_doc'
+  },
+  {
+    id: 'sc_08',
+    title: 'مراجعات وتقييمات الكيمياء التحليلية والكهربية والعضوية — الوزارة',
+    platform: 'moe.gov.eg',
+    url: 'https://ellibrary.moe.gov.eg/Performance_Assessments',
+    summary: 'نماذج الوزارة الرسمية لتغطية الأبواب الخمسة في الكيمياء: الانتقالية، التحليل، الاتزان، الكهربية، والكيمياء العضوية.',
+    suggestedSubject: 'الكيمياء',
+    ratingScore: 5.0,
+    dateDiscovered: '2026-12-22',
+    status: 'approved',
+    fileType: 'printable_doc'
+  },
+  {
+    id: 'sc_09',
+    title: 'نماذج الاستاتيكا والديناميكا الاسترشادية الرسمية للثانوية العامة',
+    platform: 'moe.gov.eg',
+    url: 'https://ellibrary.moe.gov.eg/Books/Books-sec/',
+    summary: 'تجميع الكتب والنماذج الاسترشادية المعتمدة في الرياضيات التطبيقية (الاستاتيكا والديناميكا) ومطابقتها لمواصفات الورقة الامتحانية.',
+    suggestedSubject: 'الاستاتيكا والديناميكا',
+    ratingScore: 5.0,
+    dateDiscovered: '2026-12-22',
     status: 'approved',
     fileType: 'printable_doc'
   }
