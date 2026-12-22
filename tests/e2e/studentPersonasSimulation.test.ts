@@ -1,8 +1,35 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
 import { chromium, type Browser, type Page } from 'playwright';
 
 const APP_URL = 'http://127.0.0.1:3000';
+let appServer: ReturnType<typeof spawn> | undefined;
+let appServerError = '';
+
+async function waitForAppServer() {
+  const deadline = Date.now() + 30_000;
+
+  while (Date.now() < deadline) {
+    if (appServer?.exitCode !== null) {
+      throw new Error(`E2E app server exited before becoming ready: ${appServerError}`);
+    }
+
+    try {
+      const response = await fetch(`${APP_URL}/api/key-status`);
+      if (response.ok) {
+        const status = (await response.json()) as { isConfigured?: boolean };
+        if (status.isConfigured) return;
+      }
+    } catch {
+      // The server is still starting.
+    }
+
+    await new Promise((resolve) => setTimeout(resolve, 250));
+  }
+
+  throw new Error(`E2E app server did not become ready within 30 seconds: ${appServerError}`);
+}
 
 async function navigateToService(page: Page, actionId: string, groupId?: string) {
   const itemBtn = page.locator(`[data-sidebar-action="${actionId}"]`).first();
@@ -36,15 +63,38 @@ test.describe('Automated Virtual Cohort & UX Simulation Suite', () => {
   let browser: Browser;
 
   test.before(async () => {
-    browser = await chromium.launch({
-      headless: true,
-      args: ['--no-sandbox', '--disable-setuid-sandbox']
+    appServer = spawn(process.execPath, ['--import', 'tsx', 'server.ts'], {
+      env: {
+        ...process.env,
+        GEMINI_API_KEY: 'e2e-test-key',
+        HOST: '127.0.0.1',
+        PORT: '3000',
+        SQLITE_DB_PATH: ':memory:'
+      },
+      stdio: ['ignore', 'ignore', 'pipe']
     });
+    appServer.stderr?.on('data', (chunk: Buffer) => {
+      appServerError += chunk.toString();
+    });
+
+    try {
+      await waitForAppServer();
+      browser = await chromium.launch({
+        headless: true,
+        args: ['--no-sandbox', '--disable-setuid-sandbox']
+      });
+    } catch (error) {
+      appServer.kill();
+      throw error;
+    }
   });
 
   test.after(async () => {
     if (browser) {
       await browser.close();
+    }
+    if (appServer && appServer.exitCode === null) {
+      appServer.kill();
     }
   });
 
