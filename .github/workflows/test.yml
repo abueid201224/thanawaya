@@ -33,5 +33,11 @@ jobs:
         run: npm run build:all
       - name: Verify build security invariants
         run: npm run verify-build
+      - name: Install Playwright Chromium (Linux)
+        if: runner.os == 'Linux'
+        run: npx playwright install --with-deps chromium
+      - name: Install Playwright Chromium (Windows)
+        if: runner.os == 'Windows'
+        run: npx playwright install chromium
       - name: E2E build contract tests
         run: npm run test:e2e
