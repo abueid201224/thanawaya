@@ -48,7 +48,6 @@ test('MOE schema validation enforces trusted moe.gov.eg URLs and review metadata
 
 test('SqliteStudyStore seeds official MOE portals, filters unreviewed content, and persists across reopen', (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'thanaweya-sqlite-'));
-  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const dbPath = path.join(dir, 'study.sqlite');
 
   const store1 = new SqliteStudyStore(dbPath);
@@ -182,6 +181,7 @@ test('SqliteStudyStore seeds official MOE portals, filters unreviewed content, a
 
   const store3 = new SqliteStudyStore(dbPath);
   t.after(() => store3.close());
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const reloadedMistakes = store3.getMistakes();
   assert.equal(reloadedMistakes.length, 1);
   assert.equal(reloadedMistakes[0].errorType, 'MISREAD_GIVENS');
@@ -190,7 +190,6 @@ test('SqliteStudyStore seeds official MOE portals, filters unreviewed content, a
 
 test('SqliteStudyStore enforces crash-safe pragmas and atomic transaction rollback for captureMistake & recordAttempt', (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'thanaweya-sqlite-tx-'));
-  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const dbPath = path.join(dir, 'tx.sqlite');
 
   const store = new SqliteStudyStore(dbPath);
@@ -202,6 +201,7 @@ test('SqliteStudyStore enforces crash-safe pragmas and atomic transaction rollba
   );
   const inspector = new sqliteMod.DatabaseSync(dbPath);
   t.after(() => inspector.close());
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
 
   const journalRow = inspector.prepare('PRAGMA journal_mode;').get();
   assert.equal(String(journalRow.journal_mode).toLowerCase(), 'wal');
@@ -317,7 +317,6 @@ test('SqliteStudyStore enforces crash-safe pragmas and atomic transaction rollba
 
 test('SqliteStudyStore runs idempotent versioned migrations, creates composite indexes, and rotates 3 backups', (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'thanaweya-sqlite-mig-'));
-  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const dbPath = path.join(dir, 'mig.sqlite');
 
   const store = new SqliteStudyStore(dbPath);
@@ -369,12 +368,12 @@ test('SqliteStudyStore runs idempotent versioned migrations, creates composite i
   const latestBackup = path.join(backupsDir, files[0]);
   const backupInspector = new SqliteStudyStore(latestBackup);
   t.after(() => backupInspector.close());
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   assert.equal(backupInspector.getAttempts().length, 1);
 });
 
 test('SqliteStudyStore v3 migration upgrades legacy mistake rows, enforces CONCEPTUAL 24h review, and manages sync_outbox & schedules', (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'thanaweya-sqlite-v3-'));
-  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const dbPath = path.join(dir, 'v3.sqlite');
 
   // Seed a v2-shaped database directly using node:sqlite before opening with SqliteStudyStore
@@ -482,6 +481,7 @@ test('SqliteStudyStore v3 migration upgrades legacy mistake rows, enforces CONCE
 
   const store = new SqliteStudyStore(dbPath);
   t.after(() => store.close());
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   assert.equal(store.getSchemaVersion(), 3);
 
   const migrated = store.getMistakes();
