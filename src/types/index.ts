@@ -212,6 +212,11 @@ export interface CurriculumUnit {
   studyNotesSummary: string[];
   localResourcesCount: number;
   lastUpdatedDate: string;
+  officialSourceLabel?: string;
+  officialSourceUrl?: string;
+  curriculumUpdateYear?: string;
+  examWeightMarks?: number;
+  languageDirection?: 'rtl' | 'ltr';
 }
 
 export interface MonthlyExam {

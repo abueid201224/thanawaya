@@ -304,6 +304,97 @@ export const initialMultimediaLibrary: MultimediaLibraryItem[] = [
     ],
     isVerifiedByMinistry: true,
     uploadDate: '2026-10-12'
+  },
+
+  // ARABIC
+  {
+    id: 'med_ar_01',
+    subjectCode: 'ARABIC',
+    subjectNameAr: 'اللغة العربية',
+    title: 'كبسولة النحو والأدب والبلاغة الشاملة (منهج اللغة العربية 2026/2027)',
+    description: 'ملخص معتمد للوحدات السبع في النحو، وسمات المدارس الشعرية الست، ومفاتيح البلاغة والنصوص المتحررة وقصة الأيام لطه حسين.',
+    fileType: 'printable_doc',
+    url: 'https://studentbooks.moe.gov.eg/books/Books-sec/',
+    sourceName: 'بوابة الكتب الدراسية - وزارة التربية والتعليم',
+    rating: 5.0,
+    durationOrPages: '16 صفحة A4',
+    isPrintable: true,
+    printableCheatSheet: [
+      'المشتقات العاملة: اسم الفاعل وصيغ المبالغة (ترفع فاعلاً وتنصب مفعولاً) | اسم المفعول (يرفع نائب فاعل).',
+      'اقتران جواب الشرط بالفاء: اسمية طلبية وبجامد وبما ولن وقد وبالتسويف.',
+      'الممنوع من الصرف: يُجر بالفتحة إذا خلا من (ال) والإضافة، وبالكسرة إذا عُرّف بـ (ال) أو أُضيف.',
+      'وسائل القصر الخمس: النفي والاستثناء، إنّما، العطف بـ (لا/بل/لكن)، التقديم والتأخير، تعريف طرفي الجملة.'
+    ],
+    isVerifiedByMinistry: true,
+    uploadDate: '2026-12-22'
+  },
+
+  // ENGLISH
+  {
+    id: 'med_en_01',
+    subjectCode: 'ENGLISH',
+    subjectNameAr: 'اللغة الإنجليزية',
+    title: 'New Hello! Complete Grammar, Essay & Great Expectations Summary Sheet',
+    description: 'High-yield summary covering Units 1–6 grammar tenses, Passive, Causatives, Relative Clauses, Modal Deductions, and key novel themes.',
+    fileType: 'printable_doc',
+    url: 'https://studentbooks.moe.gov.eg/books/Books-sec/',
+    sourceName: 'New Hello! 3rd Secondary - MoE Official Guide',
+    rating: 5.0,
+    durationOrPages: '12 صفحة A4',
+    isPrintable: true,
+    printableCheatSheet: [
+      'No sooner had + S + p.p. ... than + Past Simple | Hardly / Scarcely had + S + p.p. ... when + Past Simple.',
+      'Future Perfect (by + future time): will have + p.p. | Passive Gerund: being + p.p.',
+      'Past Deduction: must have + p.p. (certain) | can’t have + p.p. (impossible) | might have + p.p. (possible).',
+      'Causatives: have/get + obj + p.p. | have + person + base | get + person + to + base.'
+    ],
+    isVerifiedByMinistry: true,
+    uploadDate: '2026-12-22'
+  },
+
+  // ALGEBRA & SOLID GEO
+  {
+    id: 'med_alg_01',
+    subjectCode: 'ALGEBRA_SOLID_GEO',
+    subjectNameAr: 'الجبر والهندسة الفراغية',
+    title: 'ملخص قوانين الجبر والهندسة الفراغية (ذات الحدين، أوميجا، المتجهات، المستويات)',
+    description: 'كبسولة مراجعة شاملة لقوانين التباديل والتوافيق والعدد المركب والضرب القياسي والاتجاهي وبعد نقطة عن مستوى.',
+    fileType: 'printable_doc',
+    url: 'https://ellibrary.moe.gov.eg/Books/Books-sec/',
+    sourceName: 'المكتبة الإلكترونية - وزارة التربية والتعليم',
+    rating: 4.9,
+    durationOrPages: '8 صفحات A4',
+    isPrintable: true,
+    printableCheatSheet: [
+      'خواص أوميجا: 1 + ω + ω² = 0 ، ω³ = 1.',
+      'الحد العام في ذات الحدين: T_(r+1) = nCr × a^(n-r) × b^r.',
+      'شرط التعامد: a·b = 0 | شرط التوازي: a×b = 0 | حجم متوازي السطوح = |a·(b×c)|.'
+    ],
+    isVerifiedByMinistry: true,
+    uploadDate: '2026-12-22'
+  },
+
+  // CHEMISTRY
+  {
+    id: 'med_chem_01',
+    subjectCode: 'CHEMISTRY',
+    subjectNameAr: 'الكيمياء',
+    title: 'خريطة قوانين ومخططات الكيمياء (الأبواب الخمسة كاملة 2026/2027)',
+    description: 'ملخص مركز للعناصر الانتقالية والحديد، قوانين المعايرة والتطاير والترسيب، الاتزان الأيوني، فاراداي، والصيغ العامة في الكيمياء العضوية.',
+    fileType: 'printable_doc',
+    url: 'https://studentbooks.moe.gov.eg/books/Books-sec/',
+    sourceName: 'بوابة الكتب الدراسية - وزارة التربية والتعليم',
+    rating: 4.9,
+    durationOrPages: '10 صفحات A4',
+    isPrintable: true,
+    printableCheatSheet: [
+      'المعايرة: (Ma Va)/na = (Mb Vb)/nb مع وزن المعادلة أولاً.',
+      'الاتزان الأيوني (عند 25°C): pH + pOH = 14.',
+      'فاراداي: 1 F = 96500 C لترسيب كتلة مكافئة جرامية واحدة.',
+      'الهيدروكربونات: ألكان CnH(2n+2) | ألكين CnH(2n) | ألكاين CnH(2n-2).'
+    ],
+    isVerifiedByMinistry: true,
+    uploadDate: '2026-12-22'
   }
 ];
 

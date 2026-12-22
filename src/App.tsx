@@ -122,9 +122,13 @@ export default function App() {
     loadJsonState<DailyScheduleSlot[]>(STORAGE_KEYS.schedule, initialDailySchedule)
   );
   const [activeSlotForTutor, setActiveSlotForTutor] = useState<DailyScheduleSlot | null>(schedule[0] || null);
-  const [libraryItems, setLibraryItems] = useState<MultimediaLibraryItem[]>(() =>
-    loadJsonState<MultimediaLibraryItem[]>(STORAGE_KEYS.library, initialMultimediaLibrary)
-  );
+  const [libraryItems, setLibraryItems] = useState<MultimediaLibraryItem[]>(() => {
+    const saved = loadJsonState<MultimediaLibraryItem[]>(STORAGE_KEYS.library, []);
+    if (!Array.isArray(saved) || saved.length === 0) return initialMultimediaLibrary;
+    const existingIds = new Set(saved.map((item) => item.id));
+    const missingDefaults = initialMultimediaLibrary.filter((item) => !existingIds.has(item.id));
+    return missingDefaults.length > 0 ? [...saved, ...missingDefaults] : saved;
+  });
   const [curriculumUnits, setCurriculumUnits] = useState<CurriculumUnit[]>(() => {
     const saved = loadJsonState<Array<{ id: string; status: CurriculumUnit['status']; skipExamScore?: number; lastAssessmentDate?: string; localResourcesCount: number; lastUpdatedDate?: string }>>(STORAGE_KEYS.units, []);
     if (!Array.isArray(saved) || saved.length === 0) return initialCurriculumUnits;

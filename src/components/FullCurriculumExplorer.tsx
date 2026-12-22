@@ -1,27 +1,46 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   BookOpen,
   FastForward,
   CheckCircle2,
   Clock,
   FileText,
-  HelpCircle,
   Sparkles,
-  Download,
-  Plus,
   RefreshCw,
   Search,
   ChevronDown,
   ChevronUp,
-  Award,
   Layers,
   Check,
   X,
-  Target
+  Target,
+  NotebookPen,
+  ExternalLink,
+  HelpCircle,
+  ShieldCheck,
+  HardDrive
 } from 'lucide-react';
-import { CurriculumUnit, PracticeQuestion } from '../types';
+import { CurriculumUnit } from '../types';
 import { MixedTextRenderer } from './MathRenderer';
-import { getReviewedQuestionsForStudent } from '../services/contentGate';
+import { getReviewedQuestionsForStudent, getSafeHintLadder } from '../services/contentGate';
+import {
+  CURRICULUM_FLASHCARDS,
+  CURRICULUM_STUDY_NOTES,
+  CURRICULUM_SUBJECT_CATALOG,
+  CURRICULUM_SUMMARY_CAPSULES,
+  type CurriculumSubjectKey
+} from '../data/curriculumStudyPackData';
+import {
+  curriculumStudyHubService,
+  type FlashcardMasteryStatus,
+  type FlashcardProgressRecord,
+  type PersonalCurriculumNote
+} from '../services/curriculumStudyHubService';
+import {
+  FlashcardsPanel,
+  StudyNotesPanel,
+  SummaryCapsulesPanel
+} from './CurriculumStudyHubPanels';
 
 interface FullCurriculumExplorerProps {
   units: CurriculumUnit[];
@@ -29,35 +48,117 @@ interface FullCurriculumExplorerProps {
   onUpdateUnitResources: (unitId: string) => void;
 }
 
+type WorkspaceMode = 'curriculum' | 'notes' | 'summaries' | 'flashcards';
+
 export const FullCurriculumExplorer: React.FC<FullCurriculumExplorerProps> = ({
   units,
   onOpenSkipExam,
   onUpdateUnitResources
 }) => {
   const [selectedSubject, setSelectedSubject] = useState<string>('ALL');
+  const [workspaceMode, setWorkspaceMode] = useState<WorkspaceMode>('curriculum');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [expandedUnitId, setExpandedUnitId] = useState<string | null>(units[0]?.id || null);
   const [revealedSolutions, setRevealedSolutions] = useState<Record<string, boolean>>({});
+  const [revealedHintTier, setRevealedHintTier] = useState<Record<string, number>>({});
+  const [selectedAnswers, setSelectedAnswers] = useState<Record<string, string>>({});
   const [syncFeedback, setSyncFeedback] = useState<string | null>(null);
 
-  const subjects = [
-    { code: 'ALL', name: 'جميع المواد' },
-    { code: 'CALCULUS', name: 'التفاضل والتكامل' },
-    { code: 'STATICS', name: 'الاستاتيكا' },
-    { code: 'DYNAMICS', name: 'الديناميكا' },
-    { code: 'PHYSICS', name: 'الفيزياء' }
-  ];
+  // Local-first study hub state (notes, checklists, flashcard mastery & custom cards)
+  const [personalNotes, setPersonalNotes] = useState<PersonalCurriculumNote[]>(() =>
+    curriculumStudyHubService.getPersonalNotes('ALL')
+  );
+  const [customCards, setCustomCards] = useState(() =>
+    curriculumStudyHubService.getCustomFlashcards('ALL')
+  );
+  const [flashcardProgress, setFlashcardProgress] = useState<Record<string, FlashcardProgressRecord>>(
+    () => curriculumStudyHubService.getAllProgressMap()
+  );
+  const [checklistVersion, setChecklistVersion] = useState(0);
 
-  const filteredUnits = units.filter((u) => {
-    const matchesSubject = selectedSubject === 'ALL' || u.subjectCode === selectedSubject;
-    const matchesSearch =
-      u.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      u.description.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesSubject && matchesSearch;
-  });
+  const subjectTabs = useMemo(
+    () => [
+      { code: 'ALL', name: 'جميع المواد', badge: `${CURRICULUM_SUBJECT_CATALOG.length}` },
+      ...CURRICULUM_SUBJECT_CATALOG.map((s) => ({
+        code: s.code,
+        name: s.shortNameAr,
+        badge: s.code === 'ENGLISH' ? 'EN' : undefined,
+        highlight: s.highlightTab
+      }))
+    ],
+    []
+  );
+
+  const activeSubjectMeta = useMemo(
+    () => CURRICULUM_SUBJECT_CATALOG.find((s) => s.code === selectedSubject) ?? null,
+    [selectedSubject]
+  );
+
+  const filteredUnits = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return units.filter((u) => {
+      const matchesSubject = selectedSubject === 'ALL' || u.subjectCode === selectedSubject;
+      const matchesSearch =
+        !q ||
+        u.title.toLowerCase().includes(q) ||
+        u.description.toLowerCase().includes(q) ||
+        u.subjectNameAr.toLowerCase().includes(q) ||
+        u.learningOutcomes.some((lo) => lo.toLowerCase().includes(q));
+      return matchesSubject && matchesSearch;
+    });
+  }, [units, selectedSubject, searchQuery]);
+
+  const filteredNotes = useMemo(
+    () =>
+      CURRICULUM_STUDY_NOTES.filter(
+        (n) => selectedSubject === 'ALL' || n.subjectCode === selectedSubject
+      ),
+    [selectedSubject]
+  );
+
+  const filteredPersonalNotes = useMemo(
+    () =>
+      personalNotes.filter(
+        (n) => selectedSubject === 'ALL' || n.subjectCode === selectedSubject
+      ),
+    [personalNotes, selectedSubject]
+  );
+
+  const filteredCapsules = useMemo(
+    () =>
+      CURRICULUM_SUMMARY_CAPSULES.filter(
+        (c) => selectedSubject === 'ALL' || c.subjectCode === selectedSubject
+      ),
+    [selectedSubject]
+  );
+
+  const allCards = useMemo(
+    () => [...customCards, ...CURRICULUM_FLASHCARDS],
+    [customCards]
+  );
+
+  const filteredCards = useMemo(
+    () =>
+      allCards.filter(
+        (c) => selectedSubject === 'ALL' || c.subjectCode === selectedSubject
+      ),
+    [allCards, selectedSubject]
+  );
+
+  const totalMasteredCards = useMemo(
+    () => allCards.filter((c) => flashcardProgress[c.id]?.status === 'mastered').length,
+    [allCards, flashcardProgress]
+  );
 
   const toggleSolution = (qId: string) => {
     setRevealedSolutions((prev) => ({ ...prev, [qId]: !prev[qId] }));
+  };
+
+  const handleAdvanceHint = (qId: string) => {
+    setRevealedHintTier((prev) => ({
+      ...prev,
+      [qId]: Math.min(3, (prev[qId] ?? 0) + 1)
+    }));
   };
 
   const handleSyncWithScout = (unitId: string, unitTitle: string) => {
@@ -66,38 +167,130 @@ export const FullCurriculumExplorer: React.FC<FullCurriculumExplorerProps> = ({
     setTimeout(() => setSyncFeedback(null), 3500);
   };
 
+  const handleSelectSubject = (code: string) => {
+    setSelectedSubject(code);
+    const firstMatch = units.find((u) => code === 'ALL' || u.subjectCode === code);
+    if (firstMatch) setExpandedUnitId(firstMatch.id);
+  };
+
+  // Handlers for local-first study hub
+  const handleAddPersonalNote = (input: {
+    subjectCode: CurriculumSubjectKey;
+    title: string;
+    content: string;
+    tag: PersonalCurriculumNote['tag'];
+  }) => {
+    const res = curriculumStudyHubService.addPersonalNote(input);
+    if (res.ok) setPersonalNotes(curriculumStudyHubService.getPersonalNotes('ALL'));
+    return { ok: res.ok, error: res.error };
+  };
+
+  const handleUpdatePersonalNote = (input: {
+    id: string;
+    title: string;
+    content: string;
+    tag: PersonalCurriculumNote['tag'];
+  }) => {
+    const ok = curriculumStudyHubService.updatePersonalNote(input);
+    if (ok) setPersonalNotes(curriculumStudyHubService.getPersonalNotes('ALL'));
+    return ok;
+  };
+
+  const handleDeletePersonalNote = (id: string) => {
+    curriculumStudyHubService.deletePersonalNote(id);
+    setPersonalNotes(curriculumStudyHubService.getPersonalNotes('ALL'));
+  };
+
+  const handleSetCardMastery = (cardId: string, status: FlashcardMasteryStatus) => {
+    const updated = curriculumStudyHubService.setCardMastery(cardId, status);
+    setFlashcardProgress((prev) => ({ ...prev, [cardId]: updated }));
+  };
+
+  const handleToggleCardBookmark = (cardId: string) => {
+    const updated = curriculumStudyHubService.toggleCardBookmark(cardId);
+    setFlashcardProgress((prev) => ({ ...prev, [cardId]: updated }));
+  };
+
+  const handleResetFlashcardProgress = (cardIds: string[]) => {
+    curriculumStudyHubService.resetFlashcardProgress(cardIds);
+    setFlashcardProgress(curriculumStudyHubService.getAllProgressMap());
+  };
+
+  const handleAddCustomCard = (input: {
+    subjectCode: CurriculumSubjectKey;
+    topicTag: string;
+    front: string;
+    back: string;
+    hint?: string;
+    difficulty: 'easy' | 'medium' | 'hard';
+    direction: 'rtl' | 'ltr';
+  }) => {
+    const res = curriculumStudyHubService.addCustomFlashcard(input);
+    if (res.ok) setCustomCards(curriculumStudyHubService.getCustomFlashcards('ALL'));
+    return { ok: res.ok, error: res.error };
+  };
+
+  const handleDeleteCustomCard = (cardId: string) => {
+    curriculumStudyHubService.deleteCustomFlashcard(cardId);
+    setCustomCards(curriculumStudyHubService.getCustomFlashcards('ALL'));
+    setFlashcardProgress(curriculumStudyHubService.getAllProgressMap());
+  };
+
+  const handleToggleChecklist = (capsuleId: string, idx: number) => {
+    curriculumStudyHubService.toggleChecklistItem(capsuleId, idx);
+    setChecklistVersion((v) => v + 1);
+  };
+
+  const getChecklistState = (capsuleId: string) => {
+    void checklistVersion;
+    return curriculumStudyHubService.getChecklistState(capsuleId);
+  };
+
   return (
     <div className="space-y-6">
       {/* Top Banner */}
-      <div className="rounded-3xl bg-gradient-to-r from-blue-100 via-slate-100 to-indigo-100 border border-blue-300 p-6 lg:p-7 shadow-2xl">
+      <div className="rounded-3xl bg-gradient-to-r from-blue-100 via-slate-100 to-indigo-100 border border-blue-300 p-6 lg:p-7 shadow-lg">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-100 text-blue-900 text-xs font-semibold border border-blue-500/30">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-100 text-blue-900 text-xs font-bold border border-blue-400">
               <BookOpen className="w-3.5 h-3.5 text-blue-900" />
-              مكتبة المناهج والتدريبات المحلية الشاملة
+              المناهج الرسمية المحدثة 2026/2027 • إشراف نخبة المدرسين
             </div>
-            <h2 className="text-2xl lg:text-3xl font-bold text-slate-950 tracking-tight">
-              فهرس الوحدات وتدريبات نواتج التعلم وخاصية التخطي
+            <h2 className="text-2xl lg:text-3xl font-bold text-slate-950 tracking-tight leading-snug">
+              بوابة المواد: العربي والإنجليزي والرياضيات والعلوم مع المذكرات والفلاش كارد
             </h2>
             <p className="text-slate-900 text-sm leading-relaxed">
-              مكتبة محلية متكاملة لجميع فروع الرياضيات والعلوم. يمكنك دراسة كل درس وحل تدريباته، أو تأكيد دراستك السابقة وتخطي الوحدة فوراً عبر اجتياز اختبار الإتقان الذكي!
+              تغطية شاملة لجميع مواد الثانوية العامة من المصادر الرسمية لوزارة التربية والتعليم، شاملة المذكرات الدراسية، كبسولات ليلة الامتحان، وبطاقات الفلاش كارد التفاعلية المحفوظة محلياً على جهازك.
             </p>
           </div>
 
-          <div className="bg-slate-100 border border-slate-300 rounded-2xl p-4 min-w-[270px] text-xs space-y-2">
-            <div className="flex justify-between text-slate-900">
-              <span>الوحدات الدراسية المسجلة:</span>
-              <span className="font-bold text-slate-950 font-mono">{units.length} وحدات</span>
-            </div>
-            <div className="flex justify-between text-slate-900">
-              <span>الوحدات المكتملة أو المتخطاة:</span>
-              <span className="font-bold text-emerald-950 font-mono">
-                {units.filter((u) => u.status === 'completed' || u.status === 'skipped_by_exam').length} وحدة
+          <div className="bg-slate-100 border border-slate-300 rounded-2xl p-4 min-w-[290px] text-xs space-y-2 shadow-sm">
+            <div className="flex justify-between gap-3 text-slate-900">
+              <span>المواد والوحدات المحدثة:</span>
+              <span className="font-bold text-slate-950 whitespace-nowrap">
+                <span className="font-mono">{CURRICULUM_SUBJECT_CATALOG.length}</span> مواد •{' '}
+                <span className="font-mono">{units.length}</span> وحدة
               </span>
             </div>
-            <div className="flex justify-between text-slate-900">
-              <span>التحديث التلقائي:</span>
-              <span className="font-bold text-blue-900 font-mono">متصل بكشاف الوزارة</span>
+            <div className="flex justify-between gap-3 text-slate-900">
+              <span>المذكرات والكبسولات:</span>
+              <span className="font-bold text-blue-900 whitespace-nowrap">
+                <span className="font-mono">{CURRICULUM_STUDY_NOTES.length}</span> مذكرة •{' '}
+                <span className="font-mono">{CURRICULUM_SUMMARY_CAPSULES.length}</span> كبسولة
+              </span>
+            </div>
+            <div className="flex justify-between gap-3 text-slate-900">
+              <span>بطاقات الفلاش كارد المتقنة:</span>
+              <span className="font-bold text-emerald-950 whitespace-nowrap">
+                <span className="font-mono">{totalMasteredCards} / {allCards.length}</span> بطاقة
+              </span>
+            </div>
+            <div className="flex justify-between gap-3 text-slate-900 pt-1 border-t border-slate-300">
+              <span className="inline-flex items-center gap-1">
+                <HardDrive className="w-3.5 h-3.5 text-slate-800" />
+                حالة التخزين:
+              </span>
+              <span className="font-bold text-emerald-950 whitespace-nowrap">محفوظ محلياً</span>
             </div>
           </div>
         </div>
@@ -105,285 +298,542 @@ export const FullCurriculumExplorer: React.FC<FullCurriculumExplorerProps> = ({
 
       {/* Sync Alert Banner if triggered */}
       {syncFeedback && (
-        <div className="p-4 rounded-2xl bg-emerald-100 border border-emerald-300 text-emerald-950 text-xs font-medium flex items-center justify-between">
+        <div className="p-4 rounded-2xl bg-emerald-100 border border-emerald-400 text-emerald-950 text-xs font-bold flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-950" />
+            <CheckCircle2 className="w-4 h-4 text-emerald-900 shrink-0" />
             <span>{syncFeedback}</span>
           </div>
-          <button onClick={() => setSyncFeedback(null)} className="text-slate-800 hover:text-slate-950">
+          <button
+            type="button"
+            onClick={() => setSyncFeedback(null)}
+            className="text-slate-800 hover:text-slate-950 cursor-pointer"
+          >
             <X className="w-4 h-4" />
           </button>
         </div>
       )}
 
-      {/* Subject Filter & Search Bar */}
-      <div className="bg-slate-100 border border-slate-300 rounded-2xl p-4 flex flex-col md:flex-row items-center justify-between gap-4">
-        <div className="flex items-center gap-2 overflow-x-auto w-full md:w-auto text-xs pb-1 md:pb-0">
-          {subjects.map((s) => (
-            <button
-              key={s.code}
-              onClick={() => setSelectedSubject(s.code)}
-              className={`px-3.5 py-2 rounded-xl border whitespace-nowrap transition-all cursor-pointer font-bold ${
-                selectedSubject === s.code
-                  ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30'
-                  : 'bg-slate-200 border-slate-300 text-slate-800 hover:border-slate-300 hover:text-slate-950'
-              }`}
-            >
-              {s.name}
-            </button>
-          ))}
+      {/* Subject Filter Tabs (ALL + ARABIC + ENGLISH + Math + Science) */}
+      <div className="bg-slate-100 border border-slate-300 rounded-2xl p-4 space-y-3 shadow-sm">
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          {subjectTabs.map((s) => {
+            const isActive = selectedSubject === s.code;
+            const isLangHighlight = 'highlight' in s && Boolean(s.highlight);
+            return (
+              <button
+                key={s.code}
+                type="button"
+                onClick={() => handleSelectSubject(s.code)}
+                className={`px-3.5 py-2 rounded-xl border transition-all cursor-pointer font-bold flex items-center gap-1.5 ${
+                  isActive
+                    ? 'bg-blue-700 text-white border-blue-800 shadow-md'
+                    : isLangHighlight
+                      ? 'bg-indigo-50 border-indigo-400 text-indigo-950 hover:bg-indigo-100'
+                      : 'bg-slate-200 border-slate-300 text-slate-900 hover:bg-slate-300 hover:text-slate-950'
+                }`}
+              >
+                <span>{s.name}</span>
+                {s.badge && (
+                  <span
+                    className={`px-1.5 py-0.5 rounded text-[10px] font-mono ${
+                      isActive ? 'bg-blue-900 text-white' : 'bg-slate-300/80 text-slate-900'
+                    }`}
+                  >
+                    {s.badge}
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
 
-        <div className="relative w-full md:w-80">
-          <Search className="w-4 h-4 text-slate-800 absolute right-3 top-3" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="ابحث في الوحدات والدروس ونواتج التعلم..."
-            className="w-full bg-slate-200 border border-slate-300 rounded-xl pr-9 pl-4 py-2 text-xs text-slate-950 placeholder-slate-700 focus:outline-none focus:border-blue-500"
-          />
+        {/* Active Subject Official Metadata Strip */}
+        {activeSubjectMeta && (
+          <div className="rounded-xl bg-[#eaf0f7] border border-[#8fa0b5] p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-2 text-xs">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className={`px-2.5 py-0.5 rounded-lg border font-bold ${activeSubjectMeta.accentBadgeClass}`}>
+                {activeSubjectMeta.nameAr}
+              </span>
+              <span className="text-slate-900 font-semibold">{activeSubjectMeta.categoryAr}</span>
+              <span className="px-2 py-0.5 rounded-lg bg-slate-100 border border-slate-300 font-bold text-slate-950">
+                الدرجة: {activeSubjectMeta.examMarksLabel}
+              </span>
+              <span className="inline-flex items-center gap-1 text-emerald-950 font-bold">
+                <ShieldCheck className="w-3.5 h-3.5" />
+                محدّث {activeSubjectMeta.updateYear}
+              </span>
+            </div>
+            <a
+              href={activeSubjectMeta.officialSourceUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-blue-900 hover:text-blue-950 font-bold underline underline-offset-2 shrink-0"
+            >
+              <span>{activeSubjectMeta.officialSourceName}</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          </div>
+        )}
+
+        {/* Workspace Mode Tabs (Curriculum / Notes / Summaries / Flashcards) */}
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-300">
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            {[
+              {
+                id: 'curriculum' as WorkspaceMode,
+                label: `المنهج والوحدات (${filteredUnits.length})`,
+                icon: BookOpen
+              },
+              {
+                id: 'notes' as WorkspaceMode,
+                label: `المذكرات الدراسية (${filteredNotes.length + filteredPersonalNotes.length})`,
+                icon: NotebookPen
+              },
+              {
+                id: 'summaries' as WorkspaceMode,
+                label: `الملخصات والكبسولات (${filteredCapsules.length})`,
+                icon: Sparkles
+              },
+              {
+                id: 'flashcards' as WorkspaceMode,
+                label: `الفلاش كارد (${filteredCards.length})`,
+                icon: Layers
+              }
+            ].map((tab) => {
+              const Icon = tab.icon;
+              const active = workspaceMode === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setWorkspaceMode(tab.id)}
+                  className={`px-3.5 py-2 rounded-xl border font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+                    active
+                      ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+                      : 'bg-slate-200 border-slate-300 text-slate-900 hover:bg-slate-300'
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5" />
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {workspaceMode === 'curriculum' && (
+            <div className="relative w-full md:w-72">
+              <Search className="w-4 h-4 text-slate-800 absolute right-3 top-2.5" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="ابحث في الوحدات والدروس..."
+                className="w-full bg-slate-200 border border-slate-300 rounded-xl pr-9 pl-3 py-2 text-xs text-slate-950 placeholder-slate-700 focus:outline-none focus:border-blue-600"
+              />
+            </div>
+          )}
         </div>
       </div>
 
-      {/* Units List */}
-      <div className="space-y-4">
-        {filteredUnits.map((unit) => {
-          const isExpanded = expandedUnitId === unit.id;
-          const isSkipped = unit.status === 'skipped_by_exam';
-          const isCompleted = unit.status === 'completed';
+      {/* PANEL 1: CURRICULUM UNITS & PRACTICE QUESTIONS */}
+      {workspaceMode === 'curriculum' && (
+        <div className="space-y-4">
+          {filteredUnits.length === 0 ? (
+            <div className="rounded-2xl bg-slate-100 border border-slate-300 p-8 text-center text-sm text-slate-800 font-semibold">
+              لا توجد وحدات مطابقة لبحثك. جرّب مسح نص البحث أو اختيار مادة أخرى.
+            </div>
+          ) : (
+            filteredUnits.map((unit) => {
+              const isExpanded = expandedUnitId === unit.id;
+              const isSkipped = unit.status === 'skipped_by_exam';
+              const isCompleted = unit.status === 'completed';
+              const isLtr = unit.languageDirection === 'ltr';
 
-          return (
-            <div
-              key={unit.id}
-              className={`rounded-2xl border transition-all overflow-hidden shadow-lg ${
-                isSkipped
-                  ? 'bg-amber-100 border-amber-500/40 ring-1 ring-amber-500/20'
-                  : isCompleted
-                  ? 'bg-slate-100 border-emerald-300'
-                  : 'bg-slate-100 border-slate-300 hover:border-slate-300'
-              }`}
-            >
-              {/* Unit Card Header */}
-              <div className="p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                <div className="space-y-2 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs px-2.5 py-0.5 rounded-lg bg-blue-100 text-blue-900 border border-blue-500/20 font-bold">
-                      {unit.subjectNameAr}
-                    </span>
+              return (
+                <div
+                  key={unit.id}
+                  className={`rounded-2xl border transition-all overflow-hidden shadow-md ${
+                    isSkipped
+                      ? 'bg-amber-100 border-amber-500/60'
+                      : isCompleted
+                        ? 'bg-slate-100 border-emerald-400'
+                        : 'bg-slate-100 border-slate-300'
+                  }`}
+                >
+                  {/* Unit Card Header */}
+                  <div className="p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div className="space-y-2 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-xs px-2.5 py-0.5 rounded-lg bg-blue-100 text-blue-900 border border-blue-300 font-bold">
+                          {unit.subjectNameAr}
+                        </span>
 
-                    {/* Status Badge */}
-                    {isSkipped && (
-                      <span className="text-xs px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-950 border border-amber-500/30 font-bold flex items-center gap-1">
-                        <FastForward className="w-3 h-3" />
-                        تم التخطي باجتياز اختبار الإتقان ({unit.skipExamScore || 90}%)
-                      </span>
-                    )}
+                        {isSkipped && (
+                          <span className="text-xs px-2.5 py-0.5 rounded-lg bg-amber-200 text-amber-950 border border-amber-500 font-bold flex items-center gap-1">
+                            <FastForward className="w-3 h-3" />
+                            تم التخطي ({unit.skipExamScore || 90}%)
+                          </span>
+                        )}
 
-                    {isCompleted && !isSkipped && (
-                      <span className="text-xs px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-950 border border-emerald-500/30 font-bold flex items-center gap-1">
-                        <CheckCircle2 className="w-3 h-3" />
-                        مكتملة ومتقنة
-                      </span>
-                    )}
+                        {isCompleted && !isSkipped && (
+                          <span className="text-xs px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-950 border border-emerald-400 font-bold flex items-center gap-1">
+                            <CheckCircle2 className="w-3 h-3" />
+                            مكتملة ومتقنة
+                          </span>
+                        )}
 
-                    {unit.status === 'in_progress' && (
-                      <span className="text-xs px-2.5 py-0.5 rounded-lg bg-blue-100 text-blue-900 border border-blue-500/30 font-bold flex items-center gap-1">
-                        <Clock className="w-3 h-3" />
-                        قيد المذاكرة حالياً
-                      </span>
-                    )}
+                        {unit.status === 'in_progress' && (
+                          <span className="text-xs px-2.5 py-0.5 rounded-lg bg-blue-100 text-blue-900 border border-blue-400 font-bold flex items-center gap-1">
+                            <Clock className="w-3 h-3" />
+                            قيد المذاكرة
+                          </span>
+                        )}
 
-                    {unit.status === 'not_started' && (
-                      <span className="text-xs px-2.5 py-0.5 rounded-lg bg-slate-200 text-slate-800 border border-slate-300 font-bold">
-                        لم تبدأ بعد
-                      </span>
-                    )}
+                        {unit.status === 'not_started' && (
+                          <span className="text-xs px-2.5 py-0.5 rounded-lg bg-slate-200 text-slate-900 border border-slate-300 font-bold">
+                            متاحة للدراسة
+                          </span>
+                        )}
 
-                    <span className="text-[11px] text-slate-800">
-                      {unit.localResourcesCount} موارد ومذكرات محلية
-                    </span>
-                  </div>
+                        {unit.officialSourceLabel && (
+                          <span className="text-[11px] px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-950 border border-emerald-300 font-semibold flex items-center gap-1">
+                            <ShieldCheck className="w-3 h-3" />
+                            {unit.officialSourceLabel}
+                          </span>
+                        )}
 
-                  <h3 className="text-lg font-bold text-slate-950 leading-snug">
-                    {unit.title}
-                  </h3>
-                  <p className="text-xs text-slate-900 leading-relaxed">
-                    {unit.description}
-                  </p>
-                </div>
-
-                {/* Header Action Buttons */}
-                <div className="flex items-center flex-wrap gap-2.5">
-                  {/* Skip by Exam Button */}
-                  {!isSkipped && (
-                    <button
-                      onClick={() => onOpenSkipExam(unit)}
-                      className="px-4 py-2 rounded-xl bg-amber-100 hover:bg-amber-500 text-amber-950 hover:text-black border border-amber-500/40 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-md shadow-amber-500/10"
-                      title="خض اختبار التخطي إذا كنت قد ذاكرت هذه الوحدة مسبقاً لاعتمادها فورياً"
-                    >
-                      <FastForward className="w-3.5 h-3.5" />
-                      <span>تخطي باختبار إتقان ⚡</span>
-                    </button>
-                  )}
-
-                  {/* Sync Local Resources from Scout */}
-                  <button
-                    onClick={() => handleSyncWithScout(unit.id, unit.title)}
-                    className="p-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-900 transition-all cursor-pointer"
-                    title="تحديث الروابط والمذكرات المحلية من كشاف المساعد الذكي"
-                  >
-                    <RefreshCw className="w-4 h-4" />
-                  </button>
-
-                  {/* Accordion toggle */}
-                  <button
-                    onClick={() => setExpandedUnitId(isExpanded ? null : unit.id)}
-                    className="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-950 text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
-                  >
-                    <span>{isExpanded ? 'إخفاء التفاصيل' : 'عرض التدريبات والمفاهيم'}</span>
-                    {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-                  </button>
-                </div>
-              </div>
-
-              {/* Expanded Area: Study Notes & Practice Questions */}
-              {isExpanded && (
-                <div className="border-t border-slate-300 bg-slate-200/80 p-5 lg:p-6 space-y-6">
-                  {/* Learning Outcomes & High Yield Notes */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="p-4 rounded-xl bg-slate-100 border border-slate-300 space-y-2">
-                      <div className="text-xs font-bold text-blue-900 flex items-center gap-1.5">
-                        <Target className="w-3.5 h-3.5" />
-                        نواتج التعلم الوزارية المستهدفة:
+                        <span className="text-[11px] text-slate-800">
+                          {unit.localResourcesCount} موارد محلية • تحديث {unit.lastUpdatedDate}
+                        </span>
                       </div>
-                      <ul className="text-xs text-slate-900 space-y-1.5 list-disc list-inside leading-relaxed">
-                        {unit.learningOutcomes.map((lo, idx) => (
-                          <li key={idx}>{lo}</li>
-                        ))}
-                      </ul>
+
+                      <div dir={isLtr ? 'ltr' : 'rtl'} className="space-y-1">
+                        <h3 className="text-lg font-bold text-slate-950 leading-snug">
+                          {unit.title}
+                        </h3>
+                        <p className="text-xs text-slate-900 leading-relaxed">
+                          <MixedTextRenderer text={unit.description} inline={true} />
+                        </p>
+                      </div>
                     </div>
 
-                    <div className="p-4 rounded-xl bg-slate-100 border border-slate-300 space-y-2">
-                      <div className="text-xs font-bold text-amber-950 flex items-center gap-1.5">
-                        <Sparkles className="w-3.5 h-3.5" />
-                        ملخص القوانين والكبسولة الذهبية:
-                      </div>
-                      <ul className="text-xs text-slate-900 space-y-1.5 list-disc list-inside leading-relaxed">
-                        {unit.studyNotesSummary.map((note, idx) => (
-                          <li key={idx}>{note}</li>
-                        ))}
-                      </ul>
+                    {/* Header Action Buttons */}
+                    <div className="flex items-center flex-wrap gap-2.5 shrink-0">
+                      {!isSkipped && (
+                        <button
+                          type="button"
+                          onClick={() => onOpenSkipExam(unit)}
+                          className="px-4 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-500 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+                          title="خض اختبار التخطي إذا كنت قد ذاكرت هذه الوحدة مسبقاً"
+                        >
+                          <FastForward className="w-3.5 h-3.5" />
+                          <span>تخطي باختبار إتقان</span>
+                        </button>
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={() => handleSyncWithScout(unit.id, unit.title)}
+                        className="p-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-900 border border-slate-300 transition-all cursor-pointer"
+                        title="تحديث الروابط والمذكرات المحلية"
+                      >
+                        <RefreshCw className="w-4 h-4" />
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setExpandedUnitId(isExpanded ? null : unit.id)}
+                        className="px-3.5 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer"
+                      >
+                        <span>{isExpanded ? 'إخفاء التفاصيل' : 'عرض المنهج والتدريبات'}</span>
+                        {isExpanded ? (
+                          <ChevronUp className="w-4 h-4" />
+                        ) : (
+                          <ChevronDown className="w-4 h-4" />
+                        )}
+                      </button>
                     </div>
                   </div>
 
-                  {/* Interactive Practice Questions (Reviewed Content Gate) */}
-                  <div className="space-y-3">
-                    {(() => {
-                      const reviewedQuestions = getReviewedQuestionsForStudent(unit.practiceQuestions);
-                      const hiddenUnreviewedCount = unit.practiceQuestions.length - reviewedQuestions.length;
-
-                      return (
-                        <>
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <h4 className="text-sm font-bold text-slate-950 flex items-center gap-2">
-                              <FileText className="w-4 h-4 text-purple-950" />
-                              <span>تدريبات نواتج التعلم المراجَعة ({reviewedQuestions.length} تدريبات)</span>
-                            </h4>
-                            <span className="text-xs text-slate-800">
-                              {hiddenUnreviewedCount > 0
-                                ? `تم حجب ${hiddenUnreviewedCount} سؤالاً قيد المراجعة`
-                                : 'حل المسألة ثم اعرض الحل المفصل للمقارنة'}
+                  {/* Expanded Area: Learning Outcomes, Summary & Practice Questions */}
+                  {isExpanded && (
+                    <div className="border-t border-slate-300 bg-slate-200/70 p-5 lg:p-6 space-y-6">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4" dir={isLtr ? 'ltr' : 'rtl'}>
+                        <div className="p-4 rounded-xl bg-slate-100 border border-slate-300 space-y-2">
+                          <div className="text-xs font-bold text-blue-950 flex items-center gap-1.5">
+                            <Target className="w-3.5 h-3.5" />
+                            <span>
+                              {isLtr ? 'Official Learning Outcomes:' : 'نواتج التعلم الوزارية المستهدفة:'}
                             </span>
                           </div>
+                          <ul className="text-xs text-slate-900 space-y-1.5 list-disc list-inside leading-relaxed">
+                            {unit.learningOutcomes.map((lo, idx) => (
+                              <li key={idx}>
+                                <MixedTextRenderer text={lo} inline={true} />
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
 
-                          {reviewedQuestions.length === 0 ? (
-                            <div className="p-4 rounded-xl bg-slate-100 border border-slate-300 text-xs text-slate-900">
-                              أسئلة هذه الوحدة قيد المراجعة الفنية حالياً ولا تُعرض للطلاب قبل اعتمادها.
-                            </div>
-                          ) : (
-                            <div className="space-y-3">
-                              {reviewedQuestions.map((q) => {
-                                const isRevealed = revealedSolutions[q.id];
-
-                        return (
-                          <div
-                            key={q.id}
-                            className="rounded-xl border border-slate-300 bg-slate-100 p-4 space-y-3"
-                          >
-                            <div className="flex items-start justify-between gap-3">
-                              <div className="space-y-1 flex-1">
-                                <div className="flex items-center gap-2 text-xs">
-                                  <span className="font-bold text-blue-900 font-mono">
-                                    تدريب {q.questionNumber}
-                                  </span>
-                                  <span className="px-2 py-0.5 rounded bg-slate-200 text-slate-800 text-[10px] font-mono">
-                                    مستوى {q.difficulty}
-                                  </span>
-                                  {q.examSource && (
-                                    <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-950 text-[10px] font-bold">
-                                      {q.examSource}
-                                    </span>
-                                  )}
-                                </div>
-                                <div className="text-sm font-semibold text-slate-950 leading-relaxed">
-                                  <MixedTextRenderer text={q.questionText} />
-                                </div>
-                              </div>
-
-                              <button
-                                onClick={() => toggleSolution(q.id)}
-                                className="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-950 text-xs font-medium whitespace-nowrap transition-all cursor-pointer"
-                              >
-                                {isRevealed ? 'إخفاء الحل' : 'إظهار الحل والخطوات'}
-                              </button>
-                            </div>
-
-                            {/* Options */}
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                              {q.options.map((opt) => (
-                                <div
-                                  key={opt.key}
-                                  className={`p-2.5 rounded-lg border ${
-                                    isRevealed && opt.key === q.correctKey
-                                      ? 'bg-emerald-100 border-emerald-500 text-emerald-950 font-bold'
-                                      : 'bg-slate-200 border-slate-300 text-slate-900'
-                                  }`}
-                                >
-                                  <span className="font-bold font-mono ml-2">({opt.key})</span>
-                                  <MixedTextRenderer text={opt.text} className="inline" />
-                                </div>
-                              ))}
-                            </div>
-
-                            {/* Solution & Detailed Explanation */}
-                            {isRevealed && (
-                              <div className="p-3.5 rounded-xl bg-blue-100 border border-blue-300 text-xs text-blue-900 space-y-1.5 leading-relaxed">
-                                <div className="font-bold text-blue-900 flex items-center gap-1.5">
-                                  <Check className="w-3.5 h-3.5 text-emerald-950" />
-                                  <span>خطوات الحل المعتمدة من مستشار المادة:</span>
-                                </div>
-                                <MixedTextRenderer text={q.explanation} />
-                                <div className="text-[11px] text-slate-800 pt-1">
-                                  الناتج التعليمي المستهدف: {q.targetedLearningOutcome}
-                                </div>
-                              </div>
-                            )}
+                        <div className="p-4 rounded-xl bg-[#eaf0f7] border border-[#8fa0b5] space-y-2">
+                          <div className="text-xs font-bold text-amber-950 flex items-center gap-1.5">
+                            <Sparkles className="w-3.5 h-3.5" />
+                            <span>
+                              {isLtr ? 'Golden Capsule & Rules:' : 'ملخص القواعد والكبسولة الذهبية:'}
+                            </span>
                           </div>
-                        );
-                      })}
-                            </div>
-                          )}
-                        </>
-                      );
-                    })()}
-                  </div>
+                          <ul className="text-xs text-slate-950 space-y-1.5 list-disc list-inside leading-relaxed">
+                            {unit.studyNotesSummary.map((note, idx) => (
+                              <li key={idx}>
+                                {isLtr && !/\$|\\/.test(note) ? (
+                                  <span>{note}</span>
+                                ) : (
+                                  <MixedTextRenderer text={note} inline={true} />
+                                )}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      </div>
+
+                      {/* Practice Questions (Reviewed Content Gate) */}
+                      <div className="space-y-3">
+                        {(() => {
+                          const reviewedQuestions = getReviewedQuestionsForStudent(
+                            unit.practiceQuestions
+                          );
+                          const hiddenUnreviewedCount =
+                            unit.practiceQuestions.length - reviewedQuestions.length;
+
+                          return (
+                            <>
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <h4 className="text-sm font-bold text-slate-950 flex items-center gap-2">
+                                  <FileText className="w-4 h-4 text-purple-900" />
+                                  <span>
+                                    تدريبات نواتج التعلم المراجَعة ({reviewedQuestions.length} تدريبات)
+                                  </span>
+                                </h4>
+                                <span className="text-xs text-slate-800">
+                                  {hiddenUnreviewedCount > 0
+                                    ? `تم حجب ${hiddenUnreviewedCount} سؤالاً قيد المراجعة الفنية`
+                                    : 'اختر إجابتك أو اطلب تلميحاً ثم اعرض الحل المعتمد'}
+                                </span>
+                              </div>
+
+                              {reviewedQuestions.length === 0 ? (
+                                <div className="p-4 rounded-xl bg-slate-100 border border-slate-300 text-xs text-slate-900">
+                                  أسئلة هذه الوحدة قيد المراجعة الفنية حالياً ولا تُعرض للطلاب قبل اعتمادها.
+                                </div>
+                              ) : (
+                                <div className="space-y-3">
+                                  {reviewedQuestions.map((q) => {
+                                    const isRevealed = Boolean(revealedSolutions[q.id]);
+                                    const pickedKey = selectedAnswers[q.id];
+                                    const hintTier = revealedHintTier[q.id] ?? 0;
+                                    const hints = getSafeHintLadder(q);
+
+                                    return (
+                                      <div
+                                        key={q.id}
+                                        className="rounded-xl border border-slate-300 bg-slate-100 p-4 space-y-3"
+                                      >
+                                        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                                          <div className="space-y-1 flex-1" dir={isLtr ? 'ltr' : 'rtl'}>
+                                            <div className="flex flex-wrap items-center gap-2 text-xs" dir="rtl">
+                                              <span className="font-bold text-blue-900 font-mono">
+                                                تدريب {q.questionNumber}
+                                              </span>
+                                              <span className="px-2 py-0.5 rounded bg-slate-200 text-slate-900 text-[10px] font-bold font-mono">
+                                                مستوى {q.difficulty}
+                                              </span>
+                                              {q.examSource && (
+                                                <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-950 border border-amber-300 text-[10px] font-bold">
+                                                  {q.examSource}
+                                                </span>
+                                              )}
+                                            </div>
+                                            <div className="text-sm font-bold text-slate-950 leading-relaxed pt-1">
+                                              <MixedTextRenderer text={q.questionText} />
+                                            </div>
+                                          </div>
+
+                                          <div className="flex items-center gap-2 shrink-0">
+                                            {hintTier < 3 && (
+                                              <button
+                                                type="button"
+                                                onClick={() => handleAdvanceHint(q.id)}
+                                                className="px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-400 text-xs font-bold flex items-center gap-1 cursor-pointer"
+                                              >
+                                                <HelpCircle className="w-3.5 h-3.5" />
+                                                <span>تلميح {hintTier + 1}/3</span>
+                                              </button>
+                                            )}
+                                            <button
+                                              type="button"
+                                              onClick={() => toggleSolution(q.id)}
+                                              className="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-950 border border-slate-300 text-xs font-bold whitespace-nowrap transition-all cursor-pointer"
+                                            >
+                                              {isRevealed ? 'إخفاء الحل' : 'إظهار الحل'}
+                                            </button>
+                                          </div>
+                                        </div>
+
+                                        {/* Hint Ladder */}
+                                        {hintTier > 0 && (
+                                          <div
+                                            className="rounded-lg bg-amber-50 border border-amber-300 p-3 space-y-1 text-xs text-amber-950"
+                                            dir={isLtr ? 'ltr' : 'rtl'}
+                                          >
+                                            {hints.slice(0, hintTier).map((h, hIdx) => (
+                                              <div key={hIdx}>
+                                                <span className="font-bold">
+                                                  {isLtr ? `Hint ${hIdx + 1}: ` : `تلميح ${hIdx + 1}: `}
+                                                </span>
+                                                <MixedTextRenderer text={h} inline={true} />
+                                              </div>
+                                            ))}
+                                          </div>
+                                        )}
+
+                                        {/* Interactive Options */}
+                                        <div
+                                          className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"
+                                          dir={isLtr ? 'ltr' : 'rtl'}
+                                        >
+                                          {q.options.map((opt) => {
+                                            const isPicked = pickedKey === opt.key;
+                                            const isCorrect = opt.key === q.correctKey;
+                                            let cls =
+                                              'bg-slate-200 border-slate-300 text-slate-950 hover:bg-slate-300/70';
+                                            if (isRevealed && isCorrect) {
+                                              cls =
+                                                'bg-emerald-100 border-emerald-600 text-emerald-950 font-bold';
+                                            } else if (isPicked && isCorrect) {
+                                              cls =
+                                                'bg-emerald-100 border-emerald-600 text-emerald-950 font-bold';
+                                            } else if (isPicked && !isCorrect) {
+                                              cls = 'bg-rose-100 border-rose-500 text-rose-950 font-bold';
+                                            }
+                                            return (
+                                              <button
+                                                key={opt.key}
+                                                type="button"
+                                                onClick={() =>
+                                                  setSelectedAnswers((prev) => ({
+                                                    ...prev,
+                                                    [q.id]: opt.key
+                                                  }))
+                                                }
+                                                className={`p-2.5 rounded-lg border text-start transition-colors cursor-pointer ${cls}`}
+                                              >
+                                                <span className="font-bold font-mono mx-1.5">
+                                                  ({opt.key})
+                                                </span>
+                                                <MixedTextRenderer text={opt.text} inline={true} />
+                                              </button>
+                                            );
+                                          })}
+                                        </div>
+
+                                        {/* Feedback & Solution */}
+                                        {(isRevealed || pickedKey) && (
+                                          <div
+                                            className={`p-3.5 rounded-xl border text-xs space-y-1.5 leading-relaxed ${
+                                              pickedKey && pickedKey !== q.correctKey && !isRevealed
+                                                ? 'bg-rose-50 border-rose-300 text-rose-950'
+                                                : 'bg-blue-100 border-blue-300 text-blue-950'
+                                            }`}
+                                            dir={isLtr ? 'ltr' : 'rtl'}
+                                          >
+                                            <div className="font-bold flex items-center gap-1.5">
+                                              <Check className="w-3.5 h-3.5 text-emerald-900" />
+                                              <span>
+                                                {pickedKey === q.correctKey
+                                                  ? isLtr
+                                                    ? 'Correct! Approved explanation:'
+                                                    : 'إجابة صحيحة! الشرح المعتمد:'
+                                                  : isRevealed
+                                                    ? isLtr
+                                                      ? `Approved Solution (Correct: ${q.correctKey}):`
+                                                      : `خطوات الحل المعتمدة (الإجابة الصحيحة: ${q.correctKey}):`
+                                                    : isLtr
+                                                      ? 'Not quite — try again or reveal the solution.'
+                                                      : 'حاول مرة أخرى أو اضغط «إظهار الحل» لمعرفة الخطوات المعتمدة.'}
+                                              </span>
+                                            </div>
+                                            {(isRevealed || pickedKey === q.correctKey) && (
+                                              <>
+                                                <MixedTextRenderer text={q.explanation} />
+                                                {q.solutionSteps && q.solutionSteps.length > 0 && (
+                                                  <ol className="list-decimal list-inside space-y-1 pt-1">
+                                                    {q.solutionSteps.map((step, sIdx) => (
+                                                      <li key={sIdx}>
+                                                        <MixedTextRenderer text={step} inline={true} />
+                                                      </li>
+                                                    ))}
+                                                  </ol>
+                                                )}
+                                              </>
+                                            )}
+                                            <div className="text-[11px] text-slate-800 pt-1">
+                                              {isLtr ? 'Learning Outcome: ' : 'الناتج التعليمي المستهدف: '}
+                                              {q.targetedLearningOutcome}
+                                            </div>
+                                          </div>
+                                        )}
+                                      </div>
+                                    );
+                                  })}
+                                </div>
+                              )}
+                            </>
+                          );
+                        })()}
+                      </div>
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
-          );
-        })}
-      </div>
+              );
+            })
+          )}
+        </div>
+      )}
+
+      {/* PANEL 2: STUDY NOTES */}
+      {workspaceMode === 'notes' && (
+        <StudyNotesPanel
+          selectedSubject={selectedSubject}
+          notes={filteredNotes}
+          personalNotes={filteredPersonalNotes}
+          onAddPersonalNote={handleAddPersonalNote}
+          onUpdatePersonalNote={handleUpdatePersonalNote}
+          onDeletePersonalNote={handleDeletePersonalNote}
+        />
+      )}
+
+      {/* PANEL 3: SUMMARY CAPSULES */}
+      {workspaceMode === 'summaries' && (
+        <SummaryCapsulesPanel
+          capsules={filteredCapsules}
+          getChecklistState={getChecklistState}
+          onToggleChecklist={handleToggleChecklist}
+        />
+      )}
+
+      {/* PANEL 4: INTERACTIVE FLASHCARDS (LOCAL STORAGE) */}
+      {workspaceMode === 'flashcards' && (
+        <FlashcardsPanel
+          selectedSubject={selectedSubject}
+          cards={filteredCards}
+          progressMap={flashcardProgress}
+          onSetMastery={handleSetCardMastery}
+          onToggleBookmark={handleToggleCardBookmark}
+          onResetProgress={handleResetFlashcardProgress}
+          onAddCustomCard={handleAddCustomCard}
+          onDeleteCustomCard={handleDeleteCustomCard}
+        />
+      )}
     </div>
   );
 };

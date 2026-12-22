@@ -74,13 +74,14 @@ export const SubjectLibraryView: React.FC<SubjectLibraryViewProps> = ({
 
   const subjectsList = [
     { code: 'ALL', name: 'جميع المواد' },
+    { code: 'ARABIC', name: 'اللغة العربية' },
+    { code: 'ENGLISH', name: 'اللغة الإنجليزية' },
     { code: 'CALCULUS', name: 'التفاضل والتكامل' },
     { code: 'ALGEBRA_SOLID_GEO', name: 'الجبر والهندسة الفراغية' },
     { code: 'STATICS', name: 'الاستاتيكا' },
     { code: 'DYNAMICS', name: 'الديناميكا' },
     { code: 'PHYSICS', name: 'الفيزياء' },
-    { code: 'CHEMISTRY', name: 'الكيمياء' },
-    { code: 'LANGUAGES', name: 'اللغات' }
+    { code: 'CHEMISTRY', name: 'الكيمياء' }
   ];
 
   const filteredItems = items.filter((item) => {

@@ -1,4 +1,5 @@
 import { CurriculumUnit, MonthlyExam } from '../types';
+import { updatedCurriculumUnits } from './updatedSubjectsData';
 
 export const initialCurriculumUnits: CurriculumUnit[] = [
   // ==========================================
@@ -450,7 +451,8 @@ export const initialCurriculumUnits: CurriculumUnit[] = [
         examSource: 'ثانوية عامة 2021 دور أول'
       }
     ]
-  }
+  },
+  ...updatedCurriculumUnits
 ];
 
 export const initialMonthlyExams: MonthlyExam[] = [
