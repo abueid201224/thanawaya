@@ -49,6 +49,164 @@ export interface PrintableAuditReport {
   }>;
 }
 
+const UNSUPPORTED_COLOR_FN_RE = /\b(?:oklch|oklab|color-mix|lch|lab|color)\s*\(/i;
+const GRADIENT_COLORSPACE_RE = /\bin\s+(?:oklch|oklab|lch|lab|srgb(?:-linear)?|display-p3|a98-rgb|prophoto-rgb|rec2020|xyz(?:-d(?:50|65))?)(?:\s+(?:shorter|longer|increasing|decreasing)\s+hue)?\b/gi;
+
+const COLOR_BEARING_PROPERTIES = [
+  'color',
+  'background-color',
+  'border-top-color',
+  'border-right-color',
+  'border-bottom-color',
+  'border-left-color',
+  'outline-color',
+  'text-decoration-color',
+  'caret-color',
+  'column-rule-color',
+  'fill',
+  'stroke',
+  'stop-color',
+  'flood-color',
+  'lighting-color',
+  'box-shadow',
+  'text-shadow',
+  'background-image'
+] as const;
+
+/**
+ * Replaces CSS color functions unsupported by html2canvas (oklch, oklab, color-mix, lab, lch, color)
+ * using a balanced-parenthesis scanner so nested functions convert cleanly.
+ */
+export function replaceUnsupportedColorFunctions(
+  value: string,
+  convertColor: (colorExpr: string) => string | null
+): string {
+  if (!value || !UNSUPPORTED_COLOR_FN_RE.test(value)) {
+    return value.replace(GRADIENT_COLORSPACE_RE, '').replace(/\s+,/g, ',');
+  }
+
+  let out = '';
+  let i = 0;
+  const len = value.length;
+
+  while (i < len) {
+    const rest = value.slice(i);
+    const match = rest.match(/^(?:oklch|oklab|color-mix|lch|lab|color)\s*\(/i);
+    const prevChar = i > 0 ? value[i - 1] : '';
+    const isWordBoundary = !prevChar || !/[a-zA-Z0-9_-]/.test(prevChar);
+
+    if (match && isWordBoundary) {
+      let depth = 1;
+      let j = i + match[0].length;
+      while (j < len && depth > 0) {
+        if (value[j] === '(') depth++;
+        else if (value[j] === ')') depth--;
+        j++;
+      }
+      if (depth === 0) {
+        const expr = value.slice(i, j);
+        // Leave expressions containing unresolved CSS custom properties for the computed-style pass
+        if (/\bvar\s*\(/i.test(expr)) {
+          out += expr;
+        } else {
+          const converted = convertColor(expr);
+          out += converted ?? 'rgba(0, 0, 0, 0)';
+        }
+        i = j;
+        continue;
+      }
+    }
+
+    out += value[i];
+    i++;
+  }
+
+  return out.replace(GRADIENT_COLORSPACE_RE, '').replace(/\s+,/g, ',');
+}
+
+function createCanvasColorConverter(doc: Document): (colorExpr: string) => string | null {
+  const canvas = doc.createElement('canvas');
+  canvas.width = 1;
+  canvas.height = 1;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  const cache = new Map<string, string | null>();
+
+  return (colorExpr: string): string | null => {
+    const key = colorExpr.trim();
+    if (cache.has(key)) return cache.get(key) ?? null;
+    if (!ctx) return null;
+
+    try {
+      ctx.clearRect(0, 0, 1, 1);
+      ctx.fillStyle = 'rgba(0, 0, 0, 0)';
+      const sentinel = '#010203';
+      ctx.fillStyle = sentinel;
+      const sentinelNorm = ctx.fillStyle;
+      ctx.fillStyle = key;
+      // If the browser rejected the color expression, fillStyle stays at the sentinel
+      if (ctx.fillStyle === sentinelNorm && !/^#010203$/i.test(key) && !/rgb\(\s*1,\s*2,\s*3\s*\)/i.test(key)) {
+        cache.set(key, null);
+        return null;
+      }
+      ctx.fillRect(0, 0, 1, 1);
+      const data = ctx.getImageData(0, 0, 1, 1).data;
+      const alpha = Number((data[3] / 255).toFixed(4));
+      const rgba = alpha >= 1
+        ? `rgb(${data[0]}, ${data[1]}, ${data[2]})`
+        : `rgba(${data[0]}, ${data[1]}, ${data[2]}, ${alpha})`;
+      cache.set(key, rgba);
+      return rgba;
+    } catch {
+      cache.set(key, null);
+      return null;
+    }
+  };
+}
+
+function sanitizeClonedDocumentColors(clonedDoc: Document): void {
+  const clonedWin = clonedDoc.defaultView;
+  const toRgba = createCanvasColorConverter(clonedDoc);
+
+  // 1. Rewrite static modern color functions inside cloned <style> tags (including Tailwind v4 theme variables)
+  const styleTags = clonedDoc.querySelectorAll('style');
+  styleTags.forEach((styleEl) => {
+    const css = styleEl.textContent;
+    if (!css) return;
+    if (UNSUPPORTED_COLOR_FN_RE.test(css) || GRADIENT_COLORSPACE_RE.test(css)) {
+      GRADIENT_COLORSPACE_RE.lastIndex = 0;
+      styleEl.textContent = replaceUnsupportedColorFunctions(css, toRgba);
+    }
+  });
+
+  if (!clonedWin) return;
+
+  // 2. Resolve any remaining computed modern colors (e.g. from color-mix + var()) onto inline styles
+  const elements = clonedDoc.querySelectorAll('*');
+  elements.forEach((node) => {
+    const el = node as HTMLElement | SVGElement;
+    if (!('style' in el)) return;
+    const computed = clonedWin.getComputedStyle(el);
+
+    for (const prop of COLOR_BEARING_PROPERTIES) {
+      const val = computed.getPropertyValue(prop);
+      if (!val) continue;
+      if (UNSUPPORTED_COLOR_FN_RE.test(val) || GRADIENT_COLORSPACE_RE.test(val)) {
+        GRADIENT_COLORSPACE_RE.lastIndex = 0;
+        const sanitized = replaceUnsupportedColorFunctions(val, toRgba);
+        if (sanitized !== val) {
+          el.style.setProperty(prop, sanitized, 'important');
+        }
+      }
+    }
+  });
+
+  // 3. Ensure document canvas fallback is pure white RGB for clean A4 output
+  clonedDoc.documentElement.style.setProperty('background-color', '#ffffff', 'important');
+  if (clonedDoc.body) {
+    clonedDoc.body.style.setProperty('background-color', '#ffffff', 'important');
+  }
+}
+
 export class DocumentExportService {
   private escapeHtml(value: unknown): string {
     return String(value ?? '')
@@ -80,7 +238,10 @@ export class DocumentExportService {
         useCORS: true,
         allowTaint: true,
         logging: false,
-        backgroundColor: '#ffffff'
+        backgroundColor: '#ffffff',
+        onclone: (clonedDoc) => {
+          sanitizeClonedDocumentColors(clonedDoc);
+        }
       });
 
       if (options?.onProgress) options.onProgress('جاري تنسيق أبعاد A4 وتقسيم الصفحات...');
