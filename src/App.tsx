@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { lazy, Suspense, useState } from 'react';
 import {
   Calendar,
   BookOpen,
@@ -46,35 +46,45 @@ import {
 import { Navbar } from './components/Navbar';
 import { SidebarNav, ActiveNavService } from './components/SidebarNav';
 import { DailyPlannerView } from './components/DailyPlannerView';
-import { FullCurriculumExplorer } from './components/FullCurriculumExplorer';
-import { SkipExamEngine } from './components/SkipExamEngine';
-import { MonthlyExamsView } from './components/MonthlyExamsView';
-import { HeatmapAnalyticsView } from './components/HeatmapAnalyticsView';
-import { OfficialConceptBookletView } from './components/OfficialConceptBookletView';
-import { HandwrittenEssayGraderView } from './components/HandwrittenEssayGraderView';
-import { InteractiveGrapherView } from './components/InteractiveGrapherView';
-import { SubjectLibraryView } from './components/SubjectLibraryView';
-import { CodingBuddyAssistantView } from './components/CodingBuddyAssistantView';
-import { WhatsAppEducationalHubView } from './components/WhatsAppEducationalHubView';
-import { AiTutorScheduleView } from './components/AiTutorScheduleView';
-import { ProgressDisciplineView } from './components/ProgressDisciplineView';
-import { BreakMotivationModal } from './components/BreakMotivationModal';
-import { AdminPanel } from './components/AdminPanel';
-import { AuthModal } from './components/AuthModal';
-import { OfflineSyncModal } from './components/OfflineSyncModal';
-import { ResilientMediaModal } from './components/ResilientMediaModal';
-import { UniversalDocumentExportModal } from './components/UniversalDocumentExportModal';
-import { ServiceDiagnosticsModal } from './components/ServiceDiagnosticsModal';
-import { SecureApiKeyModal } from './components/SecureApiKeyModal';
-import { PracticeAndMistakesView } from './components/PracticeAndMistakesView';
-import { ResearchNotebookAssistantView, type AssistantTab } from './components/ResearchNotebookAssistantView';
+import type { AssistantTab } from './components/ResearchNotebookAssistantView';
 import { SplashLoader } from './components/SplashLoader';
 import { nativeDesktop } from './services/nativeDesktopBridge';
 import { authService } from './services/authService';
 import { getReviewedExamsForStudent, getReviewedUnitsForStudent } from './services/contentGate';
 import { studyPersistenceService } from './services/studyPersistenceService';
 import { hybridSyncService } from './services/hybridSyncService';
-import { OnboardingWizardView } from './components/OnboardingWizardView';
+
+// Performance (Stage 5): service views are code-split so the initial bundle stays small.
+// The planner (default view) stays eager to keep first paint fast.
+// Keeps each view's prop types: the lazy wrapper is typed as the original component type.
+const lazyNamed = <M extends Record<string, unknown>, K extends keyof M & string>(
+  loader: () => Promise<M>,
+  key: K,
+): M[K] => lazy(() => loader().then((m) => ({ default: m[key] as never }))) as unknown as M[K];
+
+const PracticeAndMistakesView = lazyNamed(() => import('./components/PracticeAndMistakesView'), 'PracticeAndMistakesView');
+const FullCurriculumExplorer = lazyNamed(() => import('./components/FullCurriculumExplorer'), 'FullCurriculumExplorer');
+const SkipExamEngine = lazyNamed(() => import('./components/SkipExamEngine'), 'SkipExamEngine');
+const MonthlyExamsView = lazyNamed(() => import('./components/MonthlyExamsView'), 'MonthlyExamsView');
+const HeatmapAnalyticsView = lazyNamed(() => import('./components/HeatmapAnalyticsView'), 'HeatmapAnalyticsView');
+const OfficialConceptBookletView = lazyNamed(() => import('./components/OfficialConceptBookletView'), 'OfficialConceptBookletView');
+const ResearchNotebookAssistantView = lazyNamed(() => import('./components/ResearchNotebookAssistantView'), 'ResearchNotebookAssistantView');
+const HandwrittenEssayGraderView = lazyNamed(() => import('./components/HandwrittenEssayGraderView'), 'HandwrittenEssayGraderView');
+const InteractiveGrapherView = lazyNamed(() => import('./components/InteractiveGrapherView'), 'InteractiveGrapherView');
+const SubjectLibraryView = lazyNamed(() => import('./components/SubjectLibraryView'), 'SubjectLibraryView');
+const CodingBuddyAssistantView = lazyNamed(() => import('./components/CodingBuddyAssistantView'), 'CodingBuddyAssistantView');
+const WhatsAppEducationalHubView = lazyNamed(() => import('./components/WhatsAppEducationalHubView'), 'WhatsAppEducationalHubView');
+const AiTutorScheduleView = lazyNamed(() => import('./components/AiTutorScheduleView'), 'AiTutorScheduleView');
+const ProgressDisciplineView = lazyNamed(() => import('./components/ProgressDisciplineView'), 'ProgressDisciplineView');
+const AdminPanel = lazyNamed(() => import('./components/AdminPanel'), 'AdminPanel');
+const OnboardingWizardView = lazyNamed(() => import('./components/OnboardingWizardView'), 'OnboardingWizardView');
+const ResilientMediaModal = lazyNamed(() => import('./components/ResilientMediaModal'), 'ResilientMediaModal');
+const UniversalDocumentExportModal = lazyNamed(() => import('./components/UniversalDocumentExportModal'), 'UniversalDocumentExportModal');
+const ServiceDiagnosticsModal = lazyNamed(() => import('./components/ServiceDiagnosticsModal'), 'ServiceDiagnosticsModal');
+const SecureApiKeyModal = lazyNamed(() => import('./components/SecureApiKeyModal'), 'SecureApiKeyModal');
+const BreakMotivationModal = lazyNamed(() => import('./components/BreakMotivationModal'), 'BreakMotivationModal');
+const AuthModal = lazyNamed(() => import('./components/AuthModal'), 'AuthModal');
+const OfflineSyncModal = lazyNamed(() => import('./components/OfflineSyncModal'), 'OfflineSyncModal');
 import {
   isOnboardingCompleted,
   loadOnboardingProfile,
@@ -756,12 +766,14 @@ export default function App() {
 
   if (!isOnboardingDone) {
     return (
-      <OnboardingWizardView
-        initialStage="welcome"
-        initialProfile={onboardingProfile}
-        onComplete={handleOnboardingComplete}
-        onSkip={handleOnboardingSkip}
-      />
+      <Suspense fallback={<div role="status" aria-live="polite" className="p-8 text-center text-slate-500">جارٍ التحميل...</div>}>
+        <OnboardingWizardView
+          initialStage="welcome"
+          initialProfile={onboardingProfile}
+          onComplete={handleOnboardingComplete}
+          onSkip={handleOnboardingSkip}
+        />
+      </Suspense>
     );
   }
 
@@ -812,6 +824,7 @@ export default function App() {
 
         {/* Focused Main Stage: ONLY THE ACTIVE SERVICE IS DISPLAYED */}
         <main className="flex-1 min-w-0 p-4 lg:p-8 overflow-y-auto max-w-7xl mx-auto w-full transition-all">
+          <Suspense fallback={<div role="status" aria-live="polite" className="p-8 text-center text-slate-500">جارٍ تحميل القسم...</div>}>
           {/* SERVICE 1: DAILY STUDY PLANNER */}
           {activeService === 'planner' && (
             <DailyPlannerView
@@ -978,80 +991,99 @@ export default function App() {
               userRole={user.role}
             />
           )}
+          </Suspense>
         </main>
       </div>
 
+      <Suspense fallback={null}>
       {/* Resilient Media Modal with Multi-tier Fallbacks (Direct Video, YouTube Embed, Audio & Interactive Capsules) */}
-      <ResilientMediaModal
-        item={activeVideoModal}
-        onClose={() => setActiveVideoModal(null)}
-        onOpenDocumentExport={(code) => {
-          setSelectedExportDocId(code ? `doc_${code.toLowerCase().slice(0, 4)}_a4` : undefined);
-          setIsDocumentExportModalOpen(true);
-        }}
-      />
-
-      {/* Universal Document Export & Standardized A4 Print Suite */}
-      <UniversalDocumentExportModal
-        isOpen={isDocumentExportModalOpen}
-        onClose={() => setIsDocumentExportModalOpen(false)}
-        defaultDocumentId={selectedExportDocId}
-      />
-
-      {/* Services Health & Live Diagnostics Test Suite */}
-      <ServiceDiagnosticsModal
-        isOpen={isDiagnosticsModalOpen}
-        onClose={() => setIsDiagnosticsModalOpen(false)}
-        onOpenDocumentExport={() => setIsDocumentExportModalOpen(true)}
-      />
-
-      {/* Secure Gemini API Key Settings Modal (Windows DPAPI) */}
-      <SecureApiKeyModal
-        isOpen={isApiKeyModalOpen}
-        onClose={() => setIsApiKeyModalOpen(false)}
-        onBackupRestored={handleBackupRestored}
-      />
-
-      {/* Break Motivation Modal */}
-      <BreakMotivationModal
-        isOpen={isBreakModalOpen}
-        onClose={() => setIsBreakModalOpen(false)}
-      />
-
-      {/* User Auth & Profile Modal */}
-      <AuthModal
-        isOpen={isAuthModalOpen}
-        onClose={() => setIsAuthModalOpen(false)}
-        currentUser={user}
-        onUpdateUser={(updated) => {
-          setUser(updated);
-          if (updated.role === 'admin') {
-            setVerifiedAdmin(true);
-          } else if (updated.id === initialUser.id) {
-            setVerifiedAdmin(false);
-          }
-        }}
-        onBackupRestored={handleBackupRestored}
-        onOpenOnboardingWizard={() => setIsOnboardingModalOpen(true)}
-      />
-
-      {/* Re-openable Onboarding & Smart Schedule Generator Modal */}
-      {isOnboardingModalOpen && (
-        <OnboardingWizardView
-          isModal
-          initialStage="wizard"
-          initialProfile={onboardingProfile}
-          onComplete={handleOnboardingComplete}
-          onCancel={() => setIsOnboardingModalOpen(false)}
+      {activeVideoModal && (
+        <ResilientMediaModal
+          item={activeVideoModal}
+          onClose={() => setActiveVideoModal(null)}
+          onOpenDocumentExport={(code) => {
+            setSelectedExportDocId(code ? `doc_${code.toLowerCase().slice(0, 4)}_a4` : undefined);
+            setIsDocumentExportModalOpen(true);
+          }}
         />
       )}
 
+      {/* Universal Document Export & Standardized A4 Print Suite */}
+      {isDocumentExportModalOpen && (
+        <UniversalDocumentExportModal
+          isOpen={isDocumentExportModalOpen}
+          onClose={() => setIsDocumentExportModalOpen(false)}
+          defaultDocumentId={selectedExportDocId}
+        />
+      )}
+
+      {/* Services Health & Live Diagnostics Test Suite */}
+      {isDiagnosticsModalOpen && (
+        <ServiceDiagnosticsModal
+          isOpen={isDiagnosticsModalOpen}
+          onClose={() => setIsDiagnosticsModalOpen(false)}
+          onOpenDocumentExport={() => setIsDocumentExportModalOpen(true)}
+        />
+      )}
+
+      {/* Secure Gemini API Key Settings Modal (Windows DPAPI) */}
+      {isApiKeyModalOpen && (
+        <SecureApiKeyModal
+          isOpen={isApiKeyModalOpen}
+          onClose={() => setIsApiKeyModalOpen(false)}
+          onBackupRestored={handleBackupRestored}
+        />
+      )}
+
+      {/* Break Motivation Modal */}
+      {isBreakModalOpen && (
+        <BreakMotivationModal
+          isOpen={isBreakModalOpen}
+          onClose={() => setIsBreakModalOpen(false)}
+        />
+      )}
+
+      {/* User Auth & Profile Modal */}
+      {isAuthModalOpen && (
+        <AuthModal
+          isOpen={isAuthModalOpen}
+          onClose={() => setIsAuthModalOpen(false)}
+          currentUser={user}
+          onUpdateUser={(updated) => {
+            setUser(updated);
+            if (updated.role === 'admin') {
+              setVerifiedAdmin(true);
+            } else if (updated.id === initialUser.id) {
+              setVerifiedAdmin(false);
+            }
+          }}
+          onBackupRestored={handleBackupRestored}
+          onOpenOnboardingWizard={() => setIsOnboardingModalOpen(true)}
+        />
+      )}
+
+      {/* Re-openable Onboarding & Smart Schedule Generator Modal */}
+      {isOnboardingModalOpen && (
+        <Suspense fallback={null}>
+          <OnboardingWizardView
+            isModal
+            initialStage="wizard"
+            initialProfile={onboardingProfile}
+            onComplete={handleOnboardingComplete}
+            onCancel={() => setIsOnboardingModalOpen(false)}
+          />
+        </Suspense>
+      )}
+
       {/* Offline Storage & PWA Sync Modal */}
-      <OfflineSyncModal
-        isOpen={isOfflineSyncModalOpen}
-        onClose={() => setIsOfflineSyncModalOpen(false)}
-        cachedResourcesCount={libraryItems.length}
-      />
+      {isOfflineSyncModalOpen && (
+        <OfflineSyncModal
+          isOpen={isOfflineSyncModalOpen}
+          onClose={() => setIsOfflineSyncModalOpen(false)}
+          cachedResourcesCount={libraryItems.length}
+        />
+      )}
+      </Suspense>
     </div>
   );
 }
