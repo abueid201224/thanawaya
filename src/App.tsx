@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { lazy, Suspense, useState } from 'react';
 import {
   Calendar,
   BookOpen,
@@ -38,43 +38,49 @@ import {
   initialScoutedResources
 } from './data/curriculumData';
 
-import {
-  initialCurriculumUnits,
-  initialMonthlyExams
-} from './data/fullCurriculumData';
 
 import { Navbar } from './components/Navbar';
 import { SidebarNav, ActiveNavService } from './components/SidebarNav';
 import { DailyPlannerView } from './components/DailyPlannerView';
-import { FullCurriculumExplorer } from './components/FullCurriculumExplorer';
-import { SkipExamEngine } from './components/SkipExamEngine';
-import { MonthlyExamsView } from './components/MonthlyExamsView';
-import { HeatmapAnalyticsView } from './components/HeatmapAnalyticsView';
-import { OfficialConceptBookletView } from './components/OfficialConceptBookletView';
-import { HandwrittenEssayGraderView } from './components/HandwrittenEssayGraderView';
-import { InteractiveGrapherView } from './components/InteractiveGrapherView';
-import { SubjectLibraryView } from './components/SubjectLibraryView';
-import { CodingBuddyAssistantView } from './components/CodingBuddyAssistantView';
-import { WhatsAppEducationalHubView } from './components/WhatsAppEducationalHubView';
-import { AiTutorScheduleView } from './components/AiTutorScheduleView';
-import { ProgressDisciplineView } from './components/ProgressDisciplineView';
-import { BreakMotivationModal } from './components/BreakMotivationModal';
-import { AdminPanel } from './components/AdminPanel';
-import { AuthModal } from './components/AuthModal';
-import { OfflineSyncModal } from './components/OfflineSyncModal';
-import { ResilientMediaModal } from './components/ResilientMediaModal';
-import { UniversalDocumentExportModal } from './components/UniversalDocumentExportModal';
-import { ServiceDiagnosticsModal } from './components/ServiceDiagnosticsModal';
-import { SecureApiKeyModal } from './components/SecureApiKeyModal';
-import { PracticeAndMistakesView } from './components/PracticeAndMistakesView';
-import { ResearchNotebookAssistantView, type AssistantTab } from './components/ResearchNotebookAssistantView';
+import type { AssistantTab } from './components/ResearchNotebookAssistantView';
 import { SplashLoader } from './components/SplashLoader';
 import { nativeDesktop } from './services/nativeDesktopBridge';
 import { authService } from './services/authService';
 import { getReviewedExamsForStudent, getReviewedUnitsForStudent } from './services/contentGate';
 import { studyPersistenceService } from './services/studyPersistenceService';
 import { hybridSyncService } from './services/hybridSyncService';
-import { OnboardingWizardView } from './components/OnboardingWizardView';
+
+// Performance (Stage 5): service views are code-split so the initial bundle stays small.
+// The planner (default view) stays eager to keep first paint fast.
+// Keeps each view's prop types: the lazy wrapper is typed as the original component type.
+const lazyNamed = <M extends Record<string, unknown>, K extends keyof M & string>(
+  loader: () => Promise<M>,
+  key: K,
+): M[K] => lazy(() => loader().then((m) => ({ default: m[key] as never }))) as unknown as M[K];
+
+const PracticeAndMistakesView = lazyNamed(() => import('./components/PracticeAndMistakesView'), 'PracticeAndMistakesView');
+const FullCurriculumExplorer = lazyNamed(() => import('./components/FullCurriculumExplorer'), 'FullCurriculumExplorer');
+const SkipExamEngine = lazyNamed(() => import('./components/SkipExamEngine'), 'SkipExamEngine');
+const MonthlyExamsView = lazyNamed(() => import('./components/MonthlyExamsView'), 'MonthlyExamsView');
+const HeatmapAnalyticsView = lazyNamed(() => import('./components/HeatmapAnalyticsView'), 'HeatmapAnalyticsView');
+const OfficialConceptBookletView = lazyNamed(() => import('./components/OfficialConceptBookletView'), 'OfficialConceptBookletView');
+const ResearchNotebookAssistantView = lazyNamed(() => import('./components/ResearchNotebookAssistantView'), 'ResearchNotebookAssistantView');
+const HandwrittenEssayGraderView = lazyNamed(() => import('./components/HandwrittenEssayGraderView'), 'HandwrittenEssayGraderView');
+const InteractiveGrapherView = lazyNamed(() => import('./components/InteractiveGrapherView'), 'InteractiveGrapherView');
+const SubjectLibraryView = lazyNamed(() => import('./components/SubjectLibraryView'), 'SubjectLibraryView');
+const CodingBuddyAssistantView = lazyNamed(() => import('./components/CodingBuddyAssistantView'), 'CodingBuddyAssistantView');
+const WhatsAppEducationalHubView = lazyNamed(() => import('./components/WhatsAppEducationalHubView'), 'WhatsAppEducationalHubView');
+const AiTutorScheduleView = lazyNamed(() => import('./components/AiTutorScheduleView'), 'AiTutorScheduleView');
+const ProgressDisciplineView = lazyNamed(() => import('./components/ProgressDisciplineView'), 'ProgressDisciplineView');
+const AdminPanel = lazyNamed(() => import('./components/AdminPanel'), 'AdminPanel');
+const OnboardingWizardView = lazyNamed(() => import('./components/OnboardingWizardView'), 'OnboardingWizardView');
+const ResilientMediaModal = lazyNamed(() => import('./components/ResilientMediaModal'), 'ResilientMediaModal');
+const UniversalDocumentExportModal = lazyNamed(() => import('./components/UniversalDocumentExportModal'), 'UniversalDocumentExportModal');
+const ServiceDiagnosticsModal = lazyNamed(() => import('./components/ServiceDiagnosticsModal'), 'ServiceDiagnosticsModal');
+const SecureApiKeyModal = lazyNamed(() => import('./components/SecureApiKeyModal'), 'SecureApiKeyModal');
+const BreakMotivationModal = lazyNamed(() => import('./components/BreakMotivationModal'), 'BreakMotivationModal');
+const AuthModal = lazyNamed(() => import('./components/AuthModal'), 'AuthModal');
+const OfflineSyncModal = lazyNamed(() => import('./components/OfflineSyncModal'), 'OfflineSyncModal');
 import {
   isOnboardingCompleted,
   loadOnboardingProfile,
@@ -105,6 +111,55 @@ function loadJsonState<T>(key: string, fallback: T): T {
   }
 }
 
+
+type SavedCurriculumUnit = {
+  id: string;
+  status: CurriculumUnit['status'];
+  skipExamScore?: number;
+  lastAssessmentDate?: string;
+  localResourcesCount: number;
+  lastUpdatedDate?: string;
+};
+
+type SavedMonthlyExam = { id: string; isCompleted: boolean; scoreAwarded?: number };
+
+// Code-split: the full curriculum (units + exams) is loaded once, on demand.
+let curriculumDefaultsPromise: Promise<{ units: CurriculumUnit[]; exams: MonthlyExam[] }> | null = null;
+function loadCurriculumDefaults(): Promise<{ units: CurriculumUnit[]; exams: MonthlyExam[] }> {
+  curriculumDefaultsPromise ??= import('./data/fullCurriculumData').then((m) => ({
+    units: m.initialCurriculumUnits,
+    exams: m.initialMonthlyExams,
+  }));
+  return curriculumDefaultsPromise;
+}
+
+function mergeCurriculumUnits(saved: SavedCurriculumUnit[], defaults: CurriculumUnit[]): CurriculumUnit[] {
+  if (!Array.isArray(saved) || saved.length === 0) return defaults;
+  const byId = new Map(saved.map((item) => [item.id, item]));
+  return defaults.map((unit) => {
+    const match = byId.get(unit.id);
+    return match
+      ? {
+          ...unit,
+          status: match.status,
+          skipExamScore: match.skipExamScore,
+          lastAssessmentDate: match.lastAssessmentDate,
+          localResourcesCount: match.localResourcesCount,
+          lastUpdatedDate: match.lastUpdatedDate ?? unit.lastUpdatedDate,
+        }
+      : unit;
+  });
+}
+
+function mergeMonthlyExams(saved: SavedMonthlyExam[], defaults: MonthlyExam[]): MonthlyExam[] {
+  if (!Array.isArray(saved) || saved.length === 0) return defaults;
+  const byId = new Map(saved.map((item) => [item.id, item]));
+  return defaults.map((exam) => {
+    const match = byId.get(exam.id);
+    return match ? { ...exam, isCompleted: match.isCompleted, scoreAwarded: match.scoreAwarded } : exam;
+  });
+}
+
 export default function App() {
   // Navigation: Active Service Only (No clutter)
   const [activeService, setActiveService] = useState<ActiveNavService>('planner');
@@ -129,33 +184,11 @@ export default function App() {
     const missingDefaults = initialMultimediaLibrary.filter((item) => !existingIds.has(item.id));
     return missingDefaults.length > 0 ? [...saved, ...missingDefaults] : saved;
   });
-  const [curriculumUnits, setCurriculumUnits] = useState<CurriculumUnit[]>(() => {
-    const saved = loadJsonState<Array<{ id: string; status: CurriculumUnit['status']; skipExamScore?: number; lastAssessmentDate?: string; localResourcesCount: number; lastUpdatedDate?: string }>>(STORAGE_KEYS.units, []);
-    if (!Array.isArray(saved) || saved.length === 0) return initialCurriculumUnits;
-    const byId = new Map(saved.map((item) => [item.id, item]));
-    return initialCurriculumUnits.map((unit) => {
-      const match = byId.get(unit.id);
-      return match
-        ? {
-            ...unit,
-            status: match.status,
-            skipExamScore: match.skipExamScore,
-            lastAssessmentDate: match.lastAssessmentDate,
-            localResourcesCount: match.localResourcesCount,
-            lastUpdatedDate: match.lastUpdatedDate ?? unit.lastUpdatedDate
-          }
-        : unit;
-    });
-  });
-  const [monthlyExams, setMonthlyExams] = useState<MonthlyExam[]>(() => {
-    const saved = loadJsonState<Array<{ id: string; isCompleted: boolean; scoreAwarded?: number }>>(STORAGE_KEYS.exams, []);
-    if (!Array.isArray(saved) || saved.length === 0) return initialMonthlyExams;
-    const byId = new Map(saved.map((item) => [item.id, item]));
-    return initialMonthlyExams.map((exam) => {
-      const match = byId.get(exam.id);
-      return match ? { ...exam, isCompleted: match.isCompleted, scoreAwarded: match.scoreAwarded } : exam;
-    });
-  });
+  const [curriculumUnits, setCurriculumUnits] = useState<CurriculumUnit[]>([]);
+  const [monthlyExams, setMonthlyExams] = useState<MonthlyExam[]>([]);
+  // Curriculum defaults are code-split (see loadCurriculumDefaults). Persistence stays
+  // disabled until they are merged with saved progress, so an empty state never overwrites saved data.
+  const [curriculumHydrated, setCurriculumHydrated] = useState(false);
   const mergeSubjectProgress = (saved: SubjectProgress[]): SubjectProgress[] => {
     if (!Array.isArray(saved) || saved.length === 0) return initialSubjectProgress;
     const byCode = new Map(saved.map((item) => [item.subjectCode, item]));
@@ -195,6 +228,22 @@ export default function App() {
   const [notebookInitialTab, setNotebookInitialTab] = useState<AssistantTab>('sources_search');
 
   // Auto-collapse sidebar on smaller screens on resize
+  React.useEffect(() => {
+    let cancelled = false;
+    loadCurriculumDefaults().then(({ units, exams }) => {
+      if (cancelled) return;
+      setCurriculumUnits(
+        mergeCurriculumUnits(loadJsonState<SavedCurriculumUnit[]>(STORAGE_KEYS.units, []), units)
+      );
+      setMonthlyExams(
+        mergeMonthlyExams(loadJsonState<SavedMonthlyExam[]>(STORAGE_KEYS.exams, []), exams)
+      );
+      setCurriculumHydrated(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
   React.useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth < 1024) {
@@ -239,6 +288,7 @@ export default function App() {
   }, [schedule]);
 
   React.useEffect(() => {
+    if (!curriculumHydrated) return;
     try {
       const compactUnits = curriculumUnits.map((u) => ({
         id: u.id,
@@ -253,6 +303,7 @@ export default function App() {
   }, [curriculumUnits]);
 
   React.useEffect(() => {
+    if (!curriculumHydrated) return;
     try {
       const compactExams = monthlyExams.map((e) => ({
         id: e.id,
@@ -501,53 +552,14 @@ export default function App() {
       mergeScoutedResources(loadJsonState<ScoutedOfficialResource[]>(STORAGE_KEYS.scouted, []))
     );
 
-    const savedUnits = loadJsonState<
-      Array<{
-        id: string;
-        status: CurriculumUnit['status'];
-        skipExamScore?: number;
-        lastAssessmentDate?: string;
-        localResourcesCount: number;
-        lastUpdatedDate?: string;
-      }>
-    >(STORAGE_KEYS.units, []);
-    if (Array.isArray(savedUnits) && savedUnits.length > 0) {
-      const byId = new Map(savedUnits.map((item) => [item.id, item]));
+    void loadCurriculumDefaults().then(({ units, exams }) => {
       setCurriculumUnits(
-        initialCurriculumUnits.map((unit) => {
-          const match = byId.get(unit.id);
-          return match
-            ? {
-                ...unit,
-                status: match.status,
-                skipExamScore: match.skipExamScore,
-                lastAssessmentDate: match.lastAssessmentDate,
-                localResourcesCount: match.localResourcesCount,
-                lastUpdatedDate: match.lastUpdatedDate ?? unit.lastUpdatedDate
-              }
-            : unit;
-        })
+        mergeCurriculumUnits(loadJsonState<SavedCurriculumUnit[]>(STORAGE_KEYS.units, []), units)
       );
-    } else {
-      setCurriculumUnits(initialCurriculumUnits);
-    }
-
-    const savedExams = loadJsonState<
-      Array<{ id: string; isCompleted: boolean; scoreAwarded?: number }>
-    >(STORAGE_KEYS.exams, []);
-    if (Array.isArray(savedExams) && savedExams.length > 0) {
-      const byId = new Map(savedExams.map((item) => [item.id, item]));
       setMonthlyExams(
-        initialMonthlyExams.map((exam) => {
-          const match = byId.get(exam.id);
-          return match
-            ? { ...exam, isCompleted: match.isCompleted, scoreAwarded: match.scoreAwarded }
-            : exam;
-        })
+        mergeMonthlyExams(loadJsonState<SavedMonthlyExam[]>(STORAGE_KEYS.exams, []), exams)
       );
-    } else {
-      setMonthlyExams(initialMonthlyExams);
-    }
+    });
 
     setIsOnboardingDone(isOnboardingCompleted());
     setOnboardingProfile(loadOnboardingProfile());
@@ -756,12 +768,14 @@ export default function App() {
 
   if (!isOnboardingDone) {
     return (
-      <OnboardingWizardView
-        initialStage="welcome"
-        initialProfile={onboardingProfile}
-        onComplete={handleOnboardingComplete}
-        onSkip={handleOnboardingSkip}
-      />
+      <Suspense fallback={<div role="status" aria-live="polite" className="p-8 text-center text-slate-500">جارٍ التحميل...</div>}>
+        <OnboardingWizardView
+          initialStage="welcome"
+          initialProfile={onboardingProfile}
+          onComplete={handleOnboardingComplete}
+          onSkip={handleOnboardingSkip}
+        />
+      </Suspense>
     );
   }
 
@@ -812,6 +826,7 @@ export default function App() {
 
         {/* Focused Main Stage: ONLY THE ACTIVE SERVICE IS DISPLAYED */}
         <main className="flex-1 min-w-0 p-4 lg:p-8 overflow-y-auto max-w-7xl mx-auto w-full transition-all">
+          <Suspense fallback={<div role="status" aria-live="polite" className="p-8 text-center text-slate-500">جارٍ تحميل القسم...</div>}>
           {/* SERVICE 1: DAILY STUDY PLANNER */}
           {activeService === 'planner' && (
             <DailyPlannerView
@@ -978,80 +993,99 @@ export default function App() {
               userRole={user.role}
             />
           )}
+          </Suspense>
         </main>
       </div>
 
+      <Suspense fallback={null}>
       {/* Resilient Media Modal with Multi-tier Fallbacks (Direct Video, YouTube Embed, Audio & Interactive Capsules) */}
-      <ResilientMediaModal
-        item={activeVideoModal}
-        onClose={() => setActiveVideoModal(null)}
-        onOpenDocumentExport={(code) => {
-          setSelectedExportDocId(code ? `doc_${code.toLowerCase().slice(0, 4)}_a4` : undefined);
-          setIsDocumentExportModalOpen(true);
-        }}
-      />
-
-      {/* Universal Document Export & Standardized A4 Print Suite */}
-      <UniversalDocumentExportModal
-        isOpen={isDocumentExportModalOpen}
-        onClose={() => setIsDocumentExportModalOpen(false)}
-        defaultDocumentId={selectedExportDocId}
-      />
-
-      {/* Services Health & Live Diagnostics Test Suite */}
-      <ServiceDiagnosticsModal
-        isOpen={isDiagnosticsModalOpen}
-        onClose={() => setIsDiagnosticsModalOpen(false)}
-        onOpenDocumentExport={() => setIsDocumentExportModalOpen(true)}
-      />
-
-      {/* Secure Gemini API Key Settings Modal (Windows DPAPI) */}
-      <SecureApiKeyModal
-        isOpen={isApiKeyModalOpen}
-        onClose={() => setIsApiKeyModalOpen(false)}
-        onBackupRestored={handleBackupRestored}
-      />
-
-      {/* Break Motivation Modal */}
-      <BreakMotivationModal
-        isOpen={isBreakModalOpen}
-        onClose={() => setIsBreakModalOpen(false)}
-      />
-
-      {/* User Auth & Profile Modal */}
-      <AuthModal
-        isOpen={isAuthModalOpen}
-        onClose={() => setIsAuthModalOpen(false)}
-        currentUser={user}
-        onUpdateUser={(updated) => {
-          setUser(updated);
-          if (updated.role === 'admin') {
-            setVerifiedAdmin(true);
-          } else if (updated.id === initialUser.id) {
-            setVerifiedAdmin(false);
-          }
-        }}
-        onBackupRestored={handleBackupRestored}
-        onOpenOnboardingWizard={() => setIsOnboardingModalOpen(true)}
-      />
-
-      {/* Re-openable Onboarding & Smart Schedule Generator Modal */}
-      {isOnboardingModalOpen && (
-        <OnboardingWizardView
-          isModal
-          initialStage="wizard"
-          initialProfile={onboardingProfile}
-          onComplete={handleOnboardingComplete}
-          onCancel={() => setIsOnboardingModalOpen(false)}
+      {activeVideoModal && (
+        <ResilientMediaModal
+          item={activeVideoModal}
+          onClose={() => setActiveVideoModal(null)}
+          onOpenDocumentExport={(code) => {
+            setSelectedExportDocId(code ? `doc_${code.toLowerCase().slice(0, 4)}_a4` : undefined);
+            setIsDocumentExportModalOpen(true);
+          }}
         />
       )}
 
+      {/* Universal Document Export & Standardized A4 Print Suite */}
+      {isDocumentExportModalOpen && (
+        <UniversalDocumentExportModal
+          isOpen={isDocumentExportModalOpen}
+          onClose={() => setIsDocumentExportModalOpen(false)}
+          defaultDocumentId={selectedExportDocId}
+        />
+      )}
+
+      {/* Services Health & Live Diagnostics Test Suite */}
+      {isDiagnosticsModalOpen && (
+        <ServiceDiagnosticsModal
+          isOpen={isDiagnosticsModalOpen}
+          onClose={() => setIsDiagnosticsModalOpen(false)}
+          onOpenDocumentExport={() => setIsDocumentExportModalOpen(true)}
+        />
+      )}
+
+      {/* Secure Gemini API Key Settings Modal (Windows DPAPI) */}
+      {isApiKeyModalOpen && (
+        <SecureApiKeyModal
+          isOpen={isApiKeyModalOpen}
+          onClose={() => setIsApiKeyModalOpen(false)}
+          onBackupRestored={handleBackupRestored}
+        />
+      )}
+
+      {/* Break Motivation Modal */}
+      {isBreakModalOpen && (
+        <BreakMotivationModal
+          isOpen={isBreakModalOpen}
+          onClose={() => setIsBreakModalOpen(false)}
+        />
+      )}
+
+      {/* User Auth & Profile Modal */}
+      {isAuthModalOpen && (
+        <AuthModal
+          isOpen={isAuthModalOpen}
+          onClose={() => setIsAuthModalOpen(false)}
+          currentUser={user}
+          onUpdateUser={(updated) => {
+            setUser(updated);
+            if (updated.role === 'admin') {
+              setVerifiedAdmin(true);
+            } else if (updated.id === initialUser.id) {
+              setVerifiedAdmin(false);
+            }
+          }}
+          onBackupRestored={handleBackupRestored}
+          onOpenOnboardingWizard={() => setIsOnboardingModalOpen(true)}
+        />
+      )}
+
+      {/* Re-openable Onboarding & Smart Schedule Generator Modal */}
+      {isOnboardingModalOpen && (
+        <Suspense fallback={null}>
+          <OnboardingWizardView
+            isModal
+            initialStage="wizard"
+            initialProfile={onboardingProfile}
+            onComplete={handleOnboardingComplete}
+            onCancel={() => setIsOnboardingModalOpen(false)}
+          />
+        </Suspense>
+      )}
+
       {/* Offline Storage & PWA Sync Modal */}
-      <OfflineSyncModal
-        isOpen={isOfflineSyncModalOpen}
-        onClose={() => setIsOfflineSyncModalOpen(false)}
-        cachedResourcesCount={libraryItems.length}
-      />
+      {isOfflineSyncModalOpen && (
+        <OfflineSyncModal
+          isOpen={isOfflineSyncModalOpen}
+          onClose={() => setIsOfflineSyncModalOpen(false)}
+          cachedResourcesCount={libraryItems.length}
+        />
+      )}
+      </Suspense>
     </div>
   );
 }
