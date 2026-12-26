@@ -575,6 +575,8 @@ export const ConceptBookletPdfViewer: React.FC<ConceptBookletPdfViewerProps> = (
                   }
                 }}
                 title={colorStyles[c].label}
+                aria-label={`اختيار لون التظليل: ${colorStyles[c].label}`}
+                aria-pressed={activeColor === c}
                 className={`w-6 h-6 rounded-full transition-all cursor-pointer flex items-center justify-center ${
                   colorStyles[c].dot
                 } ${
@@ -596,6 +598,7 @@ export const ConceptBookletPdfViewer: React.FC<ConceptBookletPdfViewerProps> = (
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                 className="p-1.5 rounded-lg text-slate-800 hover:text-slate-950 hover:bg-slate-300/80 disabled:opacity-30 disabled:cursor-not-allowed transition-all cursor-pointer"
                 title="الصفحة السابقة"
+                aria-label="الصفحة السابقة"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -611,6 +614,7 @@ export const ConceptBookletPdfViewer: React.FC<ConceptBookletPdfViewerProps> = (
                 onClick={() => setCurrentPage((p) => Math.min(OFFICIAL_BOOKLET_PAGES.length, p + 1))}
                 className="p-1.5 rounded-lg text-slate-800 hover:text-slate-950 hover:bg-slate-300/80 disabled:opacity-30 disabled:cursor-not-allowed transition-all cursor-pointer"
                 title="الصفحة التالية"
+                aria-label="الصفحة التالية"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
@@ -620,6 +624,7 @@ export const ConceptBookletPdfViewer: React.FC<ConceptBookletPdfViewerProps> = (
             <select
               value={currentPage}
               onChange={(e) => setCurrentPage(Number(e.target.value))}
+              aria-label="اختيار صفحة كتيب المفاهيم"
               className="bg-slate-200 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs text-slate-950 focus:outline-none focus:border-emerald-500 cursor-pointer hidden lg:block"
             >
               {OFFICIAL_BOOKLET_PAGES.map((p) => (
@@ -637,6 +642,7 @@ export const ConceptBookletPdfViewer: React.FC<ConceptBookletPdfViewerProps> = (
                 onClick={() => setZoomLevel((z) => Math.max(80, z - 10))}
                 className="p-1.5 rounded-lg text-slate-800 hover:text-slate-950 hover:bg-slate-300/80 transition-all cursor-pointer"
                 title="تصغير"
+                aria-label="تصغير الصفحة"
               >
                 <ZoomOut className="w-3.5 h-3.5" />
               </button>
@@ -645,6 +651,7 @@ export const ConceptBookletPdfViewer: React.FC<ConceptBookletPdfViewerProps> = (
                 onClick={() => setZoomLevel((z) => Math.min(130, z + 10))}
                 className="p-1.5 rounded-lg text-slate-800 hover:text-slate-950 hover:bg-slate-300/80 transition-all cursor-pointer"
                 title="تكبير"
+                aria-label="تكبير الصفحة"
               >
                 <ZoomIn className="w-3.5 h-3.5" />
               </button>
@@ -915,8 +922,9 @@ export const ConceptBookletPdfViewer: React.FC<ConceptBookletPdfViewerProps> = (
                         {/* Hover delete button when activeTool is eraser or hover */}
                         <button
                           onClick={(e) => handleDeleteHighlight(hl.id, e)}
-                          className="absolute -top-3 -right-3 p-1 rounded-full bg-slate-100 text-slate-950 opacity-0 group-hover:opacity-100 hover:bg-rose-600 transition-all shadow-md z-20"
+                          className="absolute -top-3 -right-3 p-1 rounded-full bg-slate-100 text-slate-950 opacity-0 group-hover:opacity-100 focus:opacity-100 hover:bg-rose-600 transition-all shadow-md z-20"
                           title="حذف هذا التظليل"
+                          aria-label="حذف هذا التظليل"
                         >
                           <X className="w-2.5 h-2.5" />
                         </button>
@@ -993,6 +1001,7 @@ export const ConceptBookletPdfViewer: React.FC<ConceptBookletPdfViewerProps> = (
                           onClick={() => toggleStickyNoteCollapse(note.id)}
                           className="p-1 text-slate-900 hover:text-slate-950 rounded hover:bg-black/30 transition-all cursor-pointer"
                           title="تصغير الملاحظة إلى دبوس"
+                          aria-label="تصغير الملاحظة إلى دبوس"
                         >
                           <Eye className="w-3 h-3" />
                         </button>
@@ -1000,6 +1009,7 @@ export const ConceptBookletPdfViewer: React.FC<ConceptBookletPdfViewerProps> = (
                           onClick={(e) => handleDeleteStickyNote(note.id, e)}
                           className="p-1 text-rose-900 hover:text-rose-900 rounded hover:bg-rose-100 transition-all cursor-pointer"
                           title="حذف الملاحظة"
+                          aria-label="حذف الملاحظة"
                         >
                           <Trash2 className="w-3 h-3" />
                         </button>
@@ -1056,6 +1066,8 @@ export const ConceptBookletPdfViewer: React.FC<ConceptBookletPdfViewerProps> = (
                             <button
                               key={clr}
                               onClick={() => updateStickyNote(note.id, { color: clr })}
+                              aria-label={`تغيير لون الملاحظة إلى ${clr}`}
+                              aria-pressed={note.color === clr}
                               className={`w-3.5 h-3.5 rounded-full transition-transform ${
                                 stickyNoteColorStyles[clr].pinBg
                               } ${note.color === clr ? 'ring-1 ring-white scale-125' : 'opacity-60 hover:opacity-100'}`}
@@ -1104,6 +1116,7 @@ export const ConceptBookletPdfViewer: React.FC<ConceptBookletPdfViewerProps> = (
                   onClick={handleCopySelection}
                   className="p-1.5 rounded-lg hover:bg-slate-300/80 text-slate-900 hover:text-slate-950 transition-colors cursor-pointer"
                   title="نسخ النص"
+                  aria-label="نسخ النص المحدد"
                 >
                   {copiedText ? <Check className="w-3.5 h-3.5 text-emerald-950" /> : <Copy className="w-3.5 h-3.5" />}
                 </button>
@@ -1112,6 +1125,7 @@ export const ConceptBookletPdfViewer: React.FC<ConceptBookletPdfViewerProps> = (
                 <button
                   onClick={() => setSelectionPopup((prev) => ({ ...prev, visible: false }))}
                   className="p-1 rounded-lg hover:bg-slate-300/80 text-slate-800 hover:text-slate-950 transition-colors cursor-pointer"
+                  aria-label="إغلاق قائمة التحديد"
                 >
                   <X className="w-3 h-3" />
                 </button>
@@ -1133,6 +1147,7 @@ export const ConceptBookletPdfViewer: React.FC<ConceptBookletPdfViewerProps> = (
                 <button
                   onClick={() => setShowAnnotationsDrawer(false)}
                   className="p-1 text-slate-800 hover:text-slate-950 rounded-lg hover:bg-slate-300/80"
+                  aria-label="إغلاق فهرس التحشيات والملاحظات"
                 >
                   <X className="w-4 h-4" />
                 </button>

@@ -15,6 +15,7 @@ import {
   CheckCircle2
 } from 'lucide-react';
 import { PrintSettings } from './BookletStandardPrintDocument';
+import { useAccessibleModal } from '../hooks/useAccessibleModal';
 
 interface BookletPrintModalProps {
   isOpen: boolean;
@@ -39,6 +40,7 @@ export const BookletPrintModal: React.FC<BookletPrintModalProps> = ({
   const [seatingNumber, setSeatingNumber] = useState<string>('');
   const [schoolName, setSchoolName] = useState<string>('');
   const [includeOfficialSeal, setIncludeOfficialSeal] = useState<boolean>(true);
+  const dialogRef = useAccessibleModal<HTMLDivElement>({ isOpen, onClose });
 
   const getSettings = React.useCallback((): PrintSettings => ({
     scope,
@@ -89,8 +91,17 @@ export const BookletPrintModal: React.FC<BookletPrintModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-slate-100 border border-slate-300 rounded-3xl max-w-2xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-sm animate-in fade-in duration-200"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="booklet-print-modal-title"
+    >
+      <div
+        ref={dialogRef}
+        tabIndex={-1}
+        className="bg-slate-100 border border-slate-300 rounded-3xl max-w-2xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[92vh]"
+      >
         {/* Modal Header */}
         <div className="p-5 border-b border-slate-300 flex items-center justify-between bg-gradient-to-r from-emerald-100 to-slate-100">
           <div className="flex items-center gap-3">
@@ -98,7 +109,7 @@ export const BookletPrintModal: React.FC<BookletPrintModalProps> = ({
               <Printer className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-slate-950 flex items-center gap-2">
+              <h3 id="booklet-print-modal-title" className="text-base font-bold text-slate-950 flex items-center gap-2">
                 <span>أداة تصدير وطباعة كتيب المفاهيم (A4 PDF)</span>
                 <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-950 border border-emerald-500/30 font-mono">
                   معايير الوزارة
@@ -111,7 +122,9 @@ export const BookletPrintModal: React.FC<BookletPrintModalProps> = ({
           </div>
 
           <button
+            type="button"
             onClick={onClose}
+            aria-label="إغلاق نافذة الطباعة"
             className="p-2 text-slate-800 hover:text-slate-950 rounded-xl hover:bg-slate-300/80 transition-colors cursor-pointer"
             title="إغلاق النافذة (Esc)"
           >

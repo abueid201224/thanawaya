@@ -35,6 +35,7 @@ import type {
   ReminderPreferences,
   SmartCoachingPlan
 } from '../services/onboardingScheduleService';
+import { useAccessibleModal } from '../hooks/useAccessibleModal';
 
 interface DailyPlannerViewProps {
   schedule: DailyScheduleSlot[];
@@ -43,7 +44,7 @@ interface DailyPlannerViewProps {
   onOpenBreakGuide: () => void;
   coachingPlan?: SmartCoachingPlan | null;
   reminderPreferences?: ReminderPreferences | null;
-  onEditOnboarding?: () => void;
+  onEditOnboarding: () => void;
 }
 
 const POMODORO_STORAGE_KEY = 'thanaweya_pomodoro_state_v1';
@@ -109,10 +110,18 @@ export const DailyPlannerView: React.FC<DailyPlannerViewProps> = ({
 
   // Dynamic Reschedule Modal / Notification State
   const [rescheduleResult, setRescheduleResult] = useState<DynamicRescheduleResult | null>(null);
+  const rescheduleModalRef = useAccessibleModal<HTMLDivElement>({
+    isOpen: Boolean(rescheduleResult),
+    onClose: () => setRescheduleResult(null)
+  });
 
   // Modal / Form state for adding/editing slots
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingSlotId, setEditingSlotId] = useState<string | null>(null);
+  const slotModalRef = useAccessibleModal<HTMLDivElement>({
+    isOpen: isModalOpen,
+    onClose: () => setIsModalOpen(false)
+  });
 
   const [formTimeStart, setFormTimeStart] = useState('16:00');
   const [formTimeEnd, setFormTimeEnd] = useState('17:30');
@@ -456,14 +465,12 @@ export const DailyPlannerView: React.FC<DailyPlannerViewProps> = ({
       </div>
 
       {/* Smart Onboarding Coaching Card & Re-generate Trigger */}
-      {onEditOnboarding && (
-        <SmartCoachingBanner
-          coachingPlan={coachingPlan}
-          reminderPreferences={reminderPreferences}
-          schedule={schedule}
-          onEditOnboarding={onEditOnboarding}
-        />
-      )}
+      <SmartCoachingBanner
+        coachingPlan={coachingPlan}
+        reminderPreferences={reminderPreferences}
+        schedule={schedule}
+        onEditOnboarding={onEditOnboarding}
+      />
 
       {/* Smart Coach 25-min Remedial Recommendation Banner (Linked from Speed Drills & Smart Exams) */}
       {(remedialRecommendations.length > 0 || remedialAddedNotice) && (
@@ -729,16 +736,27 @@ export const DailyPlannerView: React.FC<DailyPlannerViewProps> = ({
 
       {/* Add / Edit Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-100 border border-slate-300 rounded-3xl p-6 max-w-lg w-full shadow-2xl space-y-4">
+        <div
+          className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="planner-slot-modal-title"
+        >
+          <div
+            ref={slotModalRef}
+            tabIndex={-1}
+            className="bg-slate-100 border border-slate-300 rounded-3xl p-6 max-w-lg w-full shadow-2xl space-y-4"
+          >
             <div className="flex items-center justify-between pb-3 border-b border-slate-300">
-              <h3 className="text-lg font-bold text-slate-950 flex items-center gap-2">
+              <h3 id="planner-slot-modal-title" className="text-lg font-bold text-slate-950 flex items-center gap-2">
                 <Calendar className="w-5 h-5 text-blue-900" />
                 <span>{editingSlotId ? 'تعديل موعد وحصة بالجدول' : 'إضافة حصة دراسية جديدة للجدول'}</span>
               </h3>
               <button
+                type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="p-1 rounded-lg hover:bg-slate-300/80 text-slate-800 hover:text-slate-950"
+                aria-label="إغلاق نافذة الحصة"
+                className="p-1 rounded-lg hover:bg-slate-300/80 text-slate-800 hover:text-slate-950 cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -865,15 +883,24 @@ export const DailyPlannerView: React.FC<DailyPlannerViewProps> = ({
 
       {/* Dynamic Re-scheduling Confirmation Modal */}
       {rescheduleResult && (
-        <div className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-slate-100 border border-slate-300 rounded-3xl max-w-xl w-full p-6 shadow-2xl space-y-4">
+        <div
+          className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-md flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="reschedule-modal-title"
+        >
+          <div
+            ref={rescheduleModalRef}
+            tabIndex={-1}
+            className="bg-slate-100 border border-slate-300 rounded-3xl max-w-xl w-full p-6 shadow-2xl space-y-4"
+          >
             <div className="flex items-center justify-between pb-3 border-b border-slate-300">
               <div className="flex items-center gap-2.5">
                 <div className="w-10 h-10 rounded-2xl bg-indigo-100 text-indigo-950 flex items-center justify-center border border-indigo-400/50">
                   <RefreshCw className="w-5 h-5 text-indigo-950" />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-slate-950">محرك الجدولة الديناميكي (Dynamic Re-scheduling)</h3>
+                  <h3 id="reschedule-modal-title" className="text-base font-bold text-slate-950">محرك الجدولة الديناميكي (Dynamic Re-scheduling)</h3>
                   <span className="text-xs text-indigo-950 font-mono">خوارزمية موازنة العبء الدراسي التلقائية</span>
                 </div>
               </div>

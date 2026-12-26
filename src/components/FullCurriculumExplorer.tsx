@@ -308,6 +308,7 @@ export const FullCurriculumExplorer: React.FC<FullCurriculumExplorerProps> = ({
           <button
             type="button"
             onClick={() => setSyncFeedback(null)}
+            aria-label="إغلاق إشعار التحديث"
             className="text-slate-800 hover:text-slate-950 cursor-pointer"
           >
             <X className="w-4 h-4" />
@@ -556,6 +557,7 @@ export const FullCurriculumExplorer: React.FC<FullCurriculumExplorerProps> = ({
                         onClick={() => handleSyncWithScout(unit.id, unit.title)}
                         className="p-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-900 border border-slate-300 transition-all cursor-pointer"
                         title="تحديث الروابط والمذكرات المحلية"
+                        aria-label={`تحديث الروابط والمذكرات المحلية لوحدة ${unit.title}`}
                       >
                         <RefreshCw className="w-4 h-4" />
                       </button>

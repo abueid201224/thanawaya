@@ -19,6 +19,7 @@ import {
   Download,
   Info
 } from 'lucide-react';
+import { useAccessibleModal } from '../hooks/useAccessibleModal';
 import { MultimediaLibraryItem } from '../types';
 import { resilientAudio } from '../services/resilientAudioService';
 import { MathRenderer } from './MathRenderer';
@@ -62,6 +63,7 @@ const ResilientMediaModalContent: React.FC<{
   onOpenDocumentExport?: (subjectCode: string) => void;
 }> = ({ item, onClose, onOpenDocumentExport }) => {
   const safeHref = isSafeHttpUrl(item.url) ? item.url : '#';
+  const dialogRef = useAccessibleModal<HTMLDivElement>({ isOpen: true, onClose });
 
   const [playerMode, setPlayerMode] = useState<PlayerMode>(() => {
     if (item.fileType === 'printable_doc') return 'capsule_interactive';
@@ -159,8 +161,17 @@ const ResilientMediaModalContent: React.FC<{
       ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/45 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="bg-slate-100 border border-slate-300 rounded-3xl max-w-4xl w-full overflow-hidden shadow-2xl flex flex-col max-h-[92vh]">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/45 backdrop-blur-md animate-in fade-in duration-200"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="resilient-media-modal-title"
+    >
+      <div
+        ref={dialogRef}
+        tabIndex={-1}
+        className="bg-slate-100 border border-slate-300 rounded-3xl max-w-4xl w-full overflow-hidden shadow-2xl flex flex-col max-h-[92vh]"
+      >
         {/* Header */}
         <div className="px-5 py-4 border-b border-slate-300 bg-slate-100 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
@@ -182,7 +193,7 @@ const ResilientMediaModalContent: React.FC<{
                   {item.sourceName}
                 </span>
               </div>
-              <h3 className="text-base font-bold text-slate-950 truncate mt-0.5">
+              <h3 id="resilient-media-modal-title" className="text-base font-bold text-slate-950 truncate mt-0.5">
                 {item.title}
               </h3>
             </div>
@@ -205,7 +216,9 @@ const ResilientMediaModalContent: React.FC<{
             </button>
 
             <button
+              type="button"
               onClick={onClose}
+              aria-label="إغلاق مشغل الوسائط"
               className="p-2 rounded-xl hover:bg-slate-300/80 text-slate-800 hover:text-slate-950 transition-colors cursor-pointer"
             >
               <X className="w-5 h-5" />

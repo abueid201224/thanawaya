@@ -1,5 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import type { DailyScheduleSlot } from '../../src/types';
+import type { ReminderPreferences, SmartCoachingPlan } from '../../src/services/onboardingScheduleService';
 import {
   ONBOARDING_COACHING_KEY,
   ONBOARDING_COMPLETED_KEY,
@@ -297,3 +301,80 @@ test('onboarding: local persistence and JSON backup allowlist round-trip cleanly
   skipOnboardingWithDefaults(skippedStorage);
   assert.equal(isOnboardingCompleted(skippedStorage), true);
 });
+
+test('shows regenerate control immediately after onboarding completes', async () => {
+  const bannerUrl = new URL('../../src/components/SmartCoachingBanner.tsx', import.meta.url).href;
+  const bannerModule = (await import(bannerUrl)) as {
+    SmartCoachingBanner: React.ComponentType<{
+      coachingPlan: SmartCoachingPlan | null;
+      reminderPreferences?: ReminderPreferences | null;
+      schedule: DailyScheduleSlot[];
+      onEditOnboarding: () => void;
+    }>;
+  };
+  const { SmartCoachingBanner } = bannerModule;
+
+  const storage = createMemoryStorage();
+  const profile = createDefaultOnboardingProfile();
+  profile.peakEnergy = 'morning';
+  const generated = generateSmartScheduleFromOnboarding(profile, 2);
+
+  saveOnboardingResult(profile, generated.coachingPlan, storage);
+  assert.equal(isOnboardingCompleted(storage), true);
+
+  const savedPlan = loadSmartCoachingPlan(storage);
+  assert.ok(savedPlan, 'Coaching plan must be readable immediately after saveOnboardingResult');
+
+  const withPlanHtml = renderToStaticMarkup(
+    React.createElement(SmartCoachingBanner, {
+      coachingPlan: savedPlan,
+      reminderPreferences: profile.reminders,
+      schedule: generated.schedule,
+      onEditOnboarding: () => {}
+    })
+  );
+  assert.ok(
+    withPlanHtml.includes('تعديل بيانات يومي / إعادة التوليد'),
+    'Regenerate button must render immediately after completing onboarding wizard'
+  );
+  assert.ok(
+    withPlanHtml.includes('لماذا تم اختيار هذه الأوقات؟'),
+    'Coaching rationale heading must render alongside regenerate button'
+  );
+
+  // Also verify skipped onboarding (null coachingPlan) still exposes the regenerate control
+  const skippedStorage = createMemoryStorage();
+  skipOnboardingWithDefaults(skippedStorage);
+  assert.equal(isOnboardingCompleted(skippedStorage), true);
+
+  const skippedHtml = renderToStaticMarkup(
+    React.createElement(SmartCoachingBanner, {
+      coachingPlan: loadSmartCoachingPlan(skippedStorage),
+      reminderPreferences: null,
+      schedule: generated.schedule,
+      onEditOnboarding: () => {}
+    })
+  );
+  assert.ok(
+    skippedHtml.includes('تعديل بيانات يومي / إعادة التوليد'),
+    'Regenerate button must also render when student skipped onboarding with defaults'
+  );
+  assert.ok(
+    skippedHtml.includes('أنت تستخدم الجدول الافتراضي حالياً'),
+    'Default-schedule prompt must render when coachingPlan is null'
+  );
+
+  // Guard against silent omission in DailyPlannerView
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+  const plannerSrc = fs.readFileSync(path.resolve('src/components/DailyPlannerView.tsx'), 'utf8');
+  assert.ok(
+    /onEditOnboarding:\s*\(\)\s*=>\s*void;/.test(plannerSrc),
+    'DailyPlannerView must require onEditOnboarding prop'
+  );
+  assert.ok(
+    !/\{onEditOnboarding\s*&&\s*\([\s\S]*?<SmartCoachingBanner/.test(plannerSrc),
+    'DailyPlannerView must render SmartCoachingBanner unconditionally'
+  );
+});
+

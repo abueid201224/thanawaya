@@ -122,7 +122,7 @@ export function createExpressApp(options: {
     }
     next();
   }
-  let currentApiKey = options.initialApiKey || process.env.GEMINI_API_KEY || '';
+  let currentApiKey = options.initialApiKey ?? process.env.GEMINI_API_KEY ?? '';
   let aiClient: GoogleGenAI | null = currentApiKey ? createAiInstance(currentApiKey) : null;
   let assistantAiClient: GoogleGenAI | null = currentApiKey
     ? createGeminiAssistantClient(currentApiKey)

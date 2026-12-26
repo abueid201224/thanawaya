@@ -278,6 +278,7 @@ export const StudyNotesPanel: React.FC<StudyNotesPanelProps> = ({
                         onClick={() => startEdit(pn)}
                         className="p-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-900 cursor-pointer"
                         title="تعديل"
+                        aria-label="تعديل الملاحظة"
                       >
                         <Edit3 className="w-3.5 h-3.5" />
                       </button>
@@ -286,6 +287,7 @@ export const StudyNotesPanel: React.FC<StudyNotesPanelProps> = ({
                         onClick={() => onDeletePersonalNote(pn.id)}
                         className="p-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-900 cursor-pointer"
                         title="حذف"
+                        aria-label="حذف الملاحظة"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -882,6 +884,7 @@ export const FlashcardsPanel: React.FC<FlashcardsPanelProps> = ({
                       : 'bg-slate-200 border-slate-300 text-slate-800 hover:bg-slate-300'
                   }`}
                   title="حفظ في المفضلة"
+                  aria-label="حفظ البطاقة في المفضلة"
                 >
                   <Bookmark className="w-4 h-4" />
                 </button>
@@ -894,6 +897,7 @@ export const FlashcardsPanel: React.FC<FlashcardsPanelProps> = ({
                     }}
                     className="p-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-900 border border-rose-300 cursor-pointer"
                     title="حذف البطاقة المخصصة"
+                    aria-label="حذف البطاقة المخصصة"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>

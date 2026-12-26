@@ -14,6 +14,7 @@ import {
   Clock
 } from 'lucide-react';
 import { breakGuidances } from '../data/curriculumData';
+import { useAccessibleModal } from '../hooks/useAccessibleModal';
 
 interface BreakMotivationModalProps {
   isOpen: boolean;
@@ -27,6 +28,7 @@ export const BreakMotivationModal: React.FC<BreakMotivationModalProps> = ({
   const [breathingPhase, setBreathingPhase] = useState<'شهيق' | 'حبس النفس' | 'زفير' | 'استرخاء'>('شهيق');
   const [breathCount, setBreathCount] = useState(4);
   const [isBreathingActive, setIsBreathingActive] = useState(false);
+  const dialogRef = useAccessibleModal<HTMLDivElement>({ isOpen, onClose });
 
   // Breathing Box Timer
   React.useEffect(() => {
@@ -51,8 +53,17 @@ export const BreakMotivationModal: React.FC<BreakMotivationModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-md flex items-center justify-center p-4">
-      <div className="bg-slate-100 border border-slate-300 rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+    <div
+      className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-md flex items-center justify-center p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="break-motivation-modal-title"
+    >
+      <div
+        ref={dialogRef}
+        tabIndex={-1}
+        className="bg-slate-100 border border-slate-300 rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden"
+      >
         {/* Header */}
         <div className="p-5 border-b border-slate-300 bg-slate-200 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
@@ -60,7 +71,7 @@ export const BreakMotivationModal: React.FC<BreakMotivationModalProps> = ({
               <Coffee className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-slate-950">
+              <h3 id="break-motivation-modal-title" className="text-base font-bold text-slate-950">
                 واحة الاستراحة والتحفيز الذهني وطرق المذاكرة المثلى
               </h3>
               <p className="text-xs text-slate-800">
@@ -70,8 +81,10 @@ export const BreakMotivationModal: React.FC<BreakMotivationModalProps> = ({
           </div>
 
           <button
+            type="button"
             onClick={onClose}
-            className="p-1.5 rounded-xl hover:bg-slate-300/80 text-slate-800 hover:text-slate-950"
+            aria-label="إغلاق نافذة الاستراحة"
+            className="p-1.5 rounded-xl hover:bg-slate-300/80 text-slate-800 hover:text-slate-950 cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>

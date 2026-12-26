@@ -81,6 +81,7 @@ export const MathLatexToolbar: React.FC<MathLatexToolbarProps> = ({
             type="button"
             onClick={() => onInsertLatex(`$${item.latex}$`)}
             title={`إدراج ${item.label}`}
+            aria-label={`إدراج ${item.label}`}
             className="min-h-[38px] px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-slate-700 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-600 hover:border-blue-500 transition-colors flex items-center justify-center shrink-0 cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
           >
             <MathRenderer latex={item.preview} className="text-sm" />

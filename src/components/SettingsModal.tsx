@@ -32,6 +32,7 @@ import { resilientAudio } from '../services/resilientAudioService';
 import { UserProfile, UserRole } from '../types';
 import { getSupabaseConfigStatus } from '../services/supabaseClient';
 import { EGYPTIAN_GOVERNORATES } from './AuthModal';
+import { useAccessibleModal } from '../hooks/useAccessibleModal';
 
 export interface SettingsModalProps {
   isOpen: boolean;
@@ -78,6 +79,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
   // Supabase Status State
   const supabaseStatus = getSupabaseConfigStatus();
+  const dialogRef = useAccessibleModal<HTMLDivElement>({ isOpen, onClose });
 
   const fetchStatus = async () => {
     setIsLoadingStatus(true);
@@ -244,7 +246,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       aria-modal="true"
       aria-labelledby="settings-modal-title"
     >
-      <div className="bg-slate-100 border border-slate-300 rounded-3xl max-w-2xl w-full shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150 my-auto text-slate-950 flex flex-col max-h-[92vh]">
+      <div
+        ref={dialogRef}
+        tabIndex={-1}
+        className="bg-slate-100 border border-slate-300 rounded-3xl max-w-2xl w-full shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150 my-auto text-slate-950 flex flex-col max-h-[92vh]"
+      >
         {/* Header */}
         <div className="p-4 sm:p-5 border-b border-slate-300 bg-slate-200 flex items-center justify-between">
           <div className="flex items-center gap-3">

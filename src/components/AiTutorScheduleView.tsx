@@ -372,8 +372,10 @@ export const AiTutorScheduleView: React.FC<AiTutorScheduleViewProps> = ({
                   <span>نموذج مسألة وزارية واردة في الامتحانات:</span>
                 </h4>
                 <button
+                  type="button"
                   onClick={() => handleSpeakText(matchingEssential.sampleExamQuestion)}
                   title="استماع صوتي للمسألة"
+                  aria-label="استماع صوتي للمسألة"
                   className="p-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 hover:text-slate-950 transition-all cursor-pointer"
                 >
                   <Volume2 className="w-4 h-4" />
@@ -446,7 +448,7 @@ export const AiTutorScheduleView: React.FC<AiTutorScheduleViewProps> = ({
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setIsOcrModalOpen(true)}
-                className="px-3 py-1 rounded-lg bg-gradient-to-r from-cyan-600 to-blue-600 text-white font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer shadow-sm hover:opacity-90"
+                className="px-3 py-1 rounded-lg bg-gradient-to-r from-cyan-700 to-blue-700 text-white font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer shadow-sm hover:opacity-90"
               >
                 <Camera className="w-3.5 h-3.5" />
                 <span>Scan & Solve (OCR)</span>
@@ -589,16 +591,21 @@ export const AiTutorScheduleView: React.FC<AiTutorScheduleViewProps> = ({
           <div className="p-3 border-t border-slate-300 bg-slate-200 flex items-center gap-2">
             {/* Quick Camera OCR button directly in the chat input bar */}
             <button
+              type="button"
               onClick={() => setIsOcrModalOpen(true)}
               title="التقاط أو مسح مسألة رياضية بالكاميرا (Scan & Solve OCR)"
+              aria-label="التقاط أو مسح مسألة رياضية بالكاميرا"
               className="p-2.5 rounded-xl bg-slate-100 text-cyan-950 border border-slate-300 hover:text-cyan-950 hover:bg-slate-300/80 hover:border-cyan-500/40 transition-all cursor-pointer flex items-center justify-center shrink-0 shadow-sm"
             >
               <Camera className="w-5 h-5" />
             </button>
 
             <button
+              type="button"
               onClick={handleToggleVoice}
               title={isListening ? 'إيقاف التسجيل' : 'تحدث صوتياً (Voice-to-Text)'}
+              aria-label={isListening ? 'إيقاف التسجيل الصوتي' : 'تحدث صوتياً لتحويل الكلام إلى نص'}
+              aria-pressed={isListening}
               className={`p-2.5 rounded-xl border transition-all cursor-pointer ${
                 isListening
                   ? 'bg-rose-600 text-white border-rose-500'

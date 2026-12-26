@@ -20,6 +20,7 @@ import {
   X
 } from 'lucide-react';
 import type { DailyScheduleSlot } from '../types';
+import { useAccessibleModal } from '../hooks/useAccessibleModal';
 import {
   COACHING_TONE_LABELS_AR,
   DAYS_OF_WEEK_AR,
@@ -78,6 +79,10 @@ export const OnboardingWizardView: React.FC<OnboardingWizardViewProps> = ({
   const [profile, setProfile] = useState<OnboardingProfile>(() =>
     initialProfile ? { ...initialProfile } : createDefaultOnboardingProfile()
   );
+  const dialogRef = useAccessibleModal<HTMLDivElement>({
+    isOpen: Boolean(isModal),
+    onClose: () => onCancel?.()
+  });
 
   // Step 2: Lesson draft builder
   const [lessonSubject, setLessonSubject] = useState('');
@@ -271,8 +276,14 @@ export const OnboardingWizardView: React.FC<OnboardingWizardViewProps> = ({
     : 'w-full max-w-4xl mx-auto bg-[#f4f6fa] dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden';
 
   return (
-    <div dir="rtl" className={wrapperClass} role={isModal ? 'dialog' : undefined} aria-modal={isModal || undefined}>
-      <div className={cardContainerClass}>
+    <div
+      dir="rtl"
+      className={wrapperClass}
+      role={isModal ? 'dialog' : undefined}
+      aria-modal={isModal || undefined}
+      aria-labelledby={isModal ? 'onboarding-modal-title' : undefined}
+    >
+      <div ref={isModal ? dialogRef : undefined} tabIndex={isModal ? -1 : undefined} className={cardContainerClass}>
         {/* STAGE 1: WELCOME SCREEN */}
         {stage === 'welcome' && (
           <div className="p-6 sm:p-10 space-y-8">
@@ -281,7 +292,7 @@ export const OnboardingWizardView: React.FC<OnboardingWizardViewProps> = ({
                 <p className="text-xs font-bold text-blue-700 dark:text-blue-400 tracking-wide">
                   Thanaweya Amma Math Copilot · الصف الثالث الثانوي (علمي رياضة)
                 </p>
-                <h1 className="text-2xl sm:text-4xl font-extrabold text-slate-950 dark:text-white leading-[1.48] tracking-normal">
+                <h1 id={isModal ? 'onboarding-modal-title' : undefined} className="text-2xl sm:text-4xl font-extrabold text-slate-950 dark:text-white leading-[1.48] tracking-normal">
                   أهلاً بك! لنبنِ يومك الدراسي على مقاس تركيزك والتزاماتك
                 </h1>
                 <p className="text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed pt-1">
@@ -375,7 +386,7 @@ export const OnboardingWizardView: React.FC<OnboardingWizardViewProps> = ({
                   <p className="text-xs font-bold text-blue-700 dark:text-blue-400 tabular-nums">
                     الخطوة {currentStep} من 4 · إعداد الجدول الشخصي (محلي بالكامل)
                   </p>
-                  <h2 className="text-lg sm:text-xl font-extrabold text-slate-950 dark:text-white">
+                  <h2 id={isModal ? 'onboarding-modal-title' : undefined} className="text-lg sm:text-xl font-extrabold text-slate-950 dark:text-white">
                     {WIZARD_STEPS[currentStep - 1].fullTitle}
                   </h2>
                 </div>
@@ -619,6 +630,7 @@ export const OnboardingWizardView: React.FC<OnboardingWizardViewProps> = ({
                               type="time"
                               dir="ltr"
                               disabled={!pr.enabled}
+                              aria-label={`وقت ${pr.nameAr}`}
                               value={pr.timeStart}
                               onChange={(e) =>
                                 setProfile((prev) => ({
@@ -667,6 +679,7 @@ export const OnboardingWizardView: React.FC<OnboardingWizardViewProps> = ({
                             type="time"
                             dir="ltr"
                             disabled={!meal.enabled}
+                            aria-label={`وقت ${meal.nameAr}`}
                             value={meal.timeStart}
                             onChange={(e) =>
                               setProfile((prev) => ({
@@ -700,6 +713,7 @@ export const OnboardingWizardView: React.FC<OnboardingWizardViewProps> = ({
                           type="time"
                           dir="ltr"
                           disabled={!profile.exerciseBreak.enabled}
+                          aria-label="وقت الرياضة الخفيفة"
                           value={profile.exerciseBreak.timeStart}
                           onChange={(e) =>
                             setProfile((prev) => ({

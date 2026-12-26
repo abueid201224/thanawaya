@@ -29,6 +29,7 @@ import {
 } from '../services/documentExportService';
 import { resilientAudio } from '../services/resilientAudioService';
 import { MathRenderer, MixedTextRenderer } from './MathRenderer';
+import { useAccessibleModal } from '../hooks/useAccessibleModal';
 
 interface UniversalDocumentExportModalProps {
   isOpen: boolean;
@@ -41,6 +42,7 @@ export const UniversalDocumentExportModal: React.FC<UniversalDocumentExportModal
   onClose,
   defaultDocumentId
 }) => {
+  const dialogRef = useAccessibleModal<HTMLDivElement>({ isOpen, onClose });
   if (!isOpen) return null;
 
   const [documents] = useState<ExportableDocumentItem[]>(PRESET_EXPORTABLE_DOCUMENTS);
@@ -171,8 +173,17 @@ export const UniversalDocumentExportModal: React.FC<UniversalDocumentExportModal
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/45 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="bg-slate-100 border border-slate-300 rounded-3xl max-w-5xl w-full overflow-hidden shadow-2xl flex flex-col max-h-[94vh]">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/45 backdrop-blur-md animate-in fade-in duration-200"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="universal-export-modal-title"
+    >
+      <div
+        ref={dialogRef}
+        tabIndex={-1}
+        className="bg-slate-100 border border-slate-300 rounded-3xl max-w-5xl w-full overflow-hidden shadow-2xl flex flex-col max-h-[94vh]"
+      >
         {/* Header */}
         <div className="px-6 py-4 border-b border-slate-300 bg-slate-100 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
@@ -181,7 +192,7 @@ export const UniversalDocumentExportModal: React.FC<UniversalDocumentExportModal
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-base font-bold text-slate-950">
+                <h3 id="universal-export-modal-title" className="text-base font-bold text-slate-950">
                   مركز تصدير PDF وإتاحة الطباعة المعيارية A4
                 </h3>
                 <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-950 border border-emerald-500/30 font-mono">
@@ -195,7 +206,9 @@ export const UniversalDocumentExportModal: React.FC<UniversalDocumentExportModal
           </div>
 
           <button
+            type="button"
             onClick={onClose}
+            aria-label="إغلاق نافذة تصدير PDF"
             className="p-2 rounded-xl hover:bg-slate-300/80 text-slate-800 hover:text-slate-950 transition-colors cursor-pointer"
             title="إغلاق النافذة (Esc)"
           >
@@ -529,12 +542,14 @@ export const UniversalDocumentExportModal: React.FC<UniversalDocumentExportModal
                     </button>
 
                     <button
+                      type="button"
                       onClick={() => {
                         const target = documents.find((d) => d.id === item.id);
                         if (target) documentExportService.printCleanDocument(target);
                       }}
                       className="p-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-900 border border-slate-300 text-xs transition-all cursor-pointer"
                       title="طباعة فورية A4"
+                      aria-label={`طباعة ${item.title} بتنسيق A4`}
                     >
                       <Printer className="w-3.5 h-3.5" />
                     </button>

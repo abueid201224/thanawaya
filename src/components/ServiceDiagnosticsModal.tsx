@@ -23,6 +23,7 @@ import {
   HardDrive,
   Folder
 } from 'lucide-react';
+import { useAccessibleModal } from '../hooks/useAccessibleModal';
 import { resilientAudio, AudioDiagnosticResult } from '../services/resilientAudioService';
 import { documentExportService } from '../services/documentExportService';
 import { PRESET_EXPORTABLE_DOCUMENTS } from '../data/exportableDocumentsData';
@@ -71,6 +72,7 @@ const ServiceDiagnosticsModalContent: React.FC<{
   const [audioResult, setAudioResult] = useState<AudioDiagnosticResult | null>(null);
   const [activeCategory, setActiveCategory] = useState<string>('all');
   const isMountedRef = useRef(true);
+  const dialogRef = useAccessibleModal<HTMLDivElement>({ isOpen: true, onClose });
 
   const [tests, setTests] = useState<SubsystemTestResult[]>([
     {
@@ -415,8 +417,17 @@ const ServiceDiagnosticsModalContent: React.FC<{
   const errorCount = tests.filter((t) => t.status === 'error').length;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/45 backdrop-blur-xs animate-in fade-in duration-200">
-      <div className="bg-[#f4f6fa] border border-slate-200 rounded-2xl max-w-4xl w-full overflow-hidden shadow-2xl flex flex-col max-h-[92vh]">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/45 backdrop-blur-xs animate-in fade-in duration-200"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="service-diagnostics-modal-title"
+    >
+      <div
+        ref={dialogRef}
+        tabIndex={-1}
+        className="bg-[#f4f6fa] border border-slate-200 rounded-2xl max-w-4xl w-full overflow-hidden shadow-2xl flex flex-col max-h-[92vh]"
+      >
         {/* Header - Windows Light Theme */}
         <div className="px-6 py-4 border-b border-slate-200 bg-[#f4f6fa] flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
@@ -425,7 +436,7 @@ const ServiceDiagnosticsModalContent: React.FC<{
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-base font-bold text-slate-900">
+                <h3 id="service-diagnostics-modal-title" className="text-base font-bold text-slate-900">
                   مركز فحص وتشخيص الخدمات والاختبار المباشر 🛠️
                 </h3>
                 <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-cyan-50 text-cyan-700 border border-cyan-200 font-mono">
@@ -439,7 +450,9 @@ const ServiceDiagnosticsModalContent: React.FC<{
           </div>
 
           <button
+            type="button"
             onClick={onClose}
+            aria-label="إغلاق نافذة التشخيص"
             className="p-2 rounded-xl hover:bg-slate-100 text-slate-800 hover:text-slate-800 transition-colors cursor-pointer"
             title="إغلاق (Esc)"
           >

@@ -16,6 +16,7 @@ import { initialCurriculumUnits, initialMonthlyExams } from '../data/fullCurricu
 import { OFFICIAL_BOOKLET_PAGES } from '../data/conceptBookletPages';
 import { getReviewedUnitsForStudent, getReviewedExamsForStudent } from '../services/contentGate';
 import { hybridSyncService } from '../services/hybridSyncService';
+import { useAccessibleModal } from '../hooks/useAccessibleModal';
 
 interface OfflineSyncModalProps {
   isOpen: boolean;
@@ -33,6 +34,7 @@ export const OfflineSyncModal: React.FC<OfflineSyncModalProps> = ({
   const [outboxPendingCount, setOutboxPendingCount] = useState<number>(0);
   const [isManualSyncing, setIsManualSyncing] = useState(false);
   const [manualSyncMessage, setManualSyncMessage] = useState<string>('');
+  const dialogRef = useAccessibleModal<HTMLDivElement>({ isOpen, onClose });
 
   const refreshOutboxCount = useCallback(async () => {
     try {
@@ -177,8 +179,17 @@ export const OfflineSyncModal: React.FC<OfflineSyncModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-md flex items-center justify-center p-4">
-      <div className="bg-slate-100 border border-slate-300 rounded-3xl max-w-xl w-full p-6 shadow-2xl space-y-5">
+    <div
+      className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-md flex items-center justify-center p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="offline-sync-modal-title"
+    >
+      <div
+        ref={dialogRef}
+        tabIndex={-1}
+        className="bg-slate-100 border border-slate-300 rounded-3xl max-w-xl w-full p-6 shadow-2xl space-y-5"
+      >
         {/* Header */}
         <div className="flex items-center justify-between pb-3 border-b border-slate-300">
           <div className="flex items-center gap-3">
@@ -186,7 +197,7 @@ export const OfflineSyncModal: React.FC<OfflineSyncModalProps> = ({
               <Database className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-slate-950">إدارة التخزين المحلي والعمل دون اتصال (SQLite & PWA)</h3>
+              <h3 id="offline-sync-modal-title" className="text-base font-bold text-slate-950">إدارة التخزين المحلي والعمل دون اتصال (SQLite & PWA)</h3>
               <div className="flex items-center gap-2 text-xs mt-0.5">
                 {!cloudStatus.enabled ? (
                   <span className="text-amber-950 flex items-center gap-1 font-semibold">
@@ -208,7 +219,9 @@ export const OfflineSyncModal: React.FC<OfflineSyncModalProps> = ({
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
+            aria-label="إغلاق نافذة التخزين والمزامنة"
             className="p-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 hover:text-slate-950 transition-all cursor-pointer"
           >
             <X className="w-5 h-5" />

@@ -1,6 +1,30 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { chromium, type Browser, type Page } from 'playwright';
+
+function resolveChromiumExecutable(): string | undefined {
+  const fromEnv = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH?.trim();
+  if (fromEnv && fs.existsSync(fromEnv)) return fromEnv;
+
+  const defaultPath = chromium.executablePath();
+  if (defaultPath && fs.existsSync(defaultPath)) return undefined;
+
+  const cacheRoot = '/ms-playwright';
+  if (fs.existsSync(cacheRoot)) {
+    const candidates = fs
+      .readdirSync(cacheRoot)
+      .filter((name) => name.startsWith('chromium_headless_shell-'))
+      .sort()
+      .reverse();
+    for (const dir of candidates) {
+      const candidate = path.join(cacheRoot, dir, 'chrome-headless-shell-linux64', 'chrome-headless-shell');
+      if (fs.existsSync(candidate)) return candidate;
+    }
+  }
+  return undefined;
+}
 
 const APP_URL = 'http://127.0.0.1:3000';
 
@@ -36,8 +60,10 @@ test.describe('Automated Virtual Cohort & UX Simulation Suite', () => {
   let browser: Browser;
 
   test.before(async () => {
+    const executablePath = resolveChromiumExecutable();
     browser = await chromium.launch({
       headless: true,
+      ...(executablePath ? { executablePath } : {}),
       args: ['--no-sandbox', '--disable-setuid-sandbox']
     });
   });
@@ -352,6 +378,7 @@ test.describe('Automated Virtual Cohort & UX Simulation Suite', () => {
     await page.waitForSelector('aside', { timeout: 10000 });
     await page.locator('text=لماذا تم اختيار هذه الأوقات؟').first().waitFor({ state: 'visible' });
     const editRoutineBtn = page.locator('button:has-text("تعديل بيانات يومي / إعادة التوليد")').first();
+    await editRoutineBtn.waitFor({ state: 'visible', timeout: 10000 });
     assert.ok(await editRoutineBtn.isVisible(), 'Edit routine / regenerate button must be visible');
 
     // Reopen wizard modal from Daily Planner

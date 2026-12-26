@@ -77,6 +77,7 @@ import { whatsAppPollingService } from '../services/whatsAppPollingService';
 import { nativeDesktop } from '../services/nativeDesktopBridge';
 import type { DailyScheduleSlot } from '../types';
 import { resilientAudio } from '../services/resilientAudioService';
+import { useAccessibleModal } from '../hooks/useAccessibleModal';
 
 interface WhatsAppEducationalHubViewProps {
   onAddToDailySchedule?: (slot: DailyScheduleSlot) => void;
@@ -131,6 +132,26 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
   const [isManualInspectModalOpen, setIsManualInspectModalOpen] = useState(false);
   const [isPollingSettingsModalOpen, setIsPollingSettingsModalOpen] = useState(false);
   const [previewMaterial, setPreviewMaterial] = useState<DownloadedMediaMaterial | null>(null);
+  const editStudentModalRef = useAccessibleModal<HTMLDivElement>({
+    isOpen: isEditStudentModalOpen,
+    onClose: () => setIsEditStudentModalOpen(false)
+  });
+  const addTeacherModalRef = useAccessibleModal<HTMLDivElement>({
+    isOpen: isAddTeacherModalOpen,
+    onClose: () => setIsAddTeacherModalOpen(false)
+  });
+  const manualInspectModalRef = useAccessibleModal<HTMLDivElement>({
+    isOpen: isManualInspectModalOpen,
+    onClose: () => setIsManualInspectModalOpen(false)
+  });
+  const pollingSettingsModalRef = useAccessibleModal<HTMLDivElement>({
+    isOpen: isPollingSettingsModalOpen,
+    onClose: () => setIsPollingSettingsModalOpen(false)
+  });
+  const previewMaterialModalRef = useAccessibleModal<HTMLDivElement>({
+    isOpen: Boolean(previewMaterial),
+    onClose: () => setPreviewMaterial(null)
+  });
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [toastNotice, setToastNotice] = useState<string | null>(null);
   const [isSyncing, setIsSyncing] = useState(false);
@@ -613,6 +634,7 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
                   }}
                   className="p-1.5 rounded-lg bg-blue-50 border border-blue-200 hover:bg-blue-100 text-blue-700 transition-all cursor-pointer shrink-0 shadow-xs"
                   title="فتح المجلد في مستكشف ويندوز (Windows File Explorer)"
+                  aria-label="فتح مجلد التخزين في مستكشف ويندوز"
                 >
                   <Folder className="w-3.5 h-3.5" />
                 </button>
@@ -621,6 +643,7 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
                 onClick={() => handleCopyText('storage_root', studentConfig.defaultStorageDirectory, 'دليل الحفظ')}
                 className="p-1.5 rounded-lg bg-[#f4f6fa] border border-slate-200 hover:bg-slate-100 text-slate-900 hover:text-slate-900 transition-all cursor-pointer shrink-0 shadow-xs"
                 title="نسخ مسار مجلد التخزين"
+                aria-label="نسخ مسار مجلد التخزين"
               >
                 {copiedId === 'storage_root' ? <Check className="w-3.5 h-3.5 text-emerald-800" /> : <Copy className="w-3.5 h-3.5" />}
               </button>
@@ -1296,6 +1319,7 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
                   onClick={() => setIsPollingSettingsModalOpen(true)}
                   className="p-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-900 hover:text-slate-900 transition-all cursor-pointer shadow-xs"
                   title="إعدادات الرادار والفحص الدوري"
+                  aria-label="إعدادات الرادار والفحص الدوري"
                 >
                   <Sliders className="w-4 h-4" />
                 </button>
@@ -1518,6 +1542,7 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
                           onClick={() => handleCopyText(`path_${item.id}`, meta.suggestedLocalPath, 'مسار الحفظ')}
                           className="text-blue-800 hover:text-blue-800 shrink-0 cursor-pointer"
                           title="نسخ المسار"
+                          aria-label="نسخ مسار الحفظ المقترح"
                         >
                           <Copy className="w-3 h-3" />
                         </button>
@@ -1585,6 +1610,7 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
                       }}
                       className="text-slate-800 hover:text-rose-800 p-1.5 rounded-lg hover:bg-slate-50 cursor-pointer"
                       title="حذف من السجل نهائياً"
+                      aria-label="حذف العنصر من السجل نهائياً"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -1782,16 +1808,26 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
       {/* MODAL 1: REGISTER / EDIT STUDENT WHATSAPP & STORAGE PATH */}
       {/* ========================================================================= */}
       {isEditStudentModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-xs animate-in fade-in duration-200">
-          <div className="bg-[#f4f6fa] border border-slate-200 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-xs animate-in fade-in duration-200"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="whatsapp-edit-student-modal-title"
+        >
+          <div
+            ref={editStudentModalRef}
+            tabIndex={-1}
+            className="bg-[#f4f6fa] border border-slate-200 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl"
+          >
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="font-bold text-slate-900 text-sm flex items-center gap-2">
+              <h3 id="whatsapp-edit-student-modal-title" className="font-bold text-slate-900 text-sm flex items-center gap-2">
                 <Smartphone className="w-4 h-4 text-blue-800" />
                 <span>تسجيل وتعديل رقم الطالب المشترك</span>
               </h3>
               <button
                 onClick={() => setIsEditStudentModalOpen(false)}
                 className="p-1 text-slate-800 hover:text-slate-700 rounded-lg hover:bg-slate-100 cursor-pointer"
+                aria-label="إغلاق نافذة تعديل رقم الطالب"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1860,16 +1896,26 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
       {/* MODAL 2: REGISTER TEACHER & PLATFORM */}
       {/* ========================================================================= */}
       {isAddTeacherModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-xs animate-in fade-in duration-200">
-          <div className="bg-[#f4f6fa] border border-slate-200 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-xl">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-xs animate-in fade-in duration-200"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="whatsapp-add-teacher-modal-title"
+        >
+          <div
+            ref={addTeacherModalRef}
+            tabIndex={-1}
+            className="bg-[#f4f6fa] border border-slate-200 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-xl"
+          >
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="font-bold text-slate-900 text-sm flex items-center gap-2">
+              <h3 id="whatsapp-add-teacher-modal-title" className="font-bold text-slate-900 text-sm flex items-center gap-2">
                 <User className="w-4 h-4 text-blue-800" />
                 <span>تسجيل مدرس جديد وربط منصة الواتساب</span>
               </h3>
               <button
                 onClick={() => setIsAddTeacherModalOpen(false)}
                 className="p-1 text-slate-800 hover:text-slate-700 rounded-lg hover:bg-slate-100 cursor-pointer"
+                aria-label="إغلاق نافذة تسجيل مدرس جديد"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -2005,16 +2051,26 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
       {/* MODAL 3: MANUAL WHATSAPP MESSAGE INSPECTOR */}
       {/* ========================================================================= */}
       {isManualInspectModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-xs animate-in fade-in duration-200">
-          <div className="bg-[#f4f6fa] border border-slate-200 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-xl">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-xs animate-in fade-in duration-200"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="whatsapp-manual-inspect-modal-title"
+        >
+          <div
+            ref={manualInspectModalRef}
+            tabIndex={-1}
+            className="bg-[#f4f6fa] border border-slate-200 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-xl"
+          >
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="font-bold text-slate-900 text-sm flex items-center gap-2">
+              <h3 id="whatsapp-manual-inspect-modal-title" className="font-bold text-slate-900 text-sm flex items-center gap-2">
                 <ClipboardPaste className="w-4 h-4 text-blue-800" />
                 <span>تحليل رسالة واتساب ويب واستخراج الروابط</span>
               </h3>
               <button
                 onClick={() => setIsManualInspectModalOpen(false)}
                 className="p-1 text-slate-800 hover:text-slate-700 rounded-lg hover:bg-slate-100 cursor-pointer"
+                aria-label="إغلاق نافذة تحليل رسالة واتساب"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -2075,16 +2131,26 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
       {/* MODAL 4: POLLING RADAR SETTINGS CONFIGURATION */}
       {/* ========================================================================= */}
       {isPollingSettingsModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-xs animate-in fade-in duration-200">
-          <div className="bg-[#f4f6fa] border border-slate-200 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-xs animate-in fade-in duration-200"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="whatsapp-polling-settings-modal-title"
+        >
+          <div
+            ref={pollingSettingsModalRef}
+            tabIndex={-1}
+            className="bg-[#f4f6fa] border border-slate-200 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl"
+          >
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="font-bold text-slate-900 text-sm flex items-center gap-2">
+              <h3 id="whatsapp-polling-settings-modal-title" className="font-bold text-slate-900 text-sm flex items-center gap-2">
                 <Sliders className="w-4 h-4 text-blue-800" />
                 <span>إعدادات رادار فحص رسائل الواتساب</span>
               </h3>
               <button
                 onClick={() => setIsPollingSettingsModalOpen(false)}
                 className="p-1 text-slate-800 hover:text-slate-700 rounded-lg hover:bg-slate-100 cursor-pointer"
+                aria-label="إغلاق نافذة إعدادات رادار واتساب"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -2186,15 +2252,24 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
       {/* MODAL 5: MATERIAL PREVIEW & MEDIA VIEWER */}
       {/* ========================================================================= */}
       {previewMaterial && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-xs animate-in fade-in duration-200">
-          <div className="bg-[#f4f6fa] border border-slate-200 rounded-2xl max-w-2xl w-full p-6 space-y-5 shadow-2xl">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-xs animate-in fade-in duration-200"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="whatsapp-preview-material-modal-title"
+        >
+          <div
+            ref={previewMaterialModalRef}
+            tabIndex={-1}
+            className="bg-[#f4f6fa] border border-slate-200 rounded-2xl max-w-2xl w-full p-6 space-y-5 shadow-2xl"
+          >
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2.5">
                 <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center font-bold">
                   <FileText className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-slate-900 text-sm">{previewMaterial.title}</h3>
+                  <h3 id="whatsapp-preview-material-modal-title" className="font-bold text-slate-900 text-sm">{previewMaterial.title}</h3>
                   <div className="text-xs text-slate-800 font-medium">
                     {previewMaterial.subjectNameAr} • {previewMaterial.teacherName}
                   </div>
@@ -2203,6 +2278,7 @@ export const WhatsAppEducationalHubView: React.FC<WhatsAppEducationalHubViewProp
               <button
                 onClick={() => setPreviewMaterial(null)}
                 className="p-1.5 text-slate-800 hover:text-slate-700 rounded-xl hover:bg-slate-100 cursor-pointer"
+                aria-label="إغلاق معاينة المادة"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -2333,6 +2409,8 @@ const MaterialCardItem: React.FC<{
                 : 'bg-slate-50 border-slate-200 text-slate-800 hover:text-slate-700'
             }`}
             title={material.isCompleted ? 'تمت دراستها بنجاح' : 'تحديد كمكتمل'}
+            aria-label={material.isCompleted ? `تمت دراسة ${material.title} بنجاح` : `تحديد ${material.title} كمكتمل`}
+            aria-pressed={material.isCompleted}
           >
             <CheckCircle2 className="w-5 h-5" />
           </button>

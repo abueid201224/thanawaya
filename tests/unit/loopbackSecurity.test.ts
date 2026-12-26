@@ -50,7 +50,8 @@ test('loopback security middleware blocks untrusted Host, untrusted Origin, and 
     host: '127.0.0.1',
     loopbackOnly: true,
     preferredPort: 48310,
-    sessionToken
+    sessionToken,
+    initialApiKey: ''
   });
 
   try {

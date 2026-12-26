@@ -20,6 +20,7 @@ import {
   ExternalLink,
   HardDrive
 } from 'lucide-react';
+import { useAccessibleModal } from '../hooks/useAccessibleModal';
 import { UserProfile, UserRole } from '../types';
 import { authService, normalizePhoneDigits } from '../services/authService';
 import { isSupabaseConfigured, SUPABASE_CONFIG_ERROR_ARABIC } from '../services/supabaseClient';
@@ -75,6 +76,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   onBackupRestored,
   onOpenOnboardingWizard
 }) => {
+  const dialogRef = useAccessibleModal<HTMLDivElement>({ isOpen, onClose });
   // Tab State: remembered in localStorage for login/register
   const [activeTab, setActiveTab] = useState<'login' | 'register' | 'backup'>(() => {
     if (initialTab === 'backup') return 'backup';
@@ -404,7 +406,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       aria-modal="true"
       aria-labelledby="auth-modal-title"
     >
-      <div className="bg-[#f4f6fa] border border-slate-200 rounded-3xl max-w-xl w-full shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150 my-auto text-slate-900">
+      <div
+        ref={dialogRef}
+        tabIndex={-1}
+        className="bg-[#f4f6fa] border border-slate-200 rounded-3xl max-w-xl w-full shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150 my-auto text-slate-900"
+      >
         {/* Top Header */}
         <div className="p-5 border-b border-slate-100 bg-slate-50/80 flex items-center justify-between">
           <div className="flex items-center gap-3">

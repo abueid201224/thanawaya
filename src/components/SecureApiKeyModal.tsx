@@ -24,6 +24,7 @@ import { nativeDesktop } from '../services/nativeDesktopBridge';
 import type { ApiKeyStatus, ApiKeyTestResult, ModelConfig } from '../../electron/types';
 import { resilientAudio } from '../services/resilientAudioService';
 import { StudentBackupRestoreCard } from './StudentBackupRestoreCard';
+import { useAccessibleModal } from '../hooks/useAccessibleModal';
 
 interface SecureApiKeyModalProps {
   isOpen: boolean;
@@ -62,6 +63,7 @@ export const SecureApiKeyModal: React.FC<SecureApiKeyModalProps> = ({
   const [modelStatusMessage, setModelStatusMessage] = useState<{ text: string; isError?: boolean } | null>(null);
   const isDesktop = nativeDesktop.isNativeDesktop;
   const isServerManaged = !isDesktop || keyStatus?.storageType === 'server_env';
+  const dialogRef = useAccessibleModal<HTMLDivElement>({ isOpen, onClose });
 
   const fetchStatus = async () => {
     setIsLoadingStatus(true);
@@ -208,8 +210,17 @@ export const SecureApiKeyModal: React.FC<SecureApiKeyModalProps> = ({
   ];
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-[#f4f6fa] border border-slate-200 rounded-2xl max-w-2xl w-full max-h-[90vh] shadow-2xl overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-150">
+    <div
+      className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="secure-api-key-modal-title"
+    >
+      <div
+        ref={dialogRef}
+        tabIndex={-1}
+        className="bg-[#f4f6fa] border border-slate-200 rounded-2xl max-w-2xl w-full max-h-[90vh] shadow-2xl overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-150"
+      >
         {/* Header */}
         <div className="p-5 border-b border-slate-100 bg-slate-50 flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -217,7 +228,7 @@ export const SecureApiKeyModal: React.FC<SecureApiKeyModalProps> = ({
               <KeyRound className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-slate-900">
+              <h2 id="secure-api-key-modal-title" className="text-base font-bold text-slate-900">
                 إعدادات الذكاء الاصطناعي والأمان (Gemini)
               </h2>
               <p className="text-xs text-slate-800">
@@ -228,7 +239,9 @@ export const SecureApiKeyModal: React.FC<SecureApiKeyModalProps> = ({
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
+            aria-label="إغلاق نافذة الأمان والإعدادات"
             className="p-1.5 rounded-lg text-slate-800 hover:text-slate-700 hover:bg-slate-200/50 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />

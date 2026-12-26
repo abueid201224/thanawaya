@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { MailCheck, RefreshCw, AlertCircle, CheckCircle2, Loader2, X, Send } from 'lucide-react';
 import { authService } from '../services/authService';
+import { useAccessibleModal } from '../hooks/useAccessibleModal';
 
 export interface EmailVerificationModalProps {
   isOpen: boolean;
@@ -19,6 +20,10 @@ export const EmailVerificationModal: React.FC<EmailVerificationModalProps> = ({
   const [cooldown, setCooldown] = useState(0);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const modalRef = useAccessibleModal<HTMLDivElement>({
+    isOpen,
+    onClose
+  });
 
   useEffect(() => {
     let timer: NodeJS.Timeout;
@@ -59,7 +64,11 @@ export const EmailVerificationModal: React.FC<EmailVerificationModalProps> = ({
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-xs animate-in fade-in duration-200"
       dir="rtl"
     >
-      <div className="relative w-full max-w-md bg-[#f4f6fa] rounded-3xl shadow-2xl border border-slate-200 overflow-hidden text-right">
+      <div
+        ref={modalRef}
+        tabIndex={-1}
+        className="relative w-full max-w-md bg-[#f4f6fa] rounded-3xl shadow-2xl border border-slate-200 overflow-hidden text-right"
+      >
         {/* Header */}
         <div className="bg-gradient-to-r from-emerald-600 to-teal-700 p-6 text-white flex items-center justify-between">
           <div className="flex items-center gap-3">

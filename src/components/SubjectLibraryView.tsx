@@ -23,6 +23,7 @@ import {
 import { MultimediaLibraryItem, MediaFileType } from '../types';
 import { resilientAudio } from '../services/resilientAudioService';
 import { documentExportService } from '../services/documentExportService';
+import { useAccessibleModal } from '../hooks/useAccessibleModal';
 
 interface SubjectLibraryViewProps {
   items: MultimediaLibraryItem[];
@@ -56,6 +57,10 @@ export const SubjectLibraryView: React.FC<SubjectLibraryViewProps> = ({
 
   // Printable Modal preview
   const [printableModalItem, setPrintableModalItem] = useState<MultimediaLibraryItem | null>(null);
+  const printableModalRef = useAccessibleModal<HTMLDivElement>({
+    isOpen: Boolean(printableModalItem),
+    onClose: () => setPrintableModalItem(null)
+  });
   const printableSheetRef = React.useRef<HTMLDivElement>(null);
   const [isExportingSheetPdf, setIsExportingSheetPdf] = useState(false);
 
@@ -396,15 +401,24 @@ export const SubjectLibraryView: React.FC<SubjectLibraryViewProps> = ({
 
       {/* Printable Sheet Fullscreen Modal */}
       {printableModalItem && (
-        <div className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-slate-100 border border-slate-300 rounded-3xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+        <div
+          className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-md flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="printable-sheet-modal-title"
+        >
+          <div
+            ref={printableModalRef}
+            tabIndex={-1}
+            className="bg-slate-100 border border-slate-300 rounded-3xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden"
+          >
             {/* Modal Header */}
             <div className="p-5 border-b border-slate-300 bg-slate-200 flex items-center justify-between">
               <div>
                 <span className="text-xs px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-950 border border-purple-500/30 font-bold">
                   {printableModalItem.subjectNameAr} • وثيقة طباعة رسمية
                 </span>
-                <h3 className="text-lg font-bold text-slate-950 mt-1">
+                <h3 id="printable-sheet-modal-title" className="text-lg font-bold text-slate-950 mt-1">
                   {printableModalItem.title}
                 </h3>
               </div>
@@ -429,8 +443,10 @@ export const SubjectLibraryView: React.FC<SubjectLibraryViewProps> = ({
                 </button>
 
                 <button
+                  type="button"
                   onClick={() => setPrintableModalItem(null)}
-                  className="p-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-900"
+                  aria-label="إغلاق معاينة المستند"
+                  className="p-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-900 cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>

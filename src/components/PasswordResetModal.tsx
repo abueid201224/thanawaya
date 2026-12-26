@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Mail, ArrowRight, CheckCircle2, AlertCircle, Loader2, X, ShieldCheck } from 'lucide-react';
 import { authService } from '../services/authService';
+import { useAccessibleModal } from '../hooks/useAccessibleModal';
 
 export interface PasswordResetModalProps {
   isOpen: boolean;
@@ -20,6 +21,10 @@ export const PasswordResetModal: React.FC<PasswordResetModalProps> = ({
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [cooldown, setCooldown] = useState(0);
+  const modalRef = useAccessibleModal<HTMLDivElement>({
+    isOpen,
+    onClose
+  });
 
   useEffect(() => {
     if (initialEmail) {
@@ -78,7 +83,11 @@ export const PasswordResetModal: React.FC<PasswordResetModalProps> = ({
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-xs animate-in fade-in duration-200"
       dir="rtl"
     >
-      <div className="relative w-full max-w-md bg-[#f4f6fa] rounded-3xl shadow-2xl border border-slate-200 overflow-hidden text-right">
+      <div
+        ref={modalRef}
+        tabIndex={-1}
+        className="relative w-full max-w-md bg-[#f4f6fa] rounded-3xl shadow-2xl border border-slate-200 overflow-hidden text-right"
+      >
         {/* Header */}
         <div className="bg-gradient-to-r from-blue-700 via-indigo-700 to-blue-100 p-6 text-white flex items-center justify-between">
           <div className="flex items-center gap-3">

@@ -19,6 +19,7 @@ import {
   WifiOff
 } from 'lucide-react';
 import { MathRenderer } from './MathRenderer';
+import { useAccessibleModal } from '../hooks/useAccessibleModal';
 
 interface MathScanOcrModalProps {
   isOpen: boolean;
@@ -345,13 +346,24 @@ export const MathScanOcrModal: React.FC<MathScanOcrModalProps> = ({
     onClose();
   };
 
+  const dialogRef = useAccessibleModal<HTMLDivElement>({ isOpen, onClose });
+
   if (!isOpen) return null;
 
   const hasValidResult = Boolean(extractedLatex.trim()) && !isProcessingOcr && !ocrError;
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
-      <div className="bg-slate-100 border border-slate-300 rounded-3xl max-w-4xl w-full max-h-[94vh] flex flex-col shadow-2xl overflow-hidden">
+    <div
+      className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 overflow-y-auto"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="math-scan-ocr-modal-title"
+    >
+      <div
+        ref={dialogRef}
+        tabIndex={-1}
+        className="bg-slate-100 border border-slate-300 rounded-3xl max-w-4xl w-full max-h-[94vh] flex flex-col shadow-2xl overflow-hidden"
+      >
         {/* Header */}
         <div className="p-4 sm:p-5 border-b border-slate-300 bg-slate-200 flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -359,7 +371,7 @@ export const MathScanOcrModal: React.FC<MathScanOcrModalProps> = ({
               <Camera className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-slate-950">
+              <h3 id="math-scan-ocr-modal-title" className="text-base font-bold text-slate-950">
                 كاميرا استخراج المسائل مع تأكيد التفريغ الرياضي
               </h3>
               <p className="text-xs text-slate-800 mt-0.5">
@@ -371,6 +383,7 @@ export const MathScanOcrModal: React.FC<MathScanOcrModalProps> = ({
           <button
             type="button"
             onClick={onClose}
+            aria-label="إغلاق نافذة المسح الضوئي"
             className="min-h-[40px] min-w-[40px] p-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 hover:text-slate-950 flex items-center justify-center cursor-pointer"
           >
             <X className="w-5 h-5" />

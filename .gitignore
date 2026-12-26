@@ -8,3 +8,7 @@ coverage/
 !.env.example
 release/
 dist-electron/
+.aistudio/
+data/
+*.sqlite*
+
