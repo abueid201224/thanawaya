@@ -3,8 +3,7 @@ import path from 'node:path';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { chromium, type Browser, type Locator, type Page } from 'playwright';
-
-const APP_URL = 'http://127.0.0.1:3000';
+import { APP_URL, ensureAppServerRunning } from './appServerHelper.ts';
 
 function resolveChromiumExecutable(): string | undefined {
   const fromEnv = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH?.trim();
@@ -344,8 +343,10 @@ async function verifyImagesHaveAlt(page: Page, contextLabel: string) {
 
 test.describe('Stage 2 Accessibility (WCAG 2.2 AA) Verification', () => {
   let browser: Browser;
+  let stopServer: () => Promise<void> = async () => {};
 
   test.before(async () => {
+    stopServer = await ensureAppServerRunning();
     const executablePath = resolveChromiumExecutable();
     browser = await chromium.launch({
       headless: true,
@@ -356,6 +357,7 @@ test.describe('Stage 2 Accessibility (WCAG 2.2 AA) Verification', () => {
 
   test.after(async () => {
     if (browser) await browser.close();
+    await stopServer();
   });
 
   test('Onboarding Welcome & Step 1 time inputs have Arabic accessible names', async () => {

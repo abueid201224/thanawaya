@@ -3,6 +3,7 @@ import path from 'node:path';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { chromium, type Browser, type Page } from 'playwright';
+import { APP_URL, ensureAppServerRunning } from './appServerHelper.ts';
 
 function resolveChromiumExecutable(): string | undefined {
   const fromEnv = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH?.trim();
@@ -26,7 +27,7 @@ function resolveChromiumExecutable(): string | undefined {
   return undefined;
 }
 
-const APP_URL = 'http://127.0.0.1:3000';
+// APP_URL imported from ./appServerHelper.ts
 
 async function navigateToService(page: Page, actionId: string, groupId?: string) {
   const itemBtn = page.locator(`[data-sidebar-action="${actionId}"]`).first();
@@ -58,8 +59,10 @@ async function markOnboardingCompleted(page: Page) {
 
 test.describe('Automated Virtual Cohort & UX Simulation Suite', () => {
   let browser: Browser;
+  let stopServer: () => Promise<void> = async () => {};
 
   test.before(async () => {
+    stopServer = await ensureAppServerRunning();
     const executablePath = resolveChromiumExecutable();
     browser = await chromium.launch({
       headless: true,
@@ -72,6 +75,7 @@ test.describe('Automated Virtual Cohort & UX Simulation Suite', () => {
     if (browser) {
       await browser.close();
     }
+    await stopServer();
   });
 
   test('Multi-Viewport Simulation & Zero-Error Console Audit (1366, 1920, 768, 375)', async () => {
