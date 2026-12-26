@@ -181,7 +181,7 @@ class NativeDesktopBridge {
           return {
             isConfigured: Boolean(data.isConfigured),
             isEncryptionAvailable: false,
-            storageType: 'unconfigured'
+            storageType: data.isConfigured ? 'server_env' : 'unconfigured'
           };
         }
       }
@@ -272,9 +272,10 @@ class NativeDesktopBridge {
       }
     }
 
-    // Web fallback: note to user
+    // Web runtime: server-side API keys are managed via process.env only (never stored in browser)
     return {
-      success: true
+      success: false,
+      error: 'في نسخة الويب يُدار مفتاح Gemini عبر إعدادات الخادم (GEMINI_API_KEY) ولا يُحفظ في المتصفح.'
     };
   }
 
@@ -289,7 +290,7 @@ class NativeDesktopBridge {
         return { success: false };
       }
     }
-    return { success: true };
+    return { success: false };
   }
 
   /**

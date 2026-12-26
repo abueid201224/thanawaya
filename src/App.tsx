@@ -611,7 +611,8 @@ export default function App() {
   }, []);
 
   React.useEffect(() => {
-    // First run auto-open: if Gemini API key not configured, guide student to settings
+    // First run auto-open (Desktop Electron only): if Gemini API key not configured, guide student to settings
+    if (!nativeDesktop.isNativeDesktop) return;
     nativeDesktop.getApiKeyStatus().then((status) => {
       if (!status.isConfigured) {
         setIsApiKeyModalOpen(true);

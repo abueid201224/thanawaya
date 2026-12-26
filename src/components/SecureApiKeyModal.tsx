@@ -60,6 +60,8 @@ export const SecureApiKeyModal: React.FC<SecureApiKeyModalProps> = ({
   const [customModelInput, setCustomModelInput] = useState('');
   const [isSavingModel, setIsSavingModel] = useState(false);
   const [modelStatusMessage, setModelStatusMessage] = useState<{ text: string; isError?: boolean } | null>(null);
+  const isDesktop = nativeDesktop.isNativeDesktop;
+  const isServerManaged = !isDesktop || keyStatus?.storageType === 'server_env';
 
   const fetchStatus = async () => {
     setIsLoadingStatus(true);
@@ -219,7 +221,9 @@ export const SecureApiKeyModal: React.FC<SecureApiKeyModalProps> = ({
                 إعدادات الذكاء الاصطناعي والأمان (Gemini)
               </h2>
               <p className="text-xs text-slate-800">
-                تشفير عتادي محلي (DPAPI) مع تنبيه خصوصية وضبط مرن للنماذج
+                {isDesktop
+                  ? 'تشفير عتادي محلي (DPAPI) مع تنبيه خصوصية وضبط مرن للنماذج'
+                  : 'اتصال آمن عبر الخادم مع إدارة النموذج، الخصوصية، والنسخ الاحتياطي'}
               </p>
             </div>
           </div>
@@ -294,166 +298,228 @@ export const SecureApiKeyModal: React.FC<SecureApiKeyModalProps> = ({
                 ) : (
                   <ShieldAlert className="w-5 h-5 text-amber-800 shrink-0 mt-0.5" />
                 )}
-                <div className="text-xs space-y-1">
-                  <div className="font-bold text-slate-800 flex items-center gap-2">
-                    <span>حالة المفتاح:</span>
+                <div className="text-xs space-y-1.5 flex-1">
+                  <div className="font-bold text-slate-800 flex flex-wrap items-center gap-2">
+                    <span>حالة الاتصال:</span>
                     {keyStatus?.isConfigured ? (
-                      <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-mono text-[11px]">
-                        مضبوط ومحمي بتشفير DPAPI
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 text-[11px]">
+                        {isDesktop && keyStatus.storageType === 'dpapi'
+                          ? 'مضبوط ومحمي بتشفير DPAPI'
+                          : 'متصل عبر الخادم (آمن)'}
                       </span>
                     ) : (
-                      <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px]">
-                        غير مضبوط - يرجى إدخال المفتاح لتفعيل الميزات الذكية
+                      <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[11px]">
+                        {isDesktop
+                          ? 'غير مضبوط - يرجى إدخال المفتاح لتفعيل الميزات الذكية'
+                          : 'غير مضبوط على الخادم حالياً'}
                       </span>
                     )}
                   </div>
-                  <p className="text-slate-800">
-                    {keyStatus?.isEncryptionAvailable
-                      ? '🔒 التشفير العتادي لنظام ويندوز (SafeStorage DPAPI) نشط. لا يُحفظ أي نص صريح على القرص.'
-                      : '⚠️ تنبيه: تشفير DPAPI غير متاح في بيئة التشغيل هذه. لن يُحفظ المفتاح كنص صريح حفاظاً على الأمان.'}
+                  <p className="text-slate-900 leading-relaxed">
+                    {isServerManaged
+                      ? keyStatus?.isConfigured
+                        ? 'مفتاح Gemini محفوظ على خادم التطبيق فقط ولا يُخزَّن أو يُكشف داخل المتصفح. يمكنك استخدام جميع ميزات الذكاء الاصطناعي مباشرة وبأمان.'
+                        : 'في نسخة الويب يُدار مفتاح Gemini عبر إعدادات الخادم (متغير البيئة GEMINI_API_KEY) ولا يُحفظ في المتصفح. أما في تطبيق سطح المكتب لنظام ويندوز فيُحفظ مشفراً عبر DPAPI.'
+                      : keyStatus?.isEncryptionAvailable
+                        ? 'التشفير العتادي لنظام ويندوز (SafeStorage DPAPI) نشط. لا يُحفظ أي نص صريح على القرص.'
+                        : 'تشفير DPAPI غير متاح على نظام سطح المكتب الحالي. لن يُحفظ المفتاح كنص صريح حفاظاً على الأمان، ويمكنك استخدام متغير البيئة GEMINI_API_KEY بدلاً من ذلك.'}
                   </p>
                 </div>
               </div>
 
-              {/* Form */}
-              <form onSubmit={handleSaveKey} className="space-y-4">
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                    مفتاح Google Gemini API Key
-                  </label>
-                  <div className="relative">
-                    <input
-                      type={showKey ? 'text' : 'password'}
-                      value={apiKeyInput}
-                      onChange={(e) => setApiKeyInput(e.target.value)}
-                      placeholder={
-                        keyStatus?.isConfigured
-                          ? 'أدخل مفتاحاً جديداً للاستبدال...'
-                          : 'AIzaSy...'
-                      }
-                      className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 bg-[#f4f6fa] text-slate-900 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
-                      dir="ltr"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowKey(!showKey)}
-                      className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-800 hover:text-slate-900 cursor-pointer"
+              {isServerManaged ? (
+                <div className="space-y-4">
+                  <div className="p-4 rounded-xl border border-blue-200 bg-blue-50 text-blue-950 text-xs space-y-1.5">
+                    <div className="font-bold flex items-center gap-1.5">
+                      <Info className="w-4 h-4 text-blue-800 shrink-0" />
+                      <span>إدارة آمنة للمفاتيح في نسخة الويب</span>
+                    </div>
+                    <p className="leading-relaxed">
+                      حفاظاً على أمانك، لا تطلب واجهة المتصفح إدخال مفتاح API أو تخزينه محلياً. تتم معالجة طلبات الذكاء الاصطناعي عبر خادم التطبيق الآمن فقط.
+                    </p>
+                  </div>
+
+                  {testResult && (
+                    <div
+                      className={`p-3 rounded-xl border text-xs flex items-center gap-2.5 ${
+                        testResult.success
+                          ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                          : 'bg-rose-50 border-rose-200 text-rose-900'
+                      }`}
                     >
-                      {showKey ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                    </button>
-                  </div>
-                  <p className="text-[11px] text-slate-800 mt-1.5">
-                    لا يتم كشف المفتاح للواجهة أو تسجيله في ملفات السجلات، ويُخزن مشفراً عبر واجهات النظام فقط.
-                  </p>
-                </div>
+                      {testResult.success ? (
+                        <CheckCircle2 className="w-4 h-4 text-emerald-800 shrink-0" />
+                      ) : (
+                        <XCircle className="w-4 h-4 text-rose-800 shrink-0" />
+                      )}
+                      <span>{testResult.message}</span>
+                    </div>
+                  )}
 
-                {/* Test Result Display */}
-                {testResult && (
-                  <div
-                    className={`p-3 rounded-xl border text-xs flex items-center gap-2.5 ${
-                      testResult.success
-                        ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-                        : 'bg-rose-50 border-rose-200 text-rose-800'
-                    }`}
-                  >
-                    {testResult.success ? (
-                      <CheckCircle2 className="w-4 h-4 text-emerald-800 shrink-0" />
-                    ) : (
-                      <XCircle className="w-4 h-4 text-rose-800 shrink-0" />
-                    )}
-                    <span>{testResult.message}</span>
-                  </div>
-                )}
-
-                {/* Status Message */}
-                {statusMessage && (
-                  <div
-                    className={`p-3 rounded-xl border text-xs ${
-                      statusMessage.isError
-                        ? 'bg-rose-50 border-rose-200 text-rose-800'
-                        : 'bg-emerald-50 border-emerald-200 text-emerald-800'
-                    }`}
-                  >
-                    {statusMessage.text}
-                  </div>
-                )}
-
-                {/* Actions */}
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                     <button
                       type="button"
                       onClick={handleTestKey}
-                      disabled={isTesting || (!apiKeyInput.trim() && !keyStatus?.isConfigured)}
-                      className="px-3 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-bold transition-all disabled:opacity-50 cursor-pointer flex items-center gap-1.5"
+                      disabled={isTesting}
+                      className="px-4 py-2 rounded-xl border border-slate-300 bg-slate-100 hover:bg-slate-200 text-slate-900 text-xs font-bold transition-all disabled:opacity-50 cursor-pointer flex items-center gap-1.5"
                     >
                       <RefreshCw className={`w-3.5 h-3.5 ${isTesting ? 'animate-spin' : ''}`} />
-                      <span>{isTesting ? 'جاري الفحص...' : 'اختبار المفتاح'}</span>
+                      <span>{isTesting ? 'جارٍ فحص الاتصال...' : 'اختبار الاتصال بالخادم'}</span>
                     </button>
 
-                    {keyStatus?.isConfigured && !confirmRemoveKey && (
-                      <button
-                        type="button"
-                        onClick={() => setConfirmRemoveKey(true)}
-                        className="px-3 py-2 rounded-xl border border-rose-200 hover:bg-rose-50 text-rose-700 text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5"
-                        title="حذف المفتاح المشفر"
-                      >
-                        <Trash2 className="w-3.5 h-3.5 text-rose-800" />
-                        <span>حذف</span>
-                      </button>
-                    )}
-
-                    {keyStatus?.isConfigured && confirmRemoveKey && (
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={handleRemoveKey}
-                          className="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-all cursor-pointer"
-                        >
-                          تأكيد الحذف
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setConfirmRemoveKey(false)}
-                          className="px-2.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-medium cursor-pointer"
-                        >
-                          إلغاء
-                        </button>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="flex items-center gap-2">
                     <button
                       type="button"
                       onClick={onClose}
-                      className="px-3.5 py-2 rounded-xl text-slate-900 hover:bg-slate-100 text-xs font-medium cursor-pointer"
+                      className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer"
                     >
-                      إغلاق
-                    </button>
-                    <button
-                      type="submit"
-                      disabled={isSaving || !apiKeyInput.trim()}
-                      className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-all shadow-xs disabled:opacity-50 cursor-pointer flex items-center gap-1.5"
-                    >
-                      <Lock className="w-3.5 h-3.5" />
-                      <span>{isSaving ? 'جاري التشفير...' : 'حفظ مشفراً'}</span>
+                      حسناً
                     </button>
                   </div>
                 </div>
-              </form>
+              ) : (
+                <>
+                  {/* Desktop Electron DPAPI Form */}
+                  <form onSubmit={handleSaveKey} className="space-y-4">
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                        مفتاح Google Gemini API Key
+                      </label>
+                      <div className="relative">
+                        <input
+                          type={showKey ? 'text' : 'password'}
+                          value={apiKeyInput}
+                          onChange={(e) => setApiKeyInput(e.target.value)}
+                          placeholder={
+                            keyStatus?.isConfigured
+                              ? 'أدخل مفتاحاً جديداً للاستبدال...'
+                              : 'AIzaSy...'
+                          }
+                          className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 bg-[#f4f6fa] text-slate-900 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
+                          dir="ltr"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowKey(!showKey)}
+                          className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-800 hover:text-slate-900 cursor-pointer"
+                        >
+                          {showKey ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                        </button>
+                      </div>
+                      <p className="text-[11px] text-slate-800 mt-1.5">
+                        لا يتم كشف المفتاح للواجهة أو تسجيله في ملفات السجلات، ويُخزن مشفراً عبر واجهات النظام فقط.
+                      </p>
+                    </div>
 
-              {/* Helper Links */}
-              <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-800">
-                <span>احصل على مفتاح مجاني:</span>
-                <button
-                  onClick={() => nativeDesktop.openExternalUrl('https://aistudio.google.com/app/apikey')}
-                  className="text-blue-800 hover:underline flex items-center gap-1 cursor-pointer font-bold"
-                >
-                  <span>Google AI Studio API Key</span>
-                  <ExternalLink className="w-3 h-3" />
-                </button>
-              </div>
+                    {/* Test Result Display */}
+                    {testResult && (
+                      <div
+                        className={`p-3 rounded-xl border text-xs flex items-center gap-2.5 ${
+                          testResult.success
+                            ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                            : 'bg-rose-50 border-rose-200 text-rose-800'
+                        }`}
+                      >
+                        {testResult.success ? (
+                          <CheckCircle2 className="w-4 h-4 text-emerald-800 shrink-0" />
+                        ) : (
+                          <XCircle className="w-4 h-4 text-rose-800 shrink-0" />
+                        )}
+                        <span>{testResult.message}</span>
+                      </div>
+                    )}
+
+                    {/* Status Message */}
+                    {statusMessage && (
+                      <div
+                        className={`p-3 rounded-xl border text-xs ${
+                          statusMessage.isError
+                            ? 'bg-rose-50 border-rose-200 text-rose-800'
+                            : 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                        }`}
+                      >
+                        {statusMessage.text}
+                      </div>
+                    )}
+
+                    {/* Actions */}
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={handleTestKey}
+                          disabled={isTesting || (!apiKeyInput.trim() && !keyStatus?.isConfigured)}
+                          className="px-3 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-bold transition-all disabled:opacity-50 cursor-pointer flex items-center gap-1.5"
+                        >
+                          <RefreshCw className={`w-3.5 h-3.5 ${isTesting ? 'animate-spin' : ''}`} />
+                          <span>{isTesting ? 'جاري الفحص...' : 'اختبار المفتاح'}</span>
+                        </button>
+
+                        {keyStatus?.isConfigured && !confirmRemoveKey && (
+                          <button
+                            type="button"
+                            onClick={() => setConfirmRemoveKey(true)}
+                            className="px-3 py-2 rounded-xl border border-rose-200 hover:bg-rose-50 text-rose-700 text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5"
+                            title="حذف المفتاح المشفر"
+                          >
+                            <Trash2 className="w-3.5 h-3.5 text-rose-800" />
+                            <span>حذف</span>
+                          </button>
+                        )}
+
+                        {keyStatus?.isConfigured && confirmRemoveKey && (
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={handleRemoveKey}
+                              className="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-all cursor-pointer"
+                            >
+                              تأكيد الحذف
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setConfirmRemoveKey(false)}
+                              className="px-2.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-medium cursor-pointer"
+                            >
+                              إلغاء
+                            </button>
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={onClose}
+                          className="px-3.5 py-2 rounded-xl text-slate-900 hover:bg-slate-100 text-xs font-medium cursor-pointer"
+                        >
+                          إغلاق
+                        </button>
+                        <button
+                          type="submit"
+                          disabled={isSaving || !apiKeyInput.trim() || !keyStatus?.isEncryptionAvailable}
+                          className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-all shadow-xs disabled:opacity-50 cursor-pointer flex items-center gap-1.5"
+                        >
+                          <Lock className="w-3.5 h-3.5" />
+                          <span>{isSaving ? 'جاري التشفير...' : 'حفظ مشفراً'}</span>
+                        </button>
+                      </div>
+                    </div>
+                  </form>
+
+                  {/* Helper Links */}
+                  <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-800">
+                    <span>احصل على مفتاح مجاني:</span>
+                    <button
+                      type="button"
+                      onClick={() => nativeDesktop.openExternalUrl('https://aistudio.google.com/app/apikey')}
+                      className="text-blue-800 hover:underline flex items-center gap-1 cursor-pointer font-bold"
+                    >
+                      <span>Google AI Studio API Key</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </button>
+                  </div>
+                </>
+              )}
             </div>
           )}
 
@@ -577,7 +643,11 @@ export const SecureApiKeyModal: React.FC<SecureApiKeyModalProps> = ({
                 </p>
                 <ul className="text-xs space-y-1 list-disc list-inside text-amber-800">
                   <li>لا يتم إرسال أي كلمات مرور أو مفاتيح خاصة للطلاب خارج جهازك.</li>
-                  <li>مفتاح Gemini API يُشفر عتادياً داخل بيئة ويندوز (DPAPI) في حسابك المحلي.</li>
+                  <li>
+                    {isDesktop
+                      ? 'مفتاح Gemini API يُشفر عتادياً داخل بيئة ويندوز (DPAPI) في حسابك المحلي ولا يُحفظ كنص صريح.'
+                      : 'في نسخة الويب يبقى مفتاح Gemini API على الخادم فقط ولا يُخزَّن داخل المتصفح.'}
+                  </li>
                   <li>تجنب إرسال أي صور تحتوي على معلومات شخصية أو وثائق رسمية في خانة المسح الضوئي.</li>
                 </ul>
               </div>

@@ -97,7 +97,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             type="button"
             onClick={onOpenApiKeySettings}
             className="min-h-[40px] flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-800 text-xs font-bold transition-all cursor-pointer whitespace-nowrap"
-            title="إدارة وتشفير مفتاح الذكاء الاصطناعي بحماية Windows DPAPI"
+            title="إعدادات اتصال الذكاء الاصطناعي والخصوصية والنسخ الاحتياطي"
           >
             <KeyRound className="w-3.5 h-3.5 text-blue-700" />
             <span>أمان المفتاح</span>

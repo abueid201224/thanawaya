@@ -56,7 +56,7 @@ export interface DesktopPrintOptions {
 export interface ApiKeyStatus {
   isConfigured: boolean;
   isEncryptionAvailable: boolean;
-  storageType: 'dpapi' | 'unconfigured';
+  storageType: 'dpapi' | 'server_env' | 'unconfigured';
 }
 
 export interface ModelConfig {

@@ -332,86 +332,111 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           {activeTab === 'ai_key' && (
             <div className="space-y-5">
               {/* Privacy Warning */}
-              <div className="p-3.5 rounded-2xl bg-blue-100 border border-blue-600/30 text-blue-900 flex items-start gap-3">
+              <div className="p-3.5 rounded-2xl bg-blue-100 border border-blue-400 text-blue-950 flex items-start gap-3">
                 <Info className="w-4 h-4 text-blue-900 shrink-0 mt-0.5" />
                 <div className="space-y-1">
                   <span className="font-bold text-slate-950">تنبيه الخصوصية والأمان:</span>
-                  <p className="text-[11px] leading-relaxed text-blue-200/90">
-                    عند استخدام المساعد الذكي أو المسح الضوئي (OCR)، يتم إرسال نصوص المسائل وصور المعادلات إلى خوادم Google لمعالجتها عبر نماذج Gemini الرسمية. مفتاحك محمي ومحفوظ محلياً فقط.
+                  <p className="text-[11px] leading-relaxed text-blue-950">
+                    عند استخدام المساعد الذكي أو المسح الضوئي (OCR)، يتم إرسال نصوص المسائل وصور المعادلات إلى خوادم Google لمعالجتها عبر نماذج Gemini الرسمية.{' '}
+                    {nativeDesktop.isNativeDesktop
+                      ? 'مفتاحك محمي ومشفر محلياً عبر Windows DPAPI.'
+                      : 'مفتاح الاتصال محفوظ على الخادم فقط ولا يُخزَّن في المتصفح.'}
                   </p>
                 </div>
               </div>
 
-              {/* DPAPI Security Status Box */}
+              {/* Security Status Box */}
               <div className="p-3.5 rounded-2xl bg-slate-200 border border-slate-300 space-y-2">
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <ShieldCheck className="w-4 h-4 text-emerald-950" />
-                    <span className="font-bold text-slate-950">حالة التشفير العتادي (Windows DPAPI):</span>
+                    <span className="font-bold text-slate-950">
+                      {nativeDesktop.isNativeDesktop
+                        ? 'حالة التشفير العتادي (Windows DPAPI):'
+                        : 'حالة الاتصال الآمن بالخادم:'}
+                    </span>
                   </div>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-100 text-emerald-950 font-bold border border-emerald-500/30">
-                    {keyStatus?.isEncryptionAvailable ? 'مفعل ومشفر عتادياً' : 'بيئة الويب المباشرة'}
+                  <span
+                    className={`text-[10px] px-2 py-0.5 rounded font-bold border ${
+                      (nativeDesktop.isNativeDesktop ? keyStatus?.isEncryptionAvailable : keyStatus?.isConfigured)
+                        ? 'bg-emerald-100 text-emerald-950 border-emerald-500/40'
+                        : 'bg-amber-100 text-amber-950 border-amber-500/40'
+                    }`}
+                  >
+                    {nativeDesktop.isNativeDesktop
+                      ? keyStatus?.isEncryptionAvailable
+                        ? 'مفعل ومشفر عتادياً'
+                        : 'غير متاح في هذا النظام'
+                      : keyStatus?.isConfigured
+                        ? 'متصل عبر الخادم'
+                        : 'غير مضبوط على الخادم'}
                   </span>
                 </div>
-                <p className="text-[11px] text-slate-800 leading-relaxed">
-                  {keyStatus?.isConfigured
-                    ? 'المفتاح مفعل ومخزن بتشفير عالي الأمان عبر Electron SafeStorage في نظام ويندوز، ولا يتم تسجيله بنص صريح أبداً.'
-                    : 'لم يتم حفظ مفتاح Gemini بعد. يمكنك إدخال مفتاح مجاني من Google AI Studio لتفعيل المساعد وكاميرا المعادلات.'}
+                <p className="text-[11px] text-slate-900 leading-relaxed">
+                  {nativeDesktop.isNativeDesktop
+                    ? keyStatus?.isConfigured
+                      ? 'المفتاح مفعل ومخزن بتشفير عالي الأمان عبر Electron SafeStorage في نظام ويندوز، ولا يتم تسجيله بنص صريح أبداً.'
+                      : 'لم يتم حفظ مفتاح Gemini بعد. يمكنك إدخال مفتاح مجاني من Google AI Studio لتفعيل المساعد وكاميرا المعادلات.'
+                    : keyStatus?.isConfigured
+                      ? 'يعمل الذكاء الاصطناعي عبر خادم التطبيق الآمن؛ مفتاح الاتصال محفوظ على الخادم فقط ولا يُكشف أو يُخزَّن داخل المتصفح.'
+                      : 'في نسخة الويب يُدار مفتاح Gemini عبر إعدادات الخادم (GEMINI_API_KEY) ولا يُحفظ في المتصفح.'}
                 </p>
               </div>
 
-              {/* Key Input Section */}
-              <div className="space-y-2">
-                <label className="font-bold text-slate-900 flex items-center justify-between">
-                  <span>إدخال أو تعديل مفتاح Gemini API:</span>
-                  <a
-                    href="https://aistudio.google.com/app/apikey"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-[11px] text-blue-900 hover:text-blue-900 flex items-center gap-1 underline font-normal"
-                  >
-                    <span>الحصول على مفتاح مجاني</span>
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
-                </label>
-                <div className="relative">
-                  <input
-                    type={showKey ? 'text' : 'password'}
-                    value={apiKeyInput}
-                    onChange={(e) => setApiKeyInput(e.target.value)}
-                    placeholder={keyStatus?.isConfigured ? 'المفتاح مخزن ومشفر بنجاح (أدخل قيمة جديدة لتحديثه)...' : 'AIzaSy...'}
-                    className="w-full bg-slate-200 border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs font-mono text-slate-950 placeholder-slate-700 focus:outline-none focus:border-blue-500 dir-ltr text-left"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowKey(!showKey)}
-                    className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-800 hover:text-slate-950"
-                  >
-                    {showKey ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                  </button>
-                </div>
-              </div>
+              {/* Key Input Section (Electron Desktop Only) */}
+              {nativeDesktop.isNativeDesktop ? (
+                <>
+                  <div className="space-y-2">
+                    <label className="font-bold text-slate-900 flex items-center justify-between">
+                      <span>إدخال أو تعديل مفتاح Gemini API:</span>
+                      <a
+                        href="https://aistudio.google.com/app/apikey"
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-[11px] text-blue-900 hover:text-blue-900 flex items-center gap-1 underline font-normal"
+                      >
+                        <span>الحصول على مفتاح مجاني</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    </label>
+                    <div className="relative">
+                      <input
+                        type={showKey ? 'text' : 'password'}
+                        value={apiKeyInput}
+                        onChange={(e) => setApiKeyInput(e.target.value)}
+                        placeholder={keyStatus?.isConfigured ? 'المفتاح مخزن ومشفر بنجاح (أدخل قيمة جديدة لتحديثه)...' : 'AIzaSy...'}
+                        className="w-full bg-slate-200 border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs font-mono text-slate-950 placeholder-slate-700 focus:outline-none focus:border-blue-500 dir-ltr text-left"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowKey(!showKey)}
+                        className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-800 hover:text-slate-950"
+                      >
+                        {showKey ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      </button>
+                    </div>
+                  </div>
 
-              {/* Key Action Buttons */}
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={handleSaveKey}
-                  disabled={isSaving || !apiKeyInput.trim()}
-                  className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold transition-all disabled:opacity-40 cursor-pointer shadow-md shadow-blue-600/30"
-                >
-                  {isSaving ? 'جارٍ الحفظ المشفر...' : 'حفظ المفتاح بتشفير DPAPI'}
-                </button>
+                  {/* Key Action Buttons */}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={handleSaveKey}
+                      disabled={isSaving || !apiKeyInput.trim() || !keyStatus?.isEncryptionAvailable}
+                      className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold transition-all disabled:opacity-40 cursor-pointer shadow-md shadow-blue-600/30"
+                    >
+                      {isSaving ? 'جارٍ الحفظ المشفر...' : 'حفظ المفتاح بتشفير DPAPI'}
+                    </button>
 
-                <button
-                  type="button"
-                  onClick={handleTestKey}
-                  disabled={isTesting}
-                  className="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-950 font-bold border border-slate-300 transition-all cursor-pointer flex items-center gap-1.5"
-                >
-                  <RefreshCw className={`w-3.5 h-3.5 ${isTesting ? 'animate-spin' : ''}`} />
-                  <span>{isTesting ? 'جارٍ اختبار الاتصال...' : 'اختبار صلاحية المفتاح'}</span>
-                </button>
+                    <button
+                      type="button"
+                      onClick={handleTestKey}
+                      disabled={isTesting}
+                      className="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-950 font-bold border border-slate-300 transition-all cursor-pointer flex items-center gap-1.5"
+                    >
+                      <RefreshCw className={`w-3.5 h-3.5 ${isTesting ? 'animate-spin' : ''}`} />
+                      <span>{isTesting ? 'جارٍ اختبار الاتصال...' : 'اختبار صلاحية المفتاح'}</span>
+                    </button>
 
                 {keyStatus?.isConfigured && !confirmDeleteKey && (
                   <button
@@ -445,7 +470,24 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     </button>
                   </div>
                 )}
-              </div>
+                  </div>
+                </>
+              ) : (
+                <div className="p-3.5 rounded-2xl bg-slate-200/80 border border-slate-300 flex flex-wrap items-center justify-between gap-3">
+                  <p className="text-[11px] text-slate-900 leading-relaxed flex-1 min-w-[200px]">
+                    في نسخة الويب يُدار مفتاح Gemini عبر إعدادات الخادم (<span className="font-mono font-bold">GEMINI_API_KEY</span>) ولا يُطلب إدخاله أو حفظه في المتصفح.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={handleTestKey}
+                    disabled={isTesting}
+                    className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-300 text-slate-950 font-bold border border-slate-300 transition-all cursor-pointer flex items-center gap-1.5 shrink-0"
+                  >
+                    <RefreshCw className={`w-3.5 h-3.5 ${isTesting ? 'animate-spin' : ''}`} />
+                    <span>{isTesting ? 'جارٍ اختبار الاتصال...' : 'اختبار الاتصال بالخادم'}</span>
+                  </button>
+                </div>
+              )}
 
               {/* Messages */}
               {statusMessage && (
