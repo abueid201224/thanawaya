@@ -38,10 +38,6 @@ import {
   initialScoutedResources
 } from './data/curriculumData';
 
-import {
-  initialCurriculumUnits,
-  initialMonthlyExams
-} from './data/fullCurriculumData';
 
 import { Navbar } from './components/Navbar';
 import { SidebarNav, ActiveNavService } from './components/SidebarNav';
@@ -115,6 +111,55 @@ function loadJsonState<T>(key: string, fallback: T): T {
   }
 }
 
+
+type SavedCurriculumUnit = {
+  id: string;
+  status: CurriculumUnit['status'];
+  skipExamScore?: number;
+  lastAssessmentDate?: string;
+  localResourcesCount: number;
+  lastUpdatedDate?: string;
+};
+
+type SavedMonthlyExam = { id: string; isCompleted: boolean; scoreAwarded?: number };
+
+// Code-split: the full curriculum (units + exams) is loaded once, on demand.
+let curriculumDefaultsPromise: Promise<{ units: CurriculumUnit[]; exams: MonthlyExam[] }> | null = null;
+function loadCurriculumDefaults(): Promise<{ units: CurriculumUnit[]; exams: MonthlyExam[] }> {
+  curriculumDefaultsPromise ??= import('./data/fullCurriculumData').then((m) => ({
+    units: m.initialCurriculumUnits,
+    exams: m.initialMonthlyExams,
+  }));
+  return curriculumDefaultsPromise;
+}
+
+function mergeCurriculumUnits(saved: SavedCurriculumUnit[], defaults: CurriculumUnit[]): CurriculumUnit[] {
+  if (!Array.isArray(saved) || saved.length === 0) return defaults;
+  const byId = new Map(saved.map((item) => [item.id, item]));
+  return defaults.map((unit) => {
+    const match = byId.get(unit.id);
+    return match
+      ? {
+          ...unit,
+          status: match.status,
+          skipExamScore: match.skipExamScore,
+          lastAssessmentDate: match.lastAssessmentDate,
+          localResourcesCount: match.localResourcesCount,
+          lastUpdatedDate: match.lastUpdatedDate ?? unit.lastUpdatedDate,
+        }
+      : unit;
+  });
+}
+
+function mergeMonthlyExams(saved: SavedMonthlyExam[], defaults: MonthlyExam[]): MonthlyExam[] {
+  if (!Array.isArray(saved) || saved.length === 0) return defaults;
+  const byId = new Map(saved.map((item) => [item.id, item]));
+  return defaults.map((exam) => {
+    const match = byId.get(exam.id);
+    return match ? { ...exam, isCompleted: match.isCompleted, scoreAwarded: match.scoreAwarded } : exam;
+  });
+}
+
 export default function App() {
   // Navigation: Active Service Only (No clutter)
   const [activeService, setActiveService] = useState<ActiveNavService>('planner');
@@ -139,33 +184,11 @@ export default function App() {
     const missingDefaults = initialMultimediaLibrary.filter((item) => !existingIds.has(item.id));
     return missingDefaults.length > 0 ? [...saved, ...missingDefaults] : saved;
   });
-  const [curriculumUnits, setCurriculumUnits] = useState<CurriculumUnit[]>(() => {
-    const saved = loadJsonState<Array<{ id: string; status: CurriculumUnit['status']; skipExamScore?: number; lastAssessmentDate?: string; localResourcesCount: number; lastUpdatedDate?: string }>>(STORAGE_KEYS.units, []);
-    if (!Array.isArray(saved) || saved.length === 0) return initialCurriculumUnits;
-    const byId = new Map(saved.map((item) => [item.id, item]));
-    return initialCurriculumUnits.map((unit) => {
-      const match = byId.get(unit.id);
-      return match
-        ? {
-            ...unit,
-            status: match.status,
-            skipExamScore: match.skipExamScore,
-            lastAssessmentDate: match.lastAssessmentDate,
-            localResourcesCount: match.localResourcesCount,
-            lastUpdatedDate: match.lastUpdatedDate ?? unit.lastUpdatedDate
-          }
-        : unit;
-    });
-  });
-  const [monthlyExams, setMonthlyExams] = useState<MonthlyExam[]>(() => {
-    const saved = loadJsonState<Array<{ id: string; isCompleted: boolean; scoreAwarded?: number }>>(STORAGE_KEYS.exams, []);
-    if (!Array.isArray(saved) || saved.length === 0) return initialMonthlyExams;
-    const byId = new Map(saved.map((item) => [item.id, item]));
-    return initialMonthlyExams.map((exam) => {
-      const match = byId.get(exam.id);
-      return match ? { ...exam, isCompleted: match.isCompleted, scoreAwarded: match.scoreAwarded } : exam;
-    });
-  });
+  const [curriculumUnits, setCurriculumUnits] = useState<CurriculumUnit[]>([]);
+  const [monthlyExams, setMonthlyExams] = useState<MonthlyExam[]>([]);
+  // Curriculum defaults are code-split (see loadCurriculumDefaults). Persistence stays
+  // disabled until they are merged with saved progress, so an empty state never overwrites saved data.
+  const [curriculumHydrated, setCurriculumHydrated] = useState(false);
   const mergeSubjectProgress = (saved: SubjectProgress[]): SubjectProgress[] => {
     if (!Array.isArray(saved) || saved.length === 0) return initialSubjectProgress;
     const byCode = new Map(saved.map((item) => [item.subjectCode, item]));
@@ -205,6 +228,22 @@ export default function App() {
   const [notebookInitialTab, setNotebookInitialTab] = useState<AssistantTab>('sources_search');
 
   // Auto-collapse sidebar on smaller screens on resize
+  React.useEffect(() => {
+    let cancelled = false;
+    loadCurriculumDefaults().then(({ units, exams }) => {
+      if (cancelled) return;
+      setCurriculumUnits(
+        mergeCurriculumUnits(loadJsonState<SavedCurriculumUnit[]>(STORAGE_KEYS.units, []), units)
+      );
+      setMonthlyExams(
+        mergeMonthlyExams(loadJsonState<SavedMonthlyExam[]>(STORAGE_KEYS.exams, []), exams)
+      );
+      setCurriculumHydrated(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
   React.useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth < 1024) {
@@ -249,6 +288,7 @@ export default function App() {
   }, [schedule]);
 
   React.useEffect(() => {
+    if (!curriculumHydrated) return;
     try {
       const compactUnits = curriculumUnits.map((u) => ({
         id: u.id,
@@ -263,6 +303,7 @@ export default function App() {
   }, [curriculumUnits]);
 
   React.useEffect(() => {
+    if (!curriculumHydrated) return;
     try {
       const compactExams = monthlyExams.map((e) => ({
         id: e.id,
@@ -511,53 +552,14 @@ export default function App() {
       mergeScoutedResources(loadJsonState<ScoutedOfficialResource[]>(STORAGE_KEYS.scouted, []))
     );
 
-    const savedUnits = loadJsonState<
-      Array<{
-        id: string;
-        status: CurriculumUnit['status'];
-        skipExamScore?: number;
-        lastAssessmentDate?: string;
-        localResourcesCount: number;
-        lastUpdatedDate?: string;
-      }>
-    >(STORAGE_KEYS.units, []);
-    if (Array.isArray(savedUnits) && savedUnits.length > 0) {
-      const byId = new Map(savedUnits.map((item) => [item.id, item]));
+    void loadCurriculumDefaults().then(({ units, exams }) => {
       setCurriculumUnits(
-        initialCurriculumUnits.map((unit) => {
-          const match = byId.get(unit.id);
-          return match
-            ? {
-                ...unit,
-                status: match.status,
-                skipExamScore: match.skipExamScore,
-                lastAssessmentDate: match.lastAssessmentDate,
-                localResourcesCount: match.localResourcesCount,
-                lastUpdatedDate: match.lastUpdatedDate ?? unit.lastUpdatedDate
-              }
-            : unit;
-        })
+        mergeCurriculumUnits(loadJsonState<SavedCurriculumUnit[]>(STORAGE_KEYS.units, []), units)
       );
-    } else {
-      setCurriculumUnits(initialCurriculumUnits);
-    }
-
-    const savedExams = loadJsonState<
-      Array<{ id: string; isCompleted: boolean; scoreAwarded?: number }>
-    >(STORAGE_KEYS.exams, []);
-    if (Array.isArray(savedExams) && savedExams.length > 0) {
-      const byId = new Map(savedExams.map((item) => [item.id, item]));
       setMonthlyExams(
-        initialMonthlyExams.map((exam) => {
-          const match = byId.get(exam.id);
-          return match
-            ? { ...exam, isCompleted: match.isCompleted, scoreAwarded: match.scoreAwarded }
-            : exam;
-        })
+        mergeMonthlyExams(loadJsonState<SavedMonthlyExam[]>(STORAGE_KEYS.exams, []), exams)
       );
-    } else {
-      setMonthlyExams(initialMonthlyExams);
-    }
+    });
 
     setIsOnboardingDone(isOnboardingCompleted());
     setOnboardingProfile(loadOnboardingProfile());

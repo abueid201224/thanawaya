@@ -166,6 +166,8 @@ test.describe('Automated Virtual Cohort & UX Simulation Suite', () => {
 
     // Verify booklet loaded
     const bookletTitle = page.locator('text=كتيب المفاهيم الرسمي').first();
+    // The booklet view is code-split (lazy), so wait for it to mount before asserting.
+    await bookletTitle.waitFor({ state: 'visible', timeout: 10000 });
     assert.ok(await bookletTitle.isVisible(), 'Official Concept Booklet must be visible');
 
     // Click quick bookmark on first card
