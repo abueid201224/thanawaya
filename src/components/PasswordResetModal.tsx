@@ -89,19 +89,20 @@ export const PasswordResetModal: React.FC<PasswordResetModalProps> = ({
         className="relative w-full max-w-md bg-[#f4f6fa] rounded-3xl shadow-2xl border border-slate-200 overflow-hidden text-right"
       >
         {/* Header */}
-        <div className="bg-gradient-to-r from-blue-700 via-indigo-700 to-blue-100 p-6 text-white flex items-center justify-between">
+        <div className="bg-gradient-to-r from-blue-700 to-indigo-800 p-6 text-white flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-white/10 flex items-center justify-center border border-slate-300">
-              <Mail className="w-5 h-5 text-blue-900" />
+            <div className="w-10 h-10 rounded-2xl bg-white/15 flex items-center justify-center border border-white/25">
+              <Mail className="w-5 h-5 text-white" />
             </div>
             <div>
-              <h2 id="reset-modal-title" className="text-lg font-bold">استعادة كلمة المرور</h2>
-              <p className="text-xs text-blue-900">إرسال رابط آمن إلى بريدك لإعادة التعيين</p>
+              <h2 id="reset-modal-title" className="text-lg font-bold text-white">استعادة كلمة المرور</h2>
+              <p className="text-xs text-blue-50">إرسال رابط آمن إلى بريدك لإعادة التعيين</p>
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-2 rounded-xl bg-white/10 hover:bg-white/20 transition-all text-slate-950 cursor-pointer"
+            className="p-2 rounded-xl bg-white/15 hover:bg-white/25 transition-all text-white cursor-pointer"
             aria-label="إغلاق النافذة"
           >
             <X className="w-5 h-5" />

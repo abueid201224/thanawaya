@@ -997,8 +997,9 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                          <label className="block text-slate-700 font-semibold mb-1">تصنيف الخطأ (التصنيف الرباعي):</label>
+                          <label htmlFor="practice-error-type-select" className="block text-slate-700 font-semibold mb-1">تصنيف الخطأ (التصنيف الرباعي):</label>
                           <select
+                            id="practice-error-type-select"
                             value={selectedErrorType}
                             onChange={(e) => setSelectedErrorType(e.target.value as MistakeErrorType)}
                             className="w-full min-h-[40px] bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 font-semibold"
@@ -1370,8 +1371,9 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 <div>
-                  <label className="block font-bold text-slate-800 mb-1">المادة / الفرع:</label>
+                  <label htmlFor="manual-mistake-subject-select" className="block font-bold text-slate-800 mb-1">المادة / الفرع:</label>
                   <select
+                    id="manual-mistake-subject-select"
                     value={manualSubjectCode}
                     onChange={(e) => setManualSubjectCode(e.target.value)}
                     className="w-full min-h-[40px] bg-[#f4f6fa] border border-slate-300 rounded-xl px-3 py-2 text-slate-900 font-semibold"
@@ -1685,6 +1687,7 @@ export const PracticeAndMistakesView: React.FC<PracticeAndMistakesViewProps> = (
                       <div className="p-3 rounded-xl bg-[#f4f6fa] border border-slate-300 space-y-2 text-xs">
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                           <select
+                            aria-label="تصنيف الخطأ"
                             value={editErrorType}
                             onChange={(e) => setEditErrorType(e.target.value as MistakeErrorType)}
                             className="min-h-[40px] bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5"

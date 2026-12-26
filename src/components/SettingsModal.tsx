@@ -656,8 +656,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-slate-900 font-bold">المحافظة:</label>
+                    <label htmlFor="settings-governorate-select" className="text-slate-900 font-bold">المحافظة:</label>
                     <select
+                      id="settings-governorate-select"
                       value={profileGovernorate}
                       onChange={(e) => setProfileGovernorate(e.target.value)}
                       className="w-full bg-slate-200 border border-slate-300 rounded-xl px-3 py-2 text-slate-950 focus:outline-none focus:border-blue-500"

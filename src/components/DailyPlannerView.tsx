@@ -766,8 +766,9 @@ export const DailyPlannerView: React.FC<DailyPlannerViewProps> = ({
               {/* Times */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-950 font-semibold mb-1">وقت البدء (س:د)</label>
+                  <label htmlFor="planner-slot-start-time" className="block text-slate-950 font-semibold mb-1">وقت البدء (س:د)</label>
                   <input
+                    id="planner-slot-start-time"
                     type="time"
                     value={formTimeStart}
                     onChange={(e) => setFormTimeStart(e.target.value)}
@@ -776,8 +777,9 @@ export const DailyPlannerView: React.FC<DailyPlannerViewProps> = ({
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-950 font-semibold mb-1">وقت الانتهاء (س:د)</label>
+                  <label htmlFor="planner-slot-end-time" className="block text-slate-950 font-semibold mb-1">وقت الانتهاء (س:د)</label>
                   <input
+                    id="planner-slot-end-time"
                     type="time"
                     value={formTimeEnd}
                     onChange={(e) => setFormTimeEnd(e.target.value)}
@@ -789,8 +791,9 @@ export const DailyPlannerView: React.FC<DailyPlannerViewProps> = ({
 
               {/* Subject */}
               <div>
-                <label className="block text-slate-950 font-semibold mb-1">المادة الدراسية</label>
+                <label htmlFor="planner-slot-subject" className="block text-slate-950 font-semibold mb-1">المادة الدراسية</label>
                 <select
+                  id="planner-slot-subject"
                   value={formSubjectCode}
                   onChange={(e) => setFormSubjectCode(e.target.value)}
                   className="w-full bg-slate-200 border border-slate-300 rounded-xl px-3 py-2 text-slate-950 focus:outline-none focus:border-blue-400"
@@ -809,8 +812,9 @@ export const DailyPlannerView: React.FC<DailyPlannerViewProps> = ({
 
               {/* Topic */}
               <div>
-                <label className="block text-slate-950 font-semibold mb-1">عنوان الدرس / المهمة المستهدفة</label>
+                <label htmlFor="planner-slot-topic" className="block text-slate-950 font-semibold mb-1">عنوان الدرس / المهمة المستهدفة</label>
                 <input
+                  id="planner-slot-topic"
                   type="text"
                   value={formTopic}
                   onChange={(e) => setFormTopic(e.target.value)}
@@ -823,8 +827,9 @@ export const DailyPlannerView: React.FC<DailyPlannerViewProps> = ({
               {/* Type and Priority */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-950 font-semibold mb-1">نوع الجلسة</label>
+                  <label htmlFor="planner-slot-type" className="block text-slate-950 font-semibold mb-1">نوع الجلسة</label>
                   <select
+                    id="planner-slot-type"
                     value={formSlotType}
                     onChange={(e) => setFormSlotType(e.target.value as SlotType)}
                     className="w-full bg-slate-200 border border-slate-300 rounded-xl px-3 py-2 text-slate-950 focus:outline-none focus:border-blue-400"
@@ -836,8 +841,9 @@ export const DailyPlannerView: React.FC<DailyPlannerViewProps> = ({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-slate-950 font-semibold mb-1">درجة الأولوية</label>
+                  <label htmlFor="planner-slot-priority" className="block text-slate-950 font-semibold mb-1">درجة الأولوية</label>
                   <select
+                    id="planner-slot-priority"
                     value={formPriority}
                     onChange={(e) => setFormPriority(e.target.value as PriorityLevel)}
                     className="w-full bg-slate-200 border border-slate-300 rounded-xl px-3 py-2 text-slate-950 focus:outline-none focus:border-blue-400"

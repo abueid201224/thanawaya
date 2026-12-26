@@ -16,10 +16,10 @@ export const SplashLoader: React.FC<SplashLoaderProps> = ({
       <div className="relative z-10 flex flex-col items-center text-center max-w-md w-full space-y-6 animate-in fade-in zoom-in-95 duration-200">
         {/* Animated Brand Emblem */}
         <div className="relative">
-          <div className="w-24 h-24 rounded-3xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center shadow-2xl shadow-blue-500/30 ring-4 ring-white/10">
-            <Calculator className="w-12 h-12 text-slate-950" />
+          <div className="w-24 h-24 rounded-3xl bg-gradient-to-tr from-blue-700 to-indigo-700 flex items-center justify-center shadow-2xl shadow-blue-500/30 ring-4 ring-white/10">
+            <Calculator className="w-12 h-12 text-white" />
           </div>
-          <div className="absolute -bottom-2 -right-2 w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-md ring-2 ring-slate-900">
+          <div className="absolute -bottom-2 -right-2 w-8 h-8 rounded-full bg-emerald-700 text-white flex items-center justify-center shadow-md ring-2 ring-slate-900">
             <ShieldCheck className="w-4 h-4" />
           </div>
         </div>

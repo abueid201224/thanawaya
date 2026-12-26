@@ -9,6 +9,6 @@ coverage/
 release/
 dist-electron/
 .aistudio/
-data/
+/data/
 *.sqlite*
 

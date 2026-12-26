@@ -78,7 +78,7 @@ interface UnlabeledIssue {
   title: string;
 }
 
-async function findUnlabeledControls(page: Page): Promise<UnlabeledIssue[]> {
+async function findUnlabeledControls(page: Page, onlyTopDialog = false): Promise<UnlabeledIssue[]> {
   return page.evaluate(`(() => {
     function isVisible(el) {
       if (!(el instanceof HTMLElement)) return false;
@@ -136,8 +136,10 @@ async function findUnlabeledControls(page: Page): Promise<UnlabeledIssue[]> {
       return false;
     }
 
+    const dialogs = document.querySelectorAll('[role="dialog"][aria-modal="true"]');
+    const root = ${onlyTopDialog ? 'dialogs[dialogs.length - 1] || document' : 'document'};
     const issues = [];
-    const controls = document.querySelectorAll('button, input, select, textarea');
+    const controls = root.querySelectorAll('button, input, select, textarea');
     controls.forEach((node) => {
       if (!(node instanceof HTMLElement)) return;
       if (node.getAttribute('aria-hidden') === 'true') return;
@@ -153,6 +155,118 @@ async function findUnlabeledControls(page: Page): Promise<UnlabeledIssue[]> {
       }
     });
     return issues;
+  })()`);
+}
+
+interface ContrastFail {
+  text: string;
+  fg: string;
+  bg: string;
+  ratio: number;
+  min: number;
+  tag: string;
+}
+
+async function findContrastViolations(page: Page): Promise<ContrastFail[]> {
+  return page.evaluate(`(() => {
+    const cv = document.createElement('canvas');
+    cv.width = 1;
+    cv.height = 1;
+    const ctx = cv.getContext('2d', { willReadFrequently: true });
+    function toRgba(css) {
+      if (!css || css === 'transparent') return [0, 0, 0, 0];
+      ctx.clearRect(0, 0, 1, 1);
+      ctx.fillStyle = '#000000';
+      ctx.fillStyle = css;
+      ctx.fillRect(0, 0, 1, 1);
+      const d = ctx.getImageData(0, 0, 1, 1).data;
+      return [d[0], d[1], d[2], d[3] / 255];
+    }
+    function blend(fg, bg) {
+      const a = fg[3] + bg[3] * (1 - fg[3]);
+      if (a === 0) return [244, 246, 250, 1];
+      return [
+        (fg[0] * fg[3] + bg[0] * bg[3] * (1 - fg[3])) / a,
+        (fg[1] * fg[3] + bg[1] * bg[3] * (1 - fg[3])) / a,
+        (fg[2] * fg[3] + bg[2] * bg[3] * (1 - fg[3])) / a,
+        a
+      ];
+    }
+    function toHex(c) {
+      return '#' + [c[0], c[1], c[2]].map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
+    }
+    function lum(c) {
+      const rgb = [c[0], c[1], c[2]].map((v) => {
+        const s = v / 255;
+        return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+      });
+      return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+    }
+    function ratio(c1, c2) {
+      const l1 = lum(c1);
+      const l2 = lum(c2);
+      return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+    }
+    function hasAncestorGradient(el) {
+      let cur = el;
+      while (cur && cur.nodeType === 1) {
+        const cs = getComputedStyle(cur);
+        if (cs.backgroundImage && cs.backgroundImage.includes('gradient')) return true;
+        const bg = toRgba(cs.backgroundColor);
+        if (bg[3] >= 0.99) return false;
+        cur = cur.parentElement;
+      }
+      return false;
+    }
+    function effBg(el) {
+      const layers = [];
+      let cur = el;
+      while (cur && cur.nodeType === 1) {
+        const bg = toRgba(getComputedStyle(cur).backgroundColor);
+        if (bg[3] > 0.01) layers.push(bg);
+        if (bg[3] >= 0.99) break;
+        cur = cur.parentElement;
+      }
+      let acc = [244, 246, 250, 1];
+      for (let i = layers.length - 1; i >= 0; i--) acc = blend(layers[i], acc);
+      return acc;
+    }
+    const fails = [];
+    const seen = new Set();
+    const els = document.querySelectorAll('h1,h2,h3,h4,p,span,button,a,label,li,th,td');
+    for (const el of els) {
+      const r = el.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0) continue;
+      const cs = getComputedStyle(el);
+      if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.2) continue;
+      const directText = Array.from(el.childNodes)
+        .filter((n) => n.nodeType === 3 && n.textContent && n.textContent.trim())
+        .map((n) => n.textContent.trim())
+        .join(' ');
+      if (!directText) continue;
+      if (hasAncestorGradient(el)) continue;
+      const bg = effBg(el);
+      const fg = blend(toRgba(cs.color), bg);
+      const cr = ratio(fg, bg);
+      const fs = parseFloat(cs.fontSize);
+      const bold = parseInt(cs.fontWeight, 10) >= 700;
+      const min = fs >= 24 || (fs >= 18.66 && bold) ? 3.0 : 4.5;
+      if (cr < min) {
+        const key = toHex(fg) + '|' + toHex(bg) + '|' + directText.slice(0, 20);
+        if (!seen.has(key)) {
+          seen.add(key);
+          fails.push({
+            text: directText.slice(0, 35),
+            fg: toHex(fg),
+            bg: toHex(bg),
+            ratio: Number(cr.toFixed(2)),
+            min,
+            tag: el.tagName.toLowerCase()
+          });
+        }
+      }
+    }
+    return fails;
   })()`);
 }
 
@@ -173,6 +287,10 @@ async function verifyModalBehavior(
     return el ? el.textContent?.trim() || '' : '';
   }, labelledBy);
   assert.ok(headingText.length > 0, `${modalLabel}: aria-labelledby "${labelledBy}" did not resolve to non-empty heading`);
+
+  // Ensure all interactive controls inside the opened dialog have accessible names
+  const modalIssues = await findUnlabeledControls(page, true);
+  assert.deepEqual(modalIssues, [], `${modalLabel}: unlabeled controls inside open modal: ${JSON.stringify(modalIssues)}`);
 
   // Ensure initial focus lands inside the dialog
   await page.waitForTimeout(100);
@@ -316,21 +434,25 @@ test.describe('Stage 2 Accessibility (WCAG 2.2 AA) Verification', () => {
       const scheduleIssues = await findUnlabeledControls(page);
       assert.deepEqual(scheduleIssues, [], `Schedule unlabeled controls: ${JSON.stringify(scheduleIssues)}`);
       await verifyImagesHaveAlt(page, 'Schedule');
+      assert.deepEqual(await findContrastViolations(page), [], 'Schedule contrast violations detected');
 
       await openSidebarAction(page, 'practice_hub');
       const practiceIssues = await findUnlabeledControls(page);
       assert.deepEqual(practiceIssues, [], `Practice unlabeled controls: ${JSON.stringify(practiceIssues)}`);
       await verifyImagesHaveAlt(page, 'Practice');
+      assert.deepEqual(await findContrastViolations(page), [], 'Practice contrast violations detected');
 
       await openSidebarAction(page, 'essay_grader');
       const gradingIssues = await findUnlabeledControls(page);
       assert.deepEqual(gradingIssues, [], `Essay grader unlabeled controls: ${JSON.stringify(gradingIssues)}`);
       await verifyImagesHaveAlt(page, 'Essay Grader');
+      assert.deepEqual(await findContrastViolations(page), [], 'Essay Grader contrast violations detected');
 
       await openSidebarAction(page, 'tutor');
       const tutorIssues = await findUnlabeledControls(page);
       assert.deepEqual(tutorIssues, [], `AI Tutor unlabeled controls: ${JSON.stringify(tutorIssues)}`);
       await verifyImagesHaveAlt(page, 'AI Tutor');
+      assert.deepEqual(await findContrastViolations(page), [], 'AI Tutor contrast violations detected');
     } finally {
       await page.close();
     }
