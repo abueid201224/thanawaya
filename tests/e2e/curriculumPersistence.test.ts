@@ -2,12 +2,12 @@ import fs from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
+import { APP_URL, ensureAppServerRunning } from './appServerHelper.ts';
 
 // Regression: curriculum defaults are code-split and merged after load.
 // Saved unit progress must survive a reload and must never be overwritten
 // by the empty pre-hydration state.
 
-const APP_URL = 'http://127.0.0.1:3000';
 const UNITS_KEY = 'thanaweya_units_state_v1';
 const SEEDED_UNIT = { id: 'unit_calc_01', status: 'completed', localResourcesCount: 3 };
 
@@ -17,7 +17,9 @@ function chromeExecutable(): string | undefined {
   return fs.existsSync('/usr/bin/google-chrome') ? '/usr/bin/google-chrome' : undefined;
 }
 
-test('saved curriculum progress survives reload after code-split hydration', async () => {
+test('saved curriculum progress survives reload after code-split hydration', async (t) => {
+  const stopServer = await ensureAppServerRunning();
+  t.after(async () => { await stopServer(); });
   const executablePath = chromeExecutable();
   const browser = await chromium.launch({
     headless: true,
